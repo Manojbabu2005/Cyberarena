@@ -1,0 +1,164 @@
+import { useState } from "react";
+import { Link, NavLink, Outlet } from "react-router-dom";
+import { Github, Linkedin, Mail, Menu, X } from "lucide-react";
+
+import { BackendStatus } from "../BackendStatus";
+import { Button } from "../ui";
+import { Logo } from "../Logo";
+import "./PublicLayout.css";
+
+const PUBLIC_NAV = [
+  { to: "/", label: "Home", end: true },
+  { to: "/learning-paths", label: "Learning Paths" },
+  { to: "/courses", label: "Courses" },
+  { to: "/pricing", label: "Pricing" },
+  { to: "/about", label: "About" },
+  { to: "/contact", label: "Contact Us" },
+];
+
+export function PublicLayout() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  return (
+    <div className="ca-public">
+      <header className="ca-public__header">
+        <div className="ca-container ca-public__header-inner">
+          <Link to="/" aria-label="CyberArena home" onClick={() => setMobileMenuOpen(false)}>
+            <Logo />
+          </Link>
+
+          <nav className="ca-public__nav" aria-label="Primary">
+            {PUBLIC_NAV.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `ca-public__nav-link${isActive ? " ca-public__nav-link--active" : ""}`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="ca-public__auth">
+            <Link to="/app/student" className="ca-public__workspace-link">
+              <Button variant="ghost" size="sm">
+                Workspace
+              </Button>
+            </Link>
+            <Link to="/login">
+              <Button variant="ghost" size="sm">
+                Log in
+              </Button>
+            </Link>
+            <Link to="/register">
+              <Button size="sm">Get started</Button>
+            </Link>
+          </div>
+
+          <button
+            type="button"
+            className="ca-public__menu-btn"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
+
+        {mobileMenuOpen && (
+          <div className="ca-public__mobile-drawer">
+            <nav className="ca-container ca-public__mobile-nav" aria-label="Mobile navigation">
+              {PUBLIC_NAV.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={({ isActive }) =>
+                    `ca-public__mobile-link${isActive ? " ca-public__mobile-link--active" : ""}`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+              <div className="ca-public__mobile-actions">
+                <Link to="/app/student" onClick={() => setMobileMenuOpen(false)}>
+                  <Button variant="outline" size="sm" fullWidth>
+                    Workspace Preview
+                  </Button>
+                </Link>
+                <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
+                  <Button variant="secondary" size="sm" fullWidth>
+                    Log in
+                  </Button>
+                </Link>
+                <Link to="/register" onClick={() => setMobileMenuOpen(false)}>
+                  <Button size="sm" fullWidth>
+                    Get started
+                  </Button>
+                </Link>
+              </div>
+            </nav>
+          </div>
+        )}
+      </header>
+
+      <main className="ca-public__main">
+        <Outlet />
+      </main>
+
+      <footer className="ca-public__footer">
+        <div className="ca-container ca-public__footer-inner">
+          <div className="ca-public__footer-brand">
+            <Logo size="sm" />
+            <p className="ca-public__footer-tag">
+              A professional cybersecurity learning and network defence platform.
+            </p>
+            <div className="ca-public__footer-status">
+              <BackendStatus compact />
+            </div>
+          </div>
+
+          <div className="ca-public__footer-col">
+            <h4 className="ca-public__footer-title">Platform</h4>
+            <Link to="/learning-paths">Learning Paths</Link>
+            <Link to="/courses">Courses</Link>
+            <Link to="/pricing">Pricing</Link>
+            <Link to="/app/student">Workspace Preview</Link>
+          </div>
+
+          <div className="ca-public__footer-col">
+            <h4 className="ca-public__footer-title">Company</h4>
+            <Link to="/about">About</Link>
+            <Link to="/contact">Contact Us</Link>
+            <Link to="/login">Log in</Link>
+          </div>
+
+          <div className="ca-public__footer-col">
+            <h4 className="ca-public__footer-title">Connect</h4>
+            <div className="ca-public__footer-social">
+              <a href="https://github.com" target="_blank" rel="noreferrer" aria-label="GitHub">
+                <Github size={18} />
+              </a>
+              <a href="https://linkedin.com" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+                <Linkedin size={18} />
+              </a>
+              <a href="mailto:hello@cyberarena.local" aria-label="Email">
+                <Mail size={18} />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="ca-container ca-public__footer-bottom">
+          <span>© {new Date().getFullYear()} CyberArena. All rights reserved.</span>
+          <span>Built for learning and lawful security education.</span>
+        </div>
+      </footer>
+    </div>
+  );
+}

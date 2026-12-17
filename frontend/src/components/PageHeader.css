@@ -1,0 +1,15 @@
+.ca-page-header__eyebrow {
+  font-size: var(--ca-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ca-primary-600);
+  margin-bottom: var(--ca-space-1);
+}
+
+.ca-page-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ca-space-3);
+  flex-wrap: wrap;
+}

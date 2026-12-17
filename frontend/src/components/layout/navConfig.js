@@ -1,0 +1,109 @@
+import {
+  Award,
+  BookOpen,
+  Boxes,
+  ChartColumn,
+  FileText,
+  Flag,
+  GraduationCap,
+  LayoutDashboard,
+  Network,
+  Settings,
+  Shield,
+  TerminalSquare,
+  Trophy,
+  User,
+  Users,
+} from "lucide-react";
+
+export const roleLabel = {
+  student: "Student",
+  instructor: "Instructor",
+  admin: "Admin",
+};
+
+const baseIcon = LayoutDashboard;
+
+export const NAV_SECTIONS = {
+  student: [
+    {
+      label: "Overview",
+      items: [
+        { to: "/app/student", label: "Dashboard", icon: baseIcon, end: true },
+        { to: "/app/student/learning-paths", label: "My Learning Paths", icon: GraduationCap },
+        { to: "/app/student/courses", label: "Courses", icon: BookOpen },
+        { to: "/app/student/workspace", label: "Learning Workspace", icon: TerminalSquare },
+        { to: "/app/student/practice-labs", label: "Practice Labs", icon: Boxes },
+        { to: "/app/student/ctf", label: "CTF Challenges", icon: Flag },
+      ],
+    },
+    {
+      label: "Virtual Labs",
+      items: [
+        { to: "/app/labs/lab-net-01", label: "Lab Details", icon: Boxes, end: true },
+        { to: "/app/labs/lab-net-01/workspace", label: "Lab Workspace", icon: TerminalSquare },
+        { to: "/app/labs/lab-net-01/network", label: "Network View", icon: Network },
+        { to: "/app/labs/lab-net-01/results", label: "Lab Results", icon: Award },
+      ],
+    },
+    {
+      label: "Community",
+      items: [
+        { to: "/app/student/leaderboard", label: "Leaderboard", icon: Trophy },
+        { to: "/app/student/achievements", label: "Achievements", icon: Award },
+      ],
+    },
+    {
+      label: "Account",
+      items: [
+        { to: "/app/student/profile", label: "My Profile", icon: User },
+        { to: "/app/student/settings", label: "Settings", icon: Settings },
+      ],
+    },
+  ],
+  instructor: [
+    {
+      label: "Overview",
+      items: [
+        { to: "/app/instructor", label: "Dashboard", icon: baseIcon, end: true },
+        { to: "/app/instructor/progress", label: "Student Progress", icon: ChartColumn },
+      ],
+    },
+    {
+      label: "Content",
+      items: [
+        { to: "/app/instructor/courses", label: "Courses", icon: BookOpen },
+        { to: "/app/instructor/lessons", label: "Lessons", icon: FileText },
+        { to: "/app/instructor/labs", label: "Labs", icon: Boxes },
+        { to: "/app/instructor/challenges", label: "Challenges", icon: Flag },
+      ],
+    },
+  ],
+  admin: [
+    {
+      label: "Overview",
+      items: [
+        { to: "/app/admin", label: "Dashboard", icon: baseIcon, end: true },
+        { to: "/app/admin/reports", label: "Reports & Analytics", icon: ChartColumn },
+      ],
+    },
+    {
+      label: "Governance",
+      items: [
+        { to: "/app/admin/users", label: "Users", icon: Users },
+        { to: "/app/admin/courses", label: "Courses", icon: BookOpen },
+        { to: "/app/admin/labs", label: "Labs", icon: Boxes },
+        { to: "/app/admin/challenges", label: "Challenges", icon: Flag },
+      ],
+    },
+  ],
+};
+
+export const ROLE_GROUP_ICONS = {
+  Overview: LayoutDashboard,
+  "Virtual Labs": Network,
+  Community: Users,
+  Account: User,
+  Content: FileText,
+  Governance: Shield,
+};

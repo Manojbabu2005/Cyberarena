@@ -1,0 +1,166 @@
+# CyberArena
+
+A professional cybersecurity learning and network defence platform inspired by
+TryHackMe — with its own design, features and architecture. Learners practise
+real security and networking skills inside controlled, isolated virtual labs
+from their browser.
+
+> **Status: Foundation Phase.** The design system, public site, app shell,
+> role-based placeholder screens and backend foundation are in place. Feature
+> modules (auth/RBAC, courses, virtual labs, CTF, analytics) are added one at a
+> time. Nothing is deployed — all development is local.
+
+---
+
+## Roles
+
+| Role | Description |
+| ---- | ----------- |
+| Student | Anyone who registers. Learns, practises and competes. |
+| Instructor | Author courses, lessons, labs and challenges. |
+| Admin | Governs users, approves content and reviews analytics. Only an Admin can assign Instructor/Admin roles. |
+
+## Tech Stack
+
+**Frontend:** React 18 · Vite · JavaScript · React Router · Axios · Redux Toolkit · lucide-react icons · HTML5 · CSS3
+
+**Backend:** Python · Flask · Flask REST API · SQLAlchemy · PostgreSQL · JWT
+
+**Infra / later:** Docker & Docker Compose · Redis · WebSockets · xterm.js · Docker SDK for Python · Pytest · Vitest
+
+> New technologies are introduced only when the relevant feature is implemented.
+
+---
+
+## Folder Structure
+
+```
+CyberArena/
+├── docker-compose.yml          # Local PostgreSQL (dev database)
+├── .env.example                # Env template (copy to .env)
+├── .gitignore
+├── README.md
+├── backend/
+│   ├── run.py                  # Flask entry point
+│   ├── requirements.txt
+│   ├── app/
+│   │   ├── __init__.py         # create_app() factory
+│   │   ├── config.py           # dev / test / prod config
+│   │   ├── extensions.py       # db, migrate, jwt, cors
+│   │   ├── errors.py           # JSON error handlers
+│   │   ├── api/                # Blueprints (health, then auth, ...)
+│   │   ├── models/             # SQLAlchemy models (User, ...)
+│   │   └── services/           # Business logic / integrations
+│   └── tests/                  # pytest suite
+└── frontend/
+    ├── index.html
+    ├── package.json
+    ├── vite.config.js          # dev server + /api proxy → backend
+    └── src/
+        ├── main.jsx            # React entry point (Redux + Router)
+        ├── App.jsx             # Route table
+        ├── components/
+        │   ├── ui/             # Design-system components (design-system/)
+        │   └── layout/         # PublicLayout, AppLayout, Sidebar, Header
+        ├── pages/
+        │   ├── public/         # Home, About, Paths, Courses, Pricing, Contact
+        │   ├── auth/           # Login, Register, Forgot, Reset
+        │   ├── student/        # Dashboards, labs, CTF, profile, ...
+        │   ├── instructor/     # Authoring + progress
+        │   └── admin/          # Governance + analytics
+        ├── store/              # Redux Toolkit slices (system, ui, auth)
+        ├── services/           # Axios client + API services
+        ├── data/               # UI preview mock data (clearly separated)
+        └── styles/             # tokens.css, global.css
+```
+
+## Architecture
+
+- **Backend** uses a Flask application factory (`create_app`) with blueprints per
+  module. `config.py` switches between development, testing and production.
+  `extensions.py` holds unbound SQLAlchemy / JWT / Migrate / CORS instances.
+  Models map to PostgreSQL; tests use an isolated SQLite in-memory database.
+- **Frontend** is a Vite + React SPA. A reusable light-theme design system lives
+  in `src/components/ui` driven by CSS custom-property tokens
+  (`styles/tokens.css`). Public pages use a `PublicLayout` (header + footer);
+  authenticated pages use an `AppLayout` with a collapsible role-based sidebar.
+- **Connectivity:** `vite.config.js` proxies `/api` to the Flask backend. The
+  `BackendStatus` indicator calls the health endpoint via Axios and the Redux
+  `systemSlice` to show live backend/database connectivity.
+- **Mock vs. real:** UI preview data lives only in `src/data/mockPreviewData.js`
+  and the preview `authSlice`. It never pretends to be a live API. Real
+  endpoints will replace these as modules are implemented.
+## Design System
+
+Professional light theme: white/light-grey surfaces, professional blue primary,
+Inter typography, consistent spacing, modern cards, accessible buttons/forms,
+and a scoped dark terminal surface for virtual labs only.
+
+Reusable primitives: `Button`, `Card`, `Badge`, `FormElements`, `Table`,
+`Modal`, `Alert`, `ToastContainer`, `StatCard`, `PlaceholderSection`, `Logo`.
+
+## Getting Started
+
+### 1. Backend
+
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate            # Windows (PowerShell)
+pip install -r requirements.txt
+```
+
+### 2. Database (Docker Compose)
+
+```bash
+cp .env.example .env
+docker compose up -d postgres
+```
+
+### 3. Run the backend
+
+```bash
+cd backend
+python run.py                     # http://localhost:5000
+```
+
+Check `/api/v1/health` and `/api/v1/health/db`.
+
+### 4. Run the frontend
+
+```bash
+cd frontend
+npm install
+npm run dev                       # http://localhost:5173
+```
+
+### Tests
+
+```bash
+cd backend
+pytest                            # backend unit/integration tests
+```
+
+## Implementation Plan
+
+1. **Foundation (current)** — project scaffold, design system, public site,
+   app shell with role-based navigation, placeholder pages, backend health
+   foundation, PostgreSQL via Docker, frontend↔backend connectivity.
+2. **Auth & RBAC** — register/login, JWT access+refresh, password hashing,
+   forgot/reset, role-based access control, protected routes.
+3. **Courses & Learning Paths** — content models, lessons (text/image/video),
+   quizzes, progress tracking, enrolment.
+4. **Virtual Labs** — Docker-based isolated labs, browser terminal (xterm.js),
+   start/stop/reset, timeouts and cleanup, strong isolation controls.
+5. **CTF & Gamification** — flags, points, leaderboard, achievements.
+6. **Instructor Authoring & Admin Governance** — content builders, approval
+   workflows, analytics and reports.
+
+## Security
+
+Passwords hashed securely; JWT auth; role-based authorization enforced on the
+backend; all inputs validated; per-user data isolation. Lab sessions are
+isolated and resource-limited, with timeouts/cleanup. Docker alone is not
+treated as a sufficient security boundary for hostile workloads — the lab
+subsystem is designed with layered isolation and never exposes the host machine
+or creates unrestricted public hacking environments.

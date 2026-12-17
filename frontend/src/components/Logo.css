@@ -1,0 +1,41 @@
+.ca-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ca-space-2);
+  cursor: pointer;
+  user-select: none;
+}
+
+.ca-logo__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--ca-radius-lg);
+  background: linear-gradient(135deg, var(--ca-primary-500), var(--ca-primary-700));
+  color: #fff;
+  box-shadow: var(--ca-shadow-sm);
+}
+
+.ca-logo--sm .ca-logo__mark {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--ca-radius-md);
+}
+
+.ca-logo__text {
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  color: var(--ca-text-primary);
+  white-space: nowrap;
+}
+
+.ca-logo--sm .ca-logo__text {
+  font-size: 1rem;
+}
+
+.ca-logo__accent {
+  color: var(--ca-primary-600);
+}

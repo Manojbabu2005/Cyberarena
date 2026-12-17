@@ -1,0 +1,48 @@
+.ca-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: var(--ca-radius-full);
+  font-size: var(--ca-text-xs);
+  font-weight: 500;
+  line-height: 1.5;
+  border: 1px solid transparent;
+}
+
+.ca-badge--blue {
+  background-color: var(--ca-primary-50);
+  color: var(--ca-primary-700);
+  border-color: var(--ca-primary-200);
+}
+
+.ca-badge--neutral {
+  background-color: var(--ca-bg-subtle);
+  color: var(--ca-text-secondary);
+  border-color: var(--ca-border);
+}
+
+.ca-badge--success {
+  background-color: var(--ca-success-bg);
+  color: var(--ca-success-text);
+  border-color: var(--ca-success-border);
+}
+
+.ca-badge--warning {
+  background-color: var(--ca-warning-bg);
+  color: var(--ca-warning-text);
+  border-color: var(--ca-warning-border);
+}
+
+.ca-badge--danger {
+  background-color: var(--ca-danger-bg);
+  color: var(--ca-danger-text);
+  border-color: var(--ca-danger-border);
+}
+
+.ca-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}

@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cyberarena-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cyberarena_dev}
+      POSTGRES_USER: ${POSTGRES_USER:-cyberarena}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cyberarena_local_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - cyberarena_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cyberarena} -d ${POSTGRES_DB:-cyberarena_dev}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  cyberarena_pgdata:
+    name: cyberarena_pgdata

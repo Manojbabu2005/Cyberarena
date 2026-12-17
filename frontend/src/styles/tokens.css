@@ -1,0 +1,103 @@
+/* ==========================================================================
+   CyberArena Design System Tokens (Professional Light Theme)
+   ========================================================================== */
+:root {
+  /* Surfaces */
+  --ca-bg-canvas: #f8fafc;
+  --ca-bg-surface: #ffffff;
+  --ca-bg-subtle: #f1f5f9;
+  --ca-bg-muted: #e2e8f0;
+
+  /* Primary Brand Blue */
+  --ca-primary-50: #eff6ff;
+  --ca-primary-100: #dbeafe;
+  --ca-primary-200: #bfdbfe;
+  --ca-primary-500: #3b82f6;
+  --ca-primary-600: #2563eb;
+  --ca-primary-700: #1d4ed8;
+  --ca-primary-800: #1e40af;
+
+  /* Text Hierarchy */
+  --ca-text-primary: #0f172a;
+  --ca-text-secondary: #334155;
+  --ca-text-muted: #64748b;
+  --ca-text-subtle: #94a3b8;
+  --ca-text-inverse: #ffffff;
+
+  /* Borders */
+  --ca-border: #e2e8f0;
+  --ca-border-strong: #cbd5e1;
+
+  /* Semantic Status */
+  --ca-success-bg: #ecfdf5;
+  --ca-success-border: #a7f3d0;
+  --ca-success-text: #047857;
+  --ca-success-dot: #10b981;
+
+  --ca-warning-bg: #fffbeb;
+  --ca-warning-border: #fde68a;
+  --ca-warning-text: #b45309;
+  --ca-warning-dot: #f59e0b;
+
+  --ca-danger-bg: #fef2f2;
+  --ca-danger-border: #fecaca;
+  --ca-danger-text: #b91c1c;
+  --ca-danger-dot: #ef4444;
+
+  --ca-info-bg: #eff6ff;
+  --ca-info-border: #bfdbfe;
+  --ca-info-text: #1d4ed8;
+
+  /* Scoped Dark Terminal Surface (used ONLY inside virtual lab terminals) */
+  --ca-terminal-bg: #0b1120;
+  --ca-terminal-header: #111827;
+  --ca-terminal-border: #1e293b;
+  --ca-terminal-text: #e2e8f0;
+  --ca-terminal-prompt: #38bdf8;
+  --ca-terminal-success: #34d399;
+
+  /* Typography */
+  --ca-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ca-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --ca-text-xs: 0.75rem;
+  --ca-text-sm: 0.875rem;
+  --ca-text-base: 1rem;
+  --ca-text-lg: 1.125rem;
+  --ca-text-xl: 1.25rem;
+  --ca-text-2xl: 1.5rem;
+  --ca-text-3xl: 1.875rem;
+  --ca-text-4xl: 2.5rem;
+
+  /* Spacing & Layout */
+  --ca-space-1: 0.25rem;
+  --ca-space-2: 0.5rem;
+  --ca-space-3: 0.75rem;
+  --ca-space-4: 1rem;
+  --ca-space-5: 1.25rem;
+  --ca-space-6: 1.5rem;
+  --ca-space-8: 2rem;
+  --ca-space-10: 2.5rem;
+  --ca-space-12: 3rem;
+  --ca-space-16: 4rem;
+
+  --ca-container-max: 1240px;
+  --ca-sidebar-width: 264px;
+  --ca-sidebar-collapsed: 72px;
+  --ca-header-height: 64px;
+
+  /* Radii & Shadows */
+  --ca-radius-sm: 6px;
+  --ca-radius-md: 8px;
+  --ca-radius-lg: 12px;
+  --ca-radius-xl: 16px;
+  --ca-radius-full: 9999px;
+
+  --ca-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ca-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ca-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07), 0 2px 4px rgba(15, 23, 42, 0.04);
+  --ca-shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.1), 0 4px 10px rgba(15, 23, 42, 0.04);
+
+  --ca-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.22);
+  --ca-transition: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}

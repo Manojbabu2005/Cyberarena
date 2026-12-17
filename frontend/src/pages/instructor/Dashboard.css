@@ -1,0 +1,27 @@
+.ca-progress-mini {
+  display: flex;
+  align-items: center;
+  gap: var(--ca-space-2);
+  min-width: 140px;
+}
+
+.ca-progress-mini__bar {
+  flex: 1;
+  height: 7px;
+  border-radius: var(--ca-radius-full);
+  background: var(--ca-bg-muted);
+  overflow: hidden;
+}
+
+.ca-progress-mini__bar span {
+  display: block;
+  height: 100%;
+  border-radius: var(--ca-radius-full);
+  background: var(--ca-primary-500);
+}
+
+.ca-progress-mini__value {
+  font-size: var(--ca-text-xs);
+  font-weight: 700;
+  color: var(--ca-text-secondary);
+}

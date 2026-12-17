@@ -1,0 +1,36 @@
+import "./Table.css";
+
+export function Table({ columns, rows, emptyMessage = "No records available yet." }) {
+  return (
+    <div className="ca-table-wrap">
+      <table className="ca-table">
+        <thead>
+          <tr>
+            {columns.map((col) => (
+              <th key={col.key}>{col.header}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr>
+              <td colSpan={columns.length} className="ca-table__empty">
+                {emptyMessage}
+              </td>
+            </tr>
+          ) : (
+            rows.map((row, idx) => (
+              <tr key={row.id ?? idx}>
+                {columns.map((col) => (
+                  <td key={col.key}>
+                    {col.render ? col.render(row) : row[col.key]}
+                  </td>
+                ))}
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}

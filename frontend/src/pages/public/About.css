@@ -1,0 +1,51 @@
+.ca-about__intro {
+  max-width: 46rem;
+}
+
+.ca-about__h2 {
+  margin: 0 0 var(--ca-space-3);
+  font-size: var(--ca-text-2xl);
+  font-weight: 800;
+}
+
+.ca-about__lead {
+  margin: 0;
+  font-size: var(--ca-text-lg);
+  color: var(--ca-text-secondary);
+  line-height: 1.6;
+}
+
+.ca-about__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--ca-radius-md);
+  background: var(--ca-primary-50);
+  color: var(--ca-primary-600);
+  margin-bottom: var(--ca-space-3);
+}
+
+.ca-about__cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ca-space-6);
+  flex-wrap: wrap;
+  padding: var(--ca-space-10);
+  border-radius: var(--ca-radius-xl);
+  background: var(--ca-bg-subtle);
+  border: 1px solid var(--ca-border);
+}
+
+.ca-about__cta-title {
+  margin: 0 0 var(--ca-space-2);
+  font-size: var(--ca-text-2xl);
+  font-weight: 800;
+}
+
+.ca-about__cta-sub {
+  margin: 0;
+  color: var(--ca-text-secondary);
+}

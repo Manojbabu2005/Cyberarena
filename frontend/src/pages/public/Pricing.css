@@ -1,0 +1,66 @@
+.ca-pricing__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--ca-space-5);
+  align-items: stretch;
+}
+
+.ca-pricing__card {
+  display: flex;
+  flex-direction: column;
+}
+
+.ca-pricing__name {
+  font-size: var(--ca-text-lg);
+}
+
+.ca-pricing__price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ca-space-2);
+  margin-top: var(--ca-space-4);
+}
+
+.ca-pricing__amount {
+  font-size: var(--ca-text-4xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.ca-pricing__period {
+  font-size: var(--ca-text-sm);
+  color: var(--ca-text-muted);
+}
+
+.ca-pricing__desc {
+  margin: var(--ca-space-3) 0 0;
+  font-size: var(--ca-text-sm);
+  color: var(--ca-text-secondary);
+}
+
+.ca-pricing__features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ca-space-2);
+  font-size: var(--ca-text-sm);
+}
+
+.ca-pricing__features li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ca-space-2);
+}
+
+.ca-pricing__check {
+  flex-shrink: 0;
+  color: var(--ca-success-dot);
+  margin-top: 2px;
+}
+
+.ca-pricing__action {
+  width: 100%;
+  display: block;
+}
