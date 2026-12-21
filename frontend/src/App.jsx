@@ -32,6 +32,7 @@ import { LearningPaths } from "./pages/public/LearningPaths";
 import { Courses as PublicCourses } from "./pages/public/Courses";
 import { Pricing } from "./pages/public/Pricing";
 import { Contact } from "./pages/public/Contact";
+import { PathDetails } from "./pages/public/PathDetails";
 
 // Auth pages
 import { Login } from "./pages/auth/Login";
@@ -45,7 +46,7 @@ import { StudentDashboard } from "./pages/student/Dashboard";
 import { MyLearningPaths } from "./pages/student/MyLearningPaths";
 import { StudentCourses } from "./pages/student/Courses";
 import { CourseDetails } from "./pages/student/CourseDetails";
-import { LearningWorkspace } from "./pages/student/LearningWorkspace";
+import { CourseResume, LearningWorkspace, WorkspaceHome } from "./pages/student/LearningWorkspace";
 import { PracticeLabs } from "./pages/student/PracticeLabs";
 import { CtfChallenges } from "./pages/student/CtfChallenges";
 import { Leaderboard } from "./pages/student/Leaderboard";
@@ -94,6 +95,8 @@ export default function App() {
         <Route path="/about" element={<About />} />
         <Route path="/learning-paths" element={<LearningPaths />} />
         <Route path="/courses" element={<PublicCourses />} />
+        <Route path="/courses/:slug" element={<CourseDetails area="public" />} />
+        <Route path="/learning-paths/:slug" element={<PathDetails area="public" />} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/contact" element={<Contact />} />
       </Route>
@@ -119,9 +122,13 @@ export default function App() {
         {/* Student */}
         <Route path="student" element={<StudentDashboard />} />
         <Route path="student/learning-paths" element={<MyLearningPaths />} />
+        <Route path="student/learning-paths/browse" element={<LearningPaths area="app" />} />
+        <Route path="student/learning-paths/:slug" element={<PathDetails area="app" />} />
         <Route path="student/courses" element={<StudentCourses />} />
-        <Route path="student/courses/:id" element={<CourseDetails />} />
-        <Route path="student/workspace" element={<LearningWorkspace />} />
+        <Route path="student/courses/:slug" element={<CourseDetails area="app" />} />
+        <Route path="student/workspace" element={<WorkspaceHome />} />
+        <Route path="student/learn/:slug" element={<CourseResume />} />
+        <Route path="student/learn/:slug/lessons/:lessonId" element={<LearningWorkspace />} />
         <Route path="student/practice-labs" element={<PracticeLabs />} />
         <Route path="student/ctf" element={<CtfChallenges />} />
         <Route path="student/leaderboard" element={<Leaderboard />} />

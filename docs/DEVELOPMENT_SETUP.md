@@ -37,6 +37,14 @@ python run.py
 
 `db upgrade` creates every table and the three roles. `create-admin` asks
 for a password (hidden) and creates your first administrator.
+
+Optional — load the two sample courses and the "Cyber Foundations" learning
+path (safe to run twice; existing content is left alone). The owner must be
+an instructor or admin account:
+
+```powershell
+flask --app run seed-sample-content --instructor-email you@example.com
+```
 The API runs at http://localhost:5000/api/v1 — check `/health/db`.
 
 ### Without Docker (quick local trial only)

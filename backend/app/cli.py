@@ -6,6 +6,7 @@ PURPOSE:
 
         flask --app run seed-roles
         flask --app run create-admin --email admin@example.com --name "Site Admin"
+        flask --app run seed-sample-content --instructor-email admin@example.com
 
 WHY create-admin EXISTS:
     Public registration only ever creates Students, and only an Admin can
@@ -56,3 +57,15 @@ def register_cli(app: Flask) -> None:
         audit_service.record("cli.admin_granted", target_type="user", target_id=user.id)
         db.session.commit()
         click.echo(f"Admin ready: {user.email}")
+
+    @app.cli.command("seed-sample-content")
+    @click.option("--instructor-email", required=True, help="Existing instructor/admin who will own the sample courses.")
+    def seed_sample_content(instructor_email):
+        """Load the labelled sample curriculum (idempotent)."""
+        from app.seed.sample_content import seed
+
+        user = db.session.execute(db.select(User).filter_by(email=instructor_email.strip().lower())).scalar_one_or_none()
+        if user is None or not user.has_any_role(RoleName.INSTRUCTOR.value, RoleName.ADMIN.value):
+            raise click.ClickException("That user does not exist or is not an instructor/admin.")
+        created = seed(user)
+        click.echo("Created: " + ", ".join(created) if created else "Sample content already present; nothing to do.")

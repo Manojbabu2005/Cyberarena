@@ -7,10 +7,33 @@ PURPOSE:
     Add each new model module here.
 """
 from app.models.audit_log import AuditLog
+from app.models.learning import (
+    Category,
+    ContentApproval,
+    ContentStatus,
+    Course,
+    Difficulty,
+    Enrollment,
+    LearningPath,
+    Lesson,
+    LessonProgress,
+    LessonResource,
+    Module,
+    PathEnrollment,
+    Question,
+    QuestionType,
+    Quiz,
+    QuizAttempt,
+    QuizOption,
+    path_courses,
+)
 from app.models.tokens import EmailVerificationToken, PasswordResetToken, RefreshToken
 from app.models.user import Profile, Role, RoleName, User, user_roles
 
 __all__ = [
+    "Category", "ContentApproval", "ContentStatus", "Course", "Difficulty", "Enrollment",
+    "LearningPath", "Lesson", "LessonProgress", "LessonResource", "Module", "PathEnrollment",
+    "Question", "QuestionType", "Quiz", "QuizAttempt", "QuizOption", "path_courses",
     "AuditLog",
     "EmailVerificationToken",
     "PasswordResetToken",

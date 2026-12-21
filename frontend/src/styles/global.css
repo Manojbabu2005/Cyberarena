@@ -138,3 +138,8 @@ textarea {
 .ca-settings__sessions li div { display: flex; flex-direction: column; min-width: 0; }
 .ca-settings__sessions strong { font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px; }
 .ca-settings__sessions span { font-size: 0.8rem; color: var(--ca-text-muted); }
+
+/* EmptyState */
+.ca-empty { display: flex; flex-direction: column; align-items: center; gap: var(--ca-space-2); padding: 48px 16px; text-align: center; color: var(--ca-text-muted); border: 1px dashed var(--ca-border-strong); border-radius: 12px; background: var(--ca-bg-surface); }
+.ca-empty h3 { margin: 0; color: var(--ca-text-primary); font-size: 1rem; }
+.ca-empty p { margin: 0; max-width: 420px; }

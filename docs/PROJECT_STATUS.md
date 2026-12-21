@@ -61,7 +61,7 @@
 | ----- | ------ | ----- |
 | 1 Foundation | IMPLEMENTED | Builds and runs. Gaps 1–3 fixed in this session; gap 4 (extra UI components) carried into later phases as needed. PostgreSQL connection not verified (Docker daemon off). |
 | 2 Auth & RBAC | TESTING | See section 3. |
-| 3 Learning management | NOT STARTED | |
+| 3 Learning management | TESTING | See section 3b. Automated + manual E2E pass on SQLite; PostgreSQL run pending. Authoring UI deferred to Phase 7 (API done). |
 | 4 Student dashboard | NOT STARTED | |
 | 5 CTF system | NOT STARTED | |
 | 6 Virtual labs | NOT STARTED | |
@@ -128,7 +128,52 @@ pages/student/Settings.jsx, styles/global.css`.
 
 ---
 
-## 4. Test report (2026-12-21)
+## 3b. Phase 3 — Learning management
+
+Guide: `docs/LEARNING_MANAGEMENT.md`. API: `docs/API_DOCUMENTATION.md` (Catalogue, Learning, Authoring).
+
+| Feature | Status | Evidence |
+| ------- | ------ | -------- |
+| LMS schema (15 tables) + migration `db8866fe5479` | TESTING | upgrade / `db check` / downgrade on SQLite |
+| Public catalogue: search, category, difficulty, sort, pagination | TESTING | `test_catalog.py`, browser |
+| Course details + syllabus (no lesson bodies leaked) | TESTING | `test_catalog.py`, `CourseDetails.test.jsx`, browser |
+| Learning paths list/detail, path enrolment | TESTING | `test_learning.py`, browser |
+| Enrolment (idempotent), not-enrolled 403, unpublished 404, staff preview | TESTING | `test_learning.py` |
+| Learning workspace: Markdown, video embed, resources, prev/next, mark complete | TESTING | `test_learning.py`, `Markdown.test.jsx`, browser |
+| Progress + resume + course completion | TESTING | `test_learning.py`, `test_quizzes.py`, browser |
+| Quizzes: server grading, no answers before submit, reveal rules, max attempts, auto-complete | TESTING | `test_quizzes.py`, `QuizPanel.test.jsx`, browser |
+| Authoring API: ownership, review workflow, locking, quiz/URL validation, admin-only paths/categories | TESTING | `test_authoring.py` (no UI yet — Phase 7) |
+| `seed-sample-content` CLI (2 courses, 1 path, idempotent) | TESTING | run twice on scratch DB |
+| Home page featured paths/courses from the API | IMPLEMENTED | browser |
+
+Still on mock preview data (their own phases): Dashboard activity (Phase 4),
+Practice Labs (Phase 6), Pricing.
+
+### Dependencies added in Phase 3
+
+| Package | Why |
+| ------- | --- |
+| `react-markdown` 9, `remark-gfm` 4 | Render lesson Markdown (incl. tables) as React elements without `dangerouslySetInnerHTML`; raw HTML is ignored, which prevents XSS from lesson content. Adds ~50 kB gzip to the bundle; can be code-split later. |
+
+### Decisions
+
+* Explanations of wrong quiz answers are hidden until the learner passes or
+  runs out of attempts (found during manual testing: explanations restate the answer).
+* Progress percentages are computed from `lesson_progress`, never stored.
+* Instructors get `404` (not `403`) for other instructors' courses.
+* Vitest `testTimeout` raised to 15 s: one run under heavy load timed out at the 5 s default.
+
+## 4. Test report (2026-12-22)
+
+| Suite | Command | Result |
+| ----- | ------- | ------ |
+| Backend (pytest, SQLite in memory) | `.venv\Scripts\python.exe -m pytest -q` | **96 passed** (58 Phase 2 + 38 Phase 3) |
+| Frontend (Vitest + RTL, jsdom) | `npm test` | **32 passed** (9 files) |
+| Frontend build | `npm run build` | success (chunk-size warning only) |
+| LMS migration | `flask db upgrade / check / downgrade` on SQLite | success, no drift |
+| Manual end-to-end (Phase 3) | Flask + Vite + seeded SQLite, in-app browser | catalogue → course page logged out → "Log in to enrol" → login returns to course → enrol opens lesson 1 → mark complete (25%) → quiz: wrong attempt shows no answers → correct attempt passes, auto-completes, reveals answers (50%) → `/workspace` resumes lesson 2 → unenrolled course lesson shows "Enrol to start learning" → path enrolment enrols both courses → My Courses / My Learning Paths progress correct → 375 px width has no horizontal overflow |
+
+### Previous report (2026-12-21, Phase 2)
 
 | Suite | Command | Result |
 | ----- | ------- | ------ |
@@ -146,9 +191,7 @@ settings UI automated tests.
 ## 5. Next recommended task
 
 1. Start Docker Desktop, run `docker compose up -d postgres`, `flask --app run db upgrade`,
-   and repeat the E2E login flow against PostgreSQL → mark Phase 2 VERIFIED.
-2. Phase 3 — Learning management: `learning_paths, path_courses, courses, modules,
-   lessons, lesson_resources, quizzes, questions, quiz_options, quiz_attempts,
-   enrollments, lesson_progress`; public catalogue + course details from the API;
-   enrolment; learning workspace with progress; quizzes that never expose answers
-   before submission. Replace `mockPreviewData.js` usage on catalogue pages.
+   `seed-sample-content`, and repeat the Phase 2 and Phase 3 E2E flows against
+   PostgreSQL → mark Phases 2 and 3 VERIFIED.
+2. Phase 4 — Student dashboard: replace `PREVIEW_STUDENT_ACTIVITY` with real
+   data (enrolments, resume card, recent quiz attempts, progress summary).

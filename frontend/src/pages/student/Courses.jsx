@@ -1,60 +1,38 @@
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+/**
+ * FILE: src/pages/student/Courses.jsx
+ *
+ * PURPOSE:
+ *   "Courses" in the student app: my enrolled courses with progress
+ *   (GET /learning/enrollments), then the full catalogue to enrol in more.
+ */
+import { BookOpen } from "lucide-react";
 
-import { Placeholder } from "../Placeholder";
-import { Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../../components/ui";
-import { PREVIEW_COURSES } from "../../data/mockPreviewData";
+import { PageHeader } from "../../components/PageHeader";
+import { Alert, EmptyState, Spinner } from "../../components/ui";
+import { CourseCard } from "../../components/learning/CourseCard";
+import { CourseCatalog } from "../../components/learning/CourseCatalog";
+import { learning } from "../../services/learningService";
+import { useAsync } from "../../hooks/useAsync";
+import "../public/Catalog.css";
+import "../../components/learning/Learning.css";
 
 export function StudentCourses() {
+  const { data, error, loading } = useAsync(() => learning.enrollments(), []);
   return (
-    <Placeholder
-      title="My Courses"
-      roleLabel="Student"
-      modulePhase="Courses module"
-      description="Browse and access the courses available to you, with progress per course."
-      plannedCapabilities={[
-        "Course catalog with search and filters",
-        "Enrolment and course progress",
-        "Lesson content (text, image, video)",
-        "Quizzes and assessments",
-        "Course completion tracking",
-      ]}
-    >
-      <div className="ca-grid ca-grid-2">
-        {PREVIEW_COURSES.map((course) => (
-          <Card key={course.id} interactive>
-            <CardHeader stack>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <Badge variant={course.level === "Beginner" ? "success" : "warning"}>
-                  {course.level}
-                </Badge>
-                <span style={{ fontSize: "var(--ca-text-xs)", color: "var(--ca-text-muted)" }}>
-                  {course.lessons} lessons · {course.labs} labs
-                </span>
-              </div>
-              <CardTitle>{course.title}</CardTitle>
-              <CardDescription>Path: {course.path}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <span style={{ fontSize: "var(--ca-text-xs)", color: "var(--ca-text-muted)" }}>
-                Preview item — live enrolment arrives in the Courses module.
-              </span>
-            </CardContent>
-            <CardFooter>
-              <Link to={`/app/student/courses/${course.id}`}>
-                <Button variant="outline" size="sm">
-                  Course details
-                </Button>
-              </Link>
-              <Link to="/app/student/workspace">
-                <Button size="sm">
-                  Open workspace <ArrowRight size={14} />
-                </Button>
-              </Link>
-            </CardFooter>
-          </Card>
-        ))}
-      </div>
-    </Placeholder>
+    <div className="ca-page-stack ca-catalog">
+      <PageHeader eyebrow="Learning" title="My courses" description="Pick up where you left off, or enrol in something new." />
+      {error && <Alert variant="error">{error.message}</Alert>}
+      {loading && !data && <Spinner label="Loading your courses…" />}
+      {data && data.length === 0 && (
+        <EmptyState icon={BookOpen} title="You are not enrolled in any course yet">Browse the catalogue below and enrol for free.</EmptyState>
+      )}
+      {data && data.length > 0 && (
+        <div className="ca-catalog__grid">
+          {data.map((course) => <CourseCard key={course.id} course={course} basePath="/app/student/courses" />)}
+        </div>
+      )}
+      <PageHeader title="Browse the catalogue" />
+      <CourseCatalog basePath="/app/student/courses" />
+    </div>
   );
 }

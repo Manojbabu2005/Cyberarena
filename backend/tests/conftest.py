@@ -74,3 +74,19 @@ def refresh_cookie(client):
 
 def outbox(app):
     return app.extensions.get("mail_outbox", [])
+
+
+@pytest.fixture()
+def seeded(app):
+    """Sample curriculum owned by instructor@example.com (2 courses, 1 path)."""
+    from app.seed.sample_content import seed
+
+    instructor = make_user(email="instructor@example.com", roles=("instructor",), name="Ivy Instructor")
+    seed(instructor)
+    return instructor
+
+
+def get_course(slug):
+    from app.models import Course
+
+    return db.session.execute(db.select(Course).filter_by(slug=slug)).unique().scalar_one()

@@ -1,0 +1,5 @@
+.ca-progress { display: flex; align-items: center; gap: var(--ca-space-2); width: 100%; }
+.ca-progress__track { flex: 1; height: 8px; background: var(--ca-bg-muted); border-radius: 999px; overflow: hidden; }
+.ca-progress--sm .ca-progress__track { height: 5px; }
+.ca-progress__fill { height: 100%; background: var(--ca-primary-600); border-radius: inherit; transition: width 0.3s ease; }
+.ca-progress__value { font-size: 0.75rem; font-weight: 600; color: var(--ca-text-secondary); min-width: 34px; text-align: right; }

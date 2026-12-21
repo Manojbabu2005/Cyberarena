@@ -87,3 +87,55 @@ Admin error codes: `cannot_demote_self`, `cannot_deactivate_self`,
 $login = Invoke-RestMethod -Method Post -Uri http://localhost:5000/api/v1/auth/login -ContentType 'application/json' -Body '{"email":"admin@example.com","password":"<your password>"}'
 Invoke-RestMethod -Uri 'http://localhost:5000/api/v1/admin/users?search=asha' -Headers @{ Authorization = "Bearer $($login.data.access_token)" }
 ```
+
+## Catalogue — `/catalog` (public; adds your progress when a token is sent)
+
+| Method | Path | Notes |
+| ------ | ---- | ----- |
+| GET | `/catalog/categories` | |
+| GET | `/catalog/courses` | `search`, `category` (slug), `difficulty` (beginner/intermediate/advanced), `sort` (newest/title/difficulty), `page`, `per_page` (≤50). Returns `{items, pagination}`. Published only. |
+| GET | `/catalog/courses/<slug>` | Details + syllabus (lesson titles only) + learning paths. `404` if not published. |
+| GET | `/catalog/learning-paths` | `search`, `category`, `difficulty` |
+| GET | `/catalog/learning-paths/<slug>` | Ordered published courses. |
+
+Each course/path includes `enrollment` / `progress` (`null` when anonymous or not enrolled):
+`{enrolled, completed, completed_lessons, total_lessons, progress_percent, resume_lesson_id, …}`.
+
+## Learning — `/learning` (any signed-in user)
+
+| Method | Path | Notes |
+| ------ | ---- | ----- |
+| POST | `/learning/courses/<slug>/enroll` | Idempotent: `201` first time, `200` afterwards. |
+| POST | `/learning/paths/<slug>/enroll` | Also enrols in every published course of the path. |
+| GET | `/learning/enrollments` | My courses with progress. |
+| GET | `/learning/paths` | My learning paths with per-course progress. |
+| GET | `/learning/resume` | `{course_slug, course_title, lesson_id}` of the most recent activity, or `null`. |
+| GET | `/learning/courses/<slug>` | Outline with completion flags. `403 not_enrolled`. |
+| GET | `/learning/lessons/<id>` | Markdown content, `video_embed_url`, resources, quiz summary, previous/next, position. Records last activity. |
+| POST | `/learning/lessons/<id>/complete` | `409 quiz_required` if the lesson has a quiz; `400 preview_only` for staff previews. |
+| GET | `/learning/quizzes/<id>` | Questions without answers + attempt summary. |
+| POST | `/learning/quizzes/<id>/attempts` | Body `{"answers": {"<question_id>": [option_id, …]}}`. `409 attempts_exhausted`. Rate limit 20/min. |
+| GET | `/learning/quizzes/<id>/attempts` | My attempt history. |
+
+## Authoring — `/manage` (instructor or admin; see `docs/LEARNING_MANAGEMENT.md` §2)
+
+| Method | Path | Role |
+| ------ | ---- | ---- |
+| GET / POST | `/manage/courses` | staff (instructors see only their own) |
+| GET / PATCH / DELETE | `/manage/courses/<id>` | owner or admin (DELETE = archive) |
+| POST | `/manage/courses/<id>/submit` | owner or admin |
+| GET | `/manage/courses/<id>/approvals` | owner or admin |
+| POST | `/manage/courses/<id>/review` | admin — `{"decision": "approve"|"reject", "note"}` (note required to reject) |
+| POST | `/manage/courses/<id>/unpublish` | admin |
+| POST | `/manage/courses/<id>/modules` · PATCH/DELETE `/manage/modules/<id>` | owner or admin |
+| POST | `/manage/modules/<id>/lessons` · PATCH/DELETE `/manage/lessons/<id>` | owner or admin |
+| POST | `/manage/lessons/<id>/resources` · DELETE `/manage/resources/<id>` | owner or admin |
+| PUT / DELETE | `/manage/lessons/<id>/quiz` | owner or admin — PUT replaces the whole quiz; blocked once attempts exist |
+| POST | `/manage/categories` | admin |
+| GET / POST | `/manage/learning-paths` | admin |
+| PATCH / DELETE | `/manage/learning-paths/<id>` | admin |
+| PUT | `/manage/learning-paths/<id>/courses` | admin — `{"course_ids": [...]}` in order |
+| POST | `/manage/learning-paths/<id>/status` | admin — `{"publish": true|false}` |
+
+Instructors editing a course that is `pending_review` or `published` get `409 content_locked`;
+another instructor's content returns `404`.

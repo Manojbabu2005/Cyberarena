@@ -17,6 +17,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     test: {
       environment: "jsdom",
+      // UI tests with userEvent can exceed the 5 s default on a busy machine.
+      testTimeout: 15000,
       globals: true,
       setupFiles: "./src/test/setup.js",
       css: false,

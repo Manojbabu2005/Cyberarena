@@ -1,0 +1,18 @@
+/* Typography for rendered lesson Markdown. Code blocks use a scoped dark surface. */
+.ca-markdown { color: var(--ca-text-secondary); line-height: 1.7; font-size: 0.975rem; }
+.ca-markdown h1, .ca-markdown h2, .ca-markdown h3 { color: var(--ca-text-primary); line-height: 1.3; margin: 1.6em 0 0.6em; }
+.ca-markdown h2 { font-size: 1.35rem; }
+.ca-markdown h3 { font-size: 1.1rem; }
+.ca-markdown > :first-child { margin-top: 0; }
+.ca-markdown p, .ca-markdown ul, .ca-markdown ol { margin: 0 0 1em; }
+.ca-markdown li { margin: 0.25em 0; }
+.ca-markdown code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 0.875em; background: var(--ca-bg-subtle); border: 1px solid var(--ca-border); border-radius: 4px; padding: 0.1em 0.35em; }
+.ca-markdown pre { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; margin: 0 0 1.2em; }
+.ca-markdown pre code { background: none; border: 0; padding: 0; color: inherit; font-size: 0.85rem; }
+.ca-markdown table { width: 100%; border-collapse: collapse; margin: 0 0 1.2em; font-size: 0.9rem; display: block; overflow-x: auto; }
+.ca-markdown th, .ca-markdown td { border: 1px solid var(--ca-border); padding: 8px 10px; text-align: left; }
+.ca-markdown th { background: var(--ca-bg-subtle); color: var(--ca-text-primary); }
+.ca-markdown blockquote { margin: 0 0 1.2em; padding: 10px 14px; border-left: 4px solid var(--ca-primary-500); background: var(--ca-primary-50); border-radius: 0 8px 8px 0; color: var(--ca-text-primary); }
+.ca-markdown blockquote p { margin: 0; }
+.ca-markdown img { max-width: 100%; border-radius: 8px; }
+.ca-markdown a { color: var(--ca-primary-700); }

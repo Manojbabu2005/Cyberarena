@@ -46,3 +46,16 @@ def roles_required(*role_names: str):
         return wrapper
 
     return decorator
+
+
+def optional_user():
+    """Return the logged-in user if a valid Bearer token was sent, else None.
+
+    Used by public endpoints that show extra data (e.g. progress) to
+    logged-in visitors. An *invalid or expired* token still returns 401, so
+    the SPA refreshes it instead of silently seeing the anonymous view.
+    """
+    from flask_jwt_extended import get_jwt_identity
+
+    verify_jwt_in_request(optional=True)
+    return current_user if get_jwt_identity() else None

@@ -6,12 +6,15 @@ import {
   Network,
   ShieldCheck,
   TerminalSquare,
-  Users,
 } from "lucide-react";
 
 import { Button } from "../../components/ui";
 import { Badge, Card, CardDescription, CardFooter, CardHeader, CardTitle } from "../../components/ui";
-import { PREVIEW_LEARNING_PATHS, PREVIEW_COURSES } from "../../data/mockPreviewData";
+import { CourseCard } from "../../components/learning/CourseCard";
+import { PathCard } from "../../components/learning/PathCard";
+import { catalog } from "../../services/learningService";
+import { useAsync } from "../../hooks/useAsync";
+import "../../components/learning/Learning.css";
 import "./Home.css";
 
 const FEATURES = [
@@ -45,6 +48,10 @@ const STATS = [
 ];
 
 export function Home() {
+  // Real catalogue data (empty until content is published). No mock data here.
+  const paths = useAsync(() => catalog.paths(), []);
+  const courses = useAsync(() => catalog.courses({ per_page: 4 }), []);
+
   return (
     <div className="ca-home">
       {/* Hero */}
@@ -161,26 +168,8 @@ export function Home() {
             </Link>
           </div>
           <div className="ca-grid ca-grid-3">
-            {PREVIEW_LEARNING_PATHS.map((p) => (
-              <Card key={p.id} interactive>
-                <CardHeader stack flushBottom>
-                  <div className="ca-home__card-top">
-                    <Badge variant="neutral">{p.level}</Badge>
-                    <span className="ca-home__meta">{p.modulesCount} modules · {p.hours}h</span>
-                  </div>
-                  <CardTitle>{p.title}</CardTitle>
-                  <CardDescription>{p.summary}</CardDescription>
-                </CardHeader>
-                <CardFooter>
-                  <div className="ca-home__tags">
-                    {p.tags.map((t) => (
-                      <Badge key={t} variant="blue">
-                        {t}
-                      </Badge>
-                    ))}
-                  </div>
-                </CardFooter>
-              </Card>
+            {(paths.data || []).slice(0, 3).map((p) => (
+              <PathCard key={p.id} path={p} />
             ))}
           </div>
         </div>
@@ -191,7 +180,7 @@ export function Home() {
         <div className="ca-home__section-head">
           <div>
             <div className="ca-home__eyebrow">Courses</div>
-            <h2 className="ca-home__section-title">Popular courses</h2>
+            <h2 className="ca-home__section-title">Latest courses</h2>
           </div>
           <Link to="/courses">
             <Button variant="ghost">
@@ -200,22 +189,8 @@ export function Home() {
           </Link>
         </div>
         <div className="ca-grid ca-grid-4">
-          {PREVIEW_COURSES.slice(0, 4).map((c) => (
-            <Card key={c.id} interactive>
-              <CardHeader stack flushBottom>
-                <div className="ca-home__card-top">
-                  <Badge variant="neutral">{c.level}</Badge>
-                  <span className="ca-home__meta">{c.lessons} lessons · {c.labs} labs</span>
-                </div>
-                <CardTitle>{c.title}</CardTitle>
-                <CardDescription>{c.path}</CardDescription>
-              </CardHeader>
-              <CardFooter>
-                <span className="ca-home__instructor">
-                  <Users size={14} /> {c.instructor}
-                </span>
-              </CardFooter>
-            </Card>
+          {(courses.data?.items || []).slice(0, 4).map((c) => (
+            <CourseCard key={c.id} course={c} />
           ))}
         </div>
       </section>

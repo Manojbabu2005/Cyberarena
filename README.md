@@ -5,10 +5,12 @@ TryHackMe — with its own design, features and architecture. Learners practise
 real security and networking skills inside controlled, isolated virtual labs
 from their browser.
 
-> **Status: Phase 2 (Authentication & RBAC) implemented and tested.**
+> **Status: Phase 3 (Learning management) implemented and tested; Phase 2 (Authentication & RBAC) before it.**
 > Real registration, e-mail verification, login, refresh-token rotation,
-> password reset, backend RBAC and admin user management are in place.
-> Courses, labs, CTF and analytics screens are still UI placeholders.
+> password reset, backend RBAC and admin user management are in place, plus
+> the course catalogue, learning paths, enrolment, lessons, quizzes and
+> progress tracking. Instructor authoring screens (API done), labs, CTF and
+> analytics screens are still UI placeholders.
 > Nothing is deployed — all development is local.
 > See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for exact status and test results,
 > and [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.md) to run it.
@@ -90,9 +92,10 @@ CyberArena/
 - **Connectivity:** `vite.config.js` proxies `/api` to the Flask backend. The
   `BackendStatus` indicator calls the health endpoint via Axios and the Redux
   `systemSlice` to show live backend/database connectivity.
-- **Mock vs. real:** UI preview data lives only in `src/data/mockPreviewData.js`
-  and the preview `authSlice`. It never pretends to be a live API. Real
-  endpoints will replace these as modules are implemented.
+- **Mock vs. real:** remaining UI preview data lives only in
+  `src/data/mockPreviewData.js` (dashboard activity, practice labs, pricing).
+  It never pretends to be a live API. Courses and learning paths already use
+  real endpoints; the rest will follow as their modules are implemented.
 ## Design System
 
 Professional light theme: white/light-grey surfaces, professional blue primary,
