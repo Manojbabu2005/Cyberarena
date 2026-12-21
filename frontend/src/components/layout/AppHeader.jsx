@@ -1,11 +1,18 @@
+/**
+ * FILE: src/components/layout/AppHeader.jsx
+ *
+ * PURPOSE:
+ *   Top bar of the logged-in app: sidebar toggles, backend status, a
+ *   workspace switcher (only lists workspaces the user's real roles allow)
+ *   and the user's name / primary role.
+ */
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import { BackendStatus } from "../BackendStatus";
 import { Badge, Select } from "../ui";
-import { roleLabel } from "./navConfig";
-import { previewLoginAs } from "../../store/slices/authSlice";
+import { areaFromPath, availableAreas, roleLabel } from "./navConfig";
 import {
   setMobileSidebarOpen,
   toggleSidebarCollapsed,
@@ -19,11 +26,11 @@ export function AppHeader() {
   const collapsed = useSelector((state) => state.ui.sidebarCollapsed);
   const mobileOpen = useSelector((state) => state.ui.mobileSidebarOpen);
 
-  const handleRoleSwitch = (e) => {
-    const role = e.target.value;
-    dispatch(previewLoginAs(role));
-    navigate(`/app/${role}`);
-  };
+  const location = useLocation();
+  const areas = availableAreas(user);
+  const currentArea = areaFromPath(location.pathname);
+
+  const handleAreaSwitch = (e) => navigate(`/app/${e.target.value}`);
 
   return (
     <header className="ca-app-header">
@@ -50,17 +57,13 @@ export function AppHeader() {
       </div>
 
       <div className="ca-app-header__right">
-        {user && (
+        {user && areas.length > 1 && (
           <label className="ca-app-header__role-switch">
-            <span className="ca-app-header__role-label">Demo role</span>
-            <Select
-              value={user.role}
-              onChange={handleRoleSwitch}
-              aria-label="Switch preview role"
-            >
-              {Object.entries(roleLabel).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
+            <span className="ca-app-header__role-label">Workspace</span>
+            <Select value={currentArea} onChange={handleAreaSwitch} aria-label="Switch workspace">
+              {areas.map((area) => (
+                <option key={area} value={area}>
+                  {roleLabel[area]}
                 </option>
               ))}
             </Select>
@@ -79,7 +82,7 @@ export function AppHeader() {
             </span>
             <div className="ca-app-header__user-meta">
               <span className="ca-app-header__user-name">{user.full_name}</span>
-              <Badge variant="blue">{roleLabel[user.role]}</Badge>
+              <Badge variant="blue">{roleLabel[user.primary_role]}</Badge>
             </div>
           </div>
         )}

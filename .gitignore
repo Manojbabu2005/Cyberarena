@@ -25,3 +25,7 @@ postgres_data/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local SQLite databases
+*.db
+*.sqlite3

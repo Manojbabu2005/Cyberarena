@@ -82,4 +82,5 @@
 .ca-auth__link {
   color: var(--ca-primary-600);
   font-weight: 600;
-}
+}.ca-auth__note { margin: var(--ca-space-3) 0; font-size: 0.875rem; color: var(--ca-text-muted); }
+.ca-auth__form > .ca-alert { margin-bottom: var(--ca-space-2); }

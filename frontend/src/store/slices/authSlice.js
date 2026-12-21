@@ -1,52 +1,115 @@
-import { createSlice } from "@reduxjs/toolkit";
-
 /**
- * Auth slice — UI PREVIEW ONLY for the foundation phase.
- * ---------------------------------------------------------------------------
- * There is NO real authentication backend yet (planned for Module 2: Auth &
- * RBAC). This slice stores a mock "preview" session so the role-specific app
- * shells and dashboards can be navigated during UI development.
+ * FILE: src/store/slices/authSlice.js
  *
- * It is intentionally isolated: a real `authSlice` will replace this once the
- * JWT login/register endpoints exist. Nothing here performs a network call or
- * pretends to authenticate against a server.
+ * PURPOSE:
+ *   Holds the logged-in user and session status in Redux, and the async
+ *   actions (thunks) that log in, restore a session and log out.
+ *
+ * STATUS VALUES:
+ *   "idle"          app just started, nothing checked yet
+ *   "restoring"     calling /auth/refresh with the HttpOnly cookie
+ *   "authenticated" user is known
+ *   "anonymous"     no valid session
+ *
+ * EXECUTION FLOW ON PAGE LOAD:
+ *   App mounts -> dispatch(restoreSession()) -> POST /auth/refresh
+ *   -> success: user + access token (token kept in apiClient memory)
+ *   -> failure: anonymous (ProtectedRoute then redirects to /login)
+ *
+ * NOTE:
+ *   The access token is deliberately NOT stored in Redux (Redux DevTools and
+ *   state persistence could expose it). Only apiClient holds it.
  */
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
-const PREVIEW_USER = {
-  id: 1,
-  username: "preview.user",
-  email: "preview@cyberarena.local",
-  full_name: "Preview User",
-  role: "student",
-  is_active: true,
-  is_preview: true,
-};
+import { authService } from "../../services/authService";
+import { setAccessToken } from "../../services/apiClient";
 
-const initialState = {
-  // `null` means "not authenticated". A non-null object is a preview session.
-  user: PREVIEW_USER,
-  status: "preview", // preview | authenticated | anonymous
-  accessToken: null,
-  error: null,
-};
+export const restoreSession = createAsyncThunk("auth/restoreSession", async (_, { rejectWithValue }) => {
+  try {
+    const data = await authService.refresh();
+    return data.user;
+  } catch (error) {
+    return rejectWithValue(error);
+  }
+});
+
+export const loginUser = createAsyncThunk("auth/login", async (credentials, { rejectWithValue }) => {
+  try {
+    const data = await authService.login(credentials);
+    setAccessToken(data.access_token);
+    return data.user;
+  } catch (error) {
+    return rejectWithValue(error);
+  }
+});
+
+export const logoutUser = createAsyncThunk("auth/logout", async () => {
+  try {
+    await authService.logout();
+  } finally {
+    setAccessToken(null);
+  }
+});
+
+const initialState = { user: null, status: "idle", error: null };
 
 const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
-    previewLoginAs(state, action) {
-      const role = action.payload;
-      state.user = { ...PREVIEW_USER, role };
-      state.status = "preview";
-      state.error = null;
+    sessionRefreshed(state, action) {
+      state.user = action.payload;
+      state.status = "authenticated";
     },
-    previewLogout(state) {
+    sessionExpired(state) {
       state.user = null;
       state.status = "anonymous";
-      state.accessToken = null;
+      state.error = null;
     },
+    clearAuthError(state) {
+      state.error = null;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(restoreSession.pending, (state) => {
+        state.status = "restoring";
+      })
+      .addCase(restoreSession.fulfilled, (state, action) => {
+        state.user = action.payload;
+        state.status = "authenticated";
+      })
+      .addCase(restoreSession.rejected, (state) => {
+        state.user = null;
+        state.status = "anonymous";
+      })
+      .addCase(loginUser.pending, (state) => {
+        state.error = null;
+      })
+      .addCase(loginUser.fulfilled, (state, action) => {
+        state.user = action.payload;
+        state.status = "authenticated";
+        state.error = null;
+      })
+      .addCase(loginUser.rejected, (state, action) => {
+        state.error = action.payload || { message: "Login failed." };
+      })
+      .addCase(logoutUser.fulfilled, (state) => {
+        state.user = null;
+        state.status = "anonymous";
+      })
+      .addCase(logoutUser.rejected, (state) => {
+        state.user = null;
+        state.status = "anonymous";
+      });
   },
 });
 
-export const { previewLoginAs, previewLogout } = authSlice.actions;
+export const { sessionRefreshed, sessionExpired, clearAuthError } = authSlice.actions;
+
+export const selectUser = (state) => state.auth.user;
+export const selectAuthStatus = (state) => state.auth.status;
+export const selectHasRole = (role) => (state) => Boolean(state.auth.user?.roles?.includes(role));
+
 export default authSlice.reducer;

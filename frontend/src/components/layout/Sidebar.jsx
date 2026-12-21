@@ -1,11 +1,19 @@
-import { NavLink, useNavigate } from "react-router-dom";
+/**
+ * FILE: src/components/layout/Sidebar.jsx
+ *
+ * PURPOSE:
+ *   Collapsible left navigation for the logged-in app. Shows the menu of the
+ *   workspace in the URL (see navConfig.areaFromPath) and a Sign out button
+ *   that revokes the server session via the logoutUser thunk.
+ */
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { LogOut } from "lucide-react";
 
 import { Logo } from "../Logo";
 import { Badge } from "../ui";
-import { NAV_SECTIONS, ROLE_GROUP_ICONS, roleLabel } from "./navConfig";
-import { previewLogout } from "../../store/slices/authSlice";
+import { NAV_SECTIONS, ROLE_GROUP_ICONS, areaFromPath, roleLabel } from "./navConfig";
+import { logoutUser } from "../../store/slices/authSlice";
 import { setMobileSidebarOpen } from "../../store/slices/uiSlice";
 import "./Sidebar.css";
 
@@ -14,14 +22,15 @@ export function Sidebar() {
   const navigate = useNavigate();
   const user = useSelector((state) => state.auth.user);
   const collapsed = useSelector((state) => state.ui.sidebarCollapsed);
+  const location = useLocation();
 
   if (!user) return null;
-  const role = user.role;
+  const role = areaFromPath(location.pathname);
   const sections = NAV_SECTIONS[role] || [];
 
-  const handleLogout = () => {
-    dispatch(previewLogout());
-    navigate("/");
+  const handleLogout = async () => {
+    await dispatch(logoutUser());
+    navigate("/login");
   };
 
   return (
@@ -35,7 +44,7 @@ export function Sidebar() {
       </div>
 
       <div className="ca-sidebar__role">
-        <Badge variant="blue">{roleLabel[role]} · Preview</Badge>
+        <Badge variant="blue">{roleLabel[role]} workspace</Badge>
       </div>
 
       <nav className="ca-sidebar__nav">

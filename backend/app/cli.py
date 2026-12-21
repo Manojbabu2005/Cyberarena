@@ -1,0 +1,58 @@
+"""
+FILE: app/cli.py
+
+PURPOSE:
+    Command-line management commands (run from the backend folder):
+
+        flask --app run seed-roles
+        flask --app run create-admin --email admin@example.com --name "Site Admin"
+
+WHY create-admin EXISTS:
+    Public registration only ever creates Students, and only an Admin can
+    grant roles. Something has to create the *first* Admin — this command,
+    run by whoever controls the server. The password is prompted (hidden),
+    never passed on the command line where shell history would keep it.
+"""
+import click
+from flask import Flask
+
+from app.extensions import db
+from app.models import Profile, Role, RoleName, User
+from app.security.passwords import hash_password, password_policy_errors
+from app.services import audit_service
+from app.utils.time import utcnow
+
+
+def register_cli(app: Flask) -> None:
+    @app.cli.command("seed-roles")
+    def seed_roles():
+        """Create the student / instructor / admin roles if missing."""
+        for role in RoleName:
+            Role.get_or_create(role.value)
+        db.session.commit()
+        click.echo("Roles ready: " + ", ".join(r.value for r in RoleName))
+
+    @app.cli.command("create-admin")
+    @click.option("--email", required=True)
+    @click.option("--name", "full_name", required=True)
+    @click.password_option()
+    def create_admin(email, full_name, password):
+        """Create a verified admin account, or grant admin to an existing user."""
+        email = email.strip().lower()
+        user = db.session.execute(db.select(User).filter_by(email=email)).scalar_one_or_none()
+        if user is None:
+            problems = password_policy_errors(password, email)
+            if problems:
+                raise click.ClickException(" ".join(problems))
+            user = User(email=email, full_name=full_name, password_hash=hash_password(password),
+                        email_verified_at=utcnow(), profile=Profile(skills=[]))
+            user.roles.append(Role.get_or_create(RoleName.STUDENT.value))
+            db.session.add(user)
+        admin_role = Role.get_or_create(RoleName.ADMIN.value)
+        if admin_role not in user.roles:
+            user.roles.append(admin_role)
+            user.bump_token_version()
+        db.session.flush()
+        audit_service.record("cli.admin_granted", target_type="user", target_id=user.id)
+        db.session.commit()
+        click.echo(f"Admin ready: {user.email}")

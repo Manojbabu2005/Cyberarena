@@ -1,0 +1,6 @@
+/* Spinner: uses design tokens; rotates the lucide Loader2 icon. */
+.ca-spinner { display: inline-flex; align-items: center; justify-content: center; color: var(--ca-primary-600); }
+.ca-spinner--page { display: flex; min-height: 60vh; width: 100%; }
+.ca-spinner__icon { animation: ca-spin 0.9s linear infinite; }
+@keyframes ca-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ca-spinner__icon { animation-duration: 2.5s; } }

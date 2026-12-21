@@ -1,0 +1,91 @@
+# Development setup (Windows / PowerShell)
+
+Requirements: Python 3.12+ (tested on 3.14), Node.js 20+ (tested on 24),
+Docker Desktop (for PostgreSQL).
+
+## 1. Environment file
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Edit `.env` and replace `SECRET_KEY` and `JWT_SECRET_KEY` with random values:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+## 2. Database (PostgreSQL in Docker)
+
+Start Docker Desktop first, then from the repository root:
+
+```powershell
+docker compose up -d postgres
+```
+
+## 3. Backend
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+flask --app run db upgrade
+flask --app run create-admin --email you@example.com --name "Your Name"
+python run.py
+```
+
+`db upgrade` creates every table and the three roles. `create-admin` asks
+for a password (hidden) and creates your first administrator.
+The API runs at http://localhost:5000/api/v1 — check `/health/db`.
+
+### Without Docker (quick local trial only)
+
+```powershell
+$env:DATABASE_URL = "sqlite:///cyberarena_local.db"
+flask --app run db upgrade
+python run.py
+```
+
+SQLite is fine for trying things out; PostgreSQL is the supported database.
+
+## 4. Frontend
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. Vite proxies `/api` to Flask, so cookies work
+without CORS configuration.
+
+## 5. E-mail during development
+
+No SMTP server is configured. Verification and password-reset e-mails are
+**printed in the backend terminal** (look for `[mail:console]`). Copy the
+link into the browser.
+
+## 6. Tests
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+```powershell
+cd frontend
+npm test
+```
+
+## 7. Database migrations
+
+After changing a model:
+
+```powershell
+flask --app run db migrate -m "describe the change"
+flask --app run db upgrade
+```
+
+Always open and review the generated file in `backend/migrations/versions/`
+before upgrading. Never drop and recreate the database to "fix" a migration.

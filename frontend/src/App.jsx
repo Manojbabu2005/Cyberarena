@@ -1,8 +1,29 @@
+/**
+ * FILE: src/App.jsx
+ *
+ * PURPOSE:
+ *   The route table: which URL renders which page, wrapped in which layout
+ *   and which guard. Also restores the login session once on start-up.
+ *
+ * ROUTE GROUPS:
+ *   Public (PublicLayout)        /, /about, /courses, ...
+ *   Auth (no layout)             /login, /register, /verify-email, ...
+ *   App (AppLayout, logged in)   /app/student/*  any logged-in user
+ *                                /app/labs/*     any logged-in user
+ *                                /app/instructor/* instructor or admin
+ *                                /app/admin/*    admin only
+ *
+ * CONNECTIONS:
+ *   components/auth/ProtectedRoute.jsx (guards), store/slices/authSlice.js.
+ */
+import { useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 import { PublicLayout } from "./components/layout/PublicLayout";
 import { AppLayout } from "./components/layout/AppLayout";
+import { ProtectedRoute } from "./components/auth/ProtectedRoute";
+import { restoreSession } from "./store/slices/authSlice";
 
 // Public pages
 import { Home } from "./pages/public/Home";
@@ -17,6 +38,7 @@ import { Login } from "./pages/auth/Login";
 import { Register } from "./pages/auth/Register";
 import { ForgotPassword } from "./pages/auth/ForgotPassword";
 import { ResetPassword } from "./pages/auth/ResetPassword";
+import { VerifyEmail } from "./pages/auth/VerifyEmail";
 
 // Student pages
 import { StudentDashboard } from "./pages/student/Dashboard";
@@ -52,11 +74,18 @@ import { ChallengeManagement as InstructorChallengeManagement } from "./pages/in
 import { StudentProgress } from "./pages/instructor/StudentProgress";
 
 function AppIndexRedirect() {
-  const role = useSelector((state) => state.auth.user?.role) || "student";
+  const role = useSelector((state) => state.auth.user?.primary_role) || "student";
   return <Navigate to={`/app/${role}`} replace />;
 }
 
 export default function App() {
+  const dispatch = useDispatch();
+  const authStatus = useSelector((state) => state.auth.status);
+
+  useEffect(() => {
+    if (authStatus === "idle") dispatch(restoreSession());
+  }, [authStatus, dispatch]);
+
   return (
     <Routes>
       {/* Public site */}
@@ -74,9 +103,17 @@ export default function App() {
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
 
       {/* Authenticated app shell */}
-      <Route path="/app" element={<AppLayout />}>
+      <Route
+        path="/app"
+        element={
+          <ProtectedRoute>
+            <AppLayout />
+          </ProtectedRoute>
+        }
+      >
         <Route index element={<AppIndexRedirect />} />
 
         {/* Student */}
@@ -98,21 +135,25 @@ export default function App() {
         <Route path="labs/:id/network" element={<NetworkView />} />
         <Route path="labs/:id/results" element={<LabResults />} />
 
-        {/* Admin */}
-        <Route path="admin" element={<AdminDashboard />} />
-        <Route path="admin/users" element={<UserManagement />} />
-        <Route path="admin/courses" element={<AdminCourseManagement />} />
-        <Route path="admin/labs" element={<AdminLabManagement />} />
-        <Route path="admin/challenges" element={<AdminChallengeManagement />} />
-        <Route path="admin/reports" element={<ReportsAnalytics />} />
+        {/* Admin — admin role only */}
+        <Route path="admin" element={<ProtectedRoute roles={["admin"]} />}>
+          <Route index element={<AdminDashboard />} />
+          <Route path="users" element={<UserManagement />} />
+          <Route path="courses" element={<AdminCourseManagement />} />
+          <Route path="labs" element={<AdminLabManagement />} />
+          <Route path="challenges" element={<AdminChallengeManagement />} />
+          <Route path="reports" element={<ReportsAnalytics />} />
+        </Route>
 
-        {/* Instructor */}
-        <Route path="instructor" element={<InstructorDashboard />} />
-        <Route path="instructor/courses" element={<InstructorCourseManagement />} />
-        <Route path="instructor/lessons" element={<LessonManagement />} />
-        <Route path="instructor/labs" element={<InstructorLabManagement />} />
-        <Route path="instructor/challenges" element={<InstructorChallengeManagement />} />
-        <Route path="instructor/progress" element={<StudentProgress />} />
+        {/* Instructor — instructor or admin */}
+        <Route path="instructor" element={<ProtectedRoute roles={["instructor", "admin"]} />}>
+          <Route index element={<InstructorDashboard />} />
+          <Route path="courses" element={<InstructorCourseManagement />} />
+          <Route path="lessons" element={<LessonManagement />} />
+          <Route path="labs" element={<InstructorLabManagement />} />
+          <Route path="challenges" element={<InstructorChallengeManagement />} />
+          <Route path="progress" element={<StudentProgress />} />
+        </Route>
       </Route>
 
       {/* Fallback */}

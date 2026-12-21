@@ -1,4 +1,11 @@
-import { Navigate, Outlet } from "react-router-dom";
+/**
+ * FILE: src/components/layout/AppLayout.jsx
+ *
+ * PURPOSE:
+ *   Shell for every /app/* page: sidebar + header + routed page (<Outlet/>).
+ *   Authentication is checked by ProtectedRoute before this renders.
+ */
+import { Outlet } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
 import { Sidebar } from "./Sidebar";
@@ -12,9 +19,8 @@ export function AppLayout() {
   const mobileOpen = useSelector((state) => state.ui.mobileSidebarOpen);
   const collapsed = useSelector((state) => state.ui.sidebarCollapsed);
 
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
+  // ProtectedRoute in App.jsx guarantees a user here.
+  if (!user) return null;
 
   return (
     <div className="ca-app">

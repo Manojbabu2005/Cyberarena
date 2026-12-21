@@ -1,3 +1,14 @@
+/**
+ * FILE: src/components/layout/navConfig.js
+ *
+ * PURPOSE:
+ *   Sidebar menu definitions per workspace (student / instructor / admin)
+ *   and `areaFromPath`, which decides the workspace from the current URL.
+ *
+ * NOTE:
+ *   Menus only decide what is *shown*. Access is enforced by
+ *   ProtectedRoute (UI) and by the Flask API (real security).
+ */
 import {
   Award,
   BookOpen,
@@ -107,3 +118,19 @@ export const ROLE_GROUP_ICONS = {
   Content: FileText,
   Governance: Shield,
 };
+
+/** Workspace shown for a URL: /app/admin/* -> admin, /app/instructor/* -> instructor, else student. */
+export function areaFromPath(pathname) {
+  if (pathname.startsWith("/app/admin")) return "admin";
+  if (pathname.startsWith("/app/instructor")) return "instructor";
+  return "student";
+}
+
+/** Workspaces a user may open: everyone has the student area; staff roles add theirs. */
+export function availableAreas(user) {
+  const roles = user?.roles || [];
+  const areas = ["student"];
+  if (roles.includes("instructor") || roles.includes("admin")) areas.push("instructor");
+  if (roles.includes("admin")) areas.push("admin");
+  return areas;
+}

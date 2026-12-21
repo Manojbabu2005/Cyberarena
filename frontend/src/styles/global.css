@@ -123,3 +123,18 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+/* Access-denied panel rendered by ProtectedRoute */
+.ca-forbidden { display: flex; flex-direction: column; align-items: center; gap: var(--ca-space-3, 12px); padding: 64px 16px; text-align: center; color: var(--ca-text-secondary); }
+.ca-forbidden h1 { margin: 0; font-size: 1.5rem; color: var(--ca-text-primary); }
+
+/* Settings page (Security section) */
+.ca-settings { display: flex; flex-direction: column; gap: var(--ca-space-5); }
+.ca-settings__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--ca-space-5); align-items: start; }
+.ca-settings__title { margin: 0 0 var(--ca-space-4); font-size: 1.05rem; }
+.ca-settings__form { display: flex; flex-direction: column; gap: var(--ca-space-3); }
+.ca-settings__sessions { list-style: none; margin: 0; padding: 0; }
+.ca-settings__sessions li { display: flex; justify-content: space-between; align-items: center; gap: var(--ca-space-3); padding: var(--ca-space-3) 0; border-bottom: 1px solid var(--ca-border); }
+.ca-settings__sessions li div { display: flex; flex-direction: column; min-width: 0; }
+.ca-settings__sessions strong { font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px; }
+.ca-settings__sessions span { font-size: 0.8rem; color: var(--ca-text-muted); }

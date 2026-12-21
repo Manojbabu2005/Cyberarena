@@ -1,8 +1,11 @@
+# CyberArena backend dependencies (see docs/BACKEND_GUIDE.md for why each exists)
 Flask==3.1.0
 Flask-CORS==5.0.0
 Flask-SQLAlchemy==3.1.1
 Flask-Migrate==4.1.0
 Flask-JWT-Extended==4.7.1
+Flask-Limiter==4.1.1
+marshmallow==3.26.2
 SQLAlchemy>=2.0.36
 psycopg[binary]>=3.2.4
 python-dotenv==1.0.1

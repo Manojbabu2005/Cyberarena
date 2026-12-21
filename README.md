@@ -5,10 +5,13 @@ TryHackMe — with its own design, features and architecture. Learners practise
 real security and networking skills inside controlled, isolated virtual labs
 from their browser.
 
-> **Status: Foundation Phase.** The design system, public site, app shell,
-> role-based placeholder screens and backend foundation are in place. Feature
-> modules (auth/RBAC, courses, virtual labs, CTF, analytics) are added one at a
-> time. Nothing is deployed — all development is local.
+> **Status: Phase 2 (Authentication & RBAC) implemented and tested.**
+> Real registration, e-mail verification, login, refresh-token rotation,
+> password reset, backend RBAC and admin user management are in place.
+> Courses, labs, CTF and analytics screens are still UI placeholders.
+> Nothing is deployed — all development is local.
+> See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for exact status and test results,
+> and [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.md) to run it.
 
 ---
 

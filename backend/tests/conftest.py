@@ -1,7 +1,26 @@
+"""
+FILE: tests/conftest.py
+
+PURPOSE:
+    Shared pytest fixtures and helpers. Each test gets a brand-new app with
+    an empty in-memory SQLite database, so tests never affect each other.
+
+HELPERS:
+    make_user(...)   insert a user directly (fast setup for RBAC tests)
+    login(...)       call /auth/login and return the access token
+    bearer(token)    Authorization header dict
+    csrf(client)     X-CSRF-Token header copied from the csrf cookie
+    outbox(app)      e-mails captured by the "memory" mail backend
+"""
 import pytest
 
 from app import create_app
 from app.extensions import db
+from app.models import Profile, Role, User
+from app.security.passwords import hash_password
+from app.utils.time import utcnow
+
+PASSWORD = "Str0ngPassw0rd"
 
 
 @pytest.fixture()
@@ -17,3 +36,41 @@ def app():
 @pytest.fixture()
 def client(app):
     return app.test_client()
+
+
+def make_user(email="student@example.com", roles=("student",), password=PASSWORD, verified=True, active=True, name="Test User"):
+    user = User(
+        email=email,
+        full_name=name,
+        password_hash=hash_password(password),
+        is_active=active,
+        email_verified_at=utcnow() if verified else None,
+        profile=Profile(skills=[]),
+    )
+    user.roles = [Role.get_or_create(r) for r in roles]
+    db.session.add(user)
+    db.session.commit()
+    return user
+
+
+def login(client, email="student@example.com", password=PASSWORD, remember=False):
+    response = client.post("/api/v1/auth/login", json={"email": email, "password": password, "remember": remember})
+    assert response.status_code == 200, response.get_json()
+    return response.get_json()["data"]["access_token"]
+
+
+def bearer(token):
+    return {"Authorization": f"Bearer {token}"}
+
+
+def csrf(client):
+    cookie = client.get_cookie("ca_csrf")
+    return {"X-CSRF-Token": cookie.value if cookie else ""}
+
+
+def refresh_cookie(client):
+    return client.get_cookie("ca_refresh", path="/api/v1/auth")
+
+
+def outbox(app):
+    return app.extensions.get("mail_outbox", [])

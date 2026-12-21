@@ -1,0 +1,17 @@
+/* User Management page layout (tokens from styles/tokens.css). */
+.ca-users { display: flex; flex-direction: column; gap: var(--ca-space-5); }
+.ca-users__filters { display: flex; flex-wrap: wrap; gap: var(--ca-space-3); margin-bottom: var(--ca-space-4); }
+.ca-users__search { position: relative; flex: 1 1 260px; display: flex; align-items: center; }
+.ca-users__search svg { position: absolute; left: 10px; color: var(--ca-text-muted); }
+.ca-users__search .ca-input { padding-left: 32px; width: 100%; }
+.ca-users__filters .ca-select { flex: 0 1 170px; }
+.ca-users__roles { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.ca-users__pager { display: flex; align-items: center; justify-content: space-between; gap: var(--ca-space-3); margin-top: var(--ca-space-4); font-size: 0.875rem; color: var(--ca-text-muted); }
+.ca-users__detail { display: flex; flex-direction: column; gap: var(--ca-space-3); }
+.ca-users__meta { margin: 0; color: var(--ca-text-muted); font-size: 0.875rem; }
+.ca-users__role-set { display: flex; gap: var(--ca-space-4); border: 1px solid var(--ca-border); border-radius: 8px; padding: var(--ca-space-3); }
+.ca-users__role-set legend { font-weight: 600; font-size: 0.875rem; padding: 0 4px; }
+.ca-users__history-title { margin: 0; font-size: 0.95rem; }
+.ca-users__history { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; font-size: 0.8125rem; }
+.ca-users__history li { display: flex; justify-content: space-between; gap: var(--ca-space-3); padding: 6px 0; border-bottom: 1px solid var(--ca-border); }
+.ca-users__history code { color: var(--ca-primary-700); }

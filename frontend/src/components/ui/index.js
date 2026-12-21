@@ -15,3 +15,4 @@ export { Alert } from "./Alert";
 export { ToastContainer } from "./ToastContainer";
 export { StatCard } from "./StatCard";
 export { PlaceholderSection } from "./PlaceholderSection";
+export { Spinner } from "./Spinner";
