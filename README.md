@@ -5,13 +5,15 @@ TryHackMe — with its own design, features and architecture. Learners practise
 real security and networking skills inside controlled, isolated virtual labs
 from their browser.
 
-> **Status: Phase 4 (Student dashboard) implemented and tested; Phases 2–3 before it.**
+> **Status: Phase 5 (CTF system) implemented and tested; Phases 2–4 before it.**
 > Real registration, e-mail verification, login, refresh-token rotation,
 > password reset, backend RBAC and admin user management are in place, plus
 > the course catalogue, learning paths, enrolment, lessons, quizzes,
 > progress tracking, a student dashboard built from real data, profiles with
-> pictures, in-app notifications and preferences. Instructor authoring screens
-> (API done), labs, CTF and analytics screens are still UI placeholders.
+> pictures, in-app notifications and preferences, and a CTF system (challenges,
+> hints, server-side flag validation, points ledger, leaderboards, challenge
+> management). Course authoring screens (API done), labs and analytics screens
+> are still UI placeholders.
 > Nothing is deployed — all development is local.
 > See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for exact status and test results,
 > and [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.md) to run it.

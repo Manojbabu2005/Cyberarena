@@ -105,3 +105,12 @@
     padding: 0 var(--ca-space-4);
   }
 }
+/* Very narrow phones: workspace switcher + bell + avatar must still fit (Phase 5 fix). */
+@media (max-width: 420px) {
+  .ca-app-header { padding: 0 var(--ca-space-3); gap: var(--ca-space-2); }
+  .ca-app-header__left { min-width: 0; gap: var(--ca-space-2); }
+  .ca-app-header__right { gap: var(--ca-space-2); }
+  /* Icon only; the button's aria-label still announces the full status. */
+  .ca-app-header .ca-backend-status__text,
+  .ca-app-header .ca-backend-status__refresh { display: none; }
+}

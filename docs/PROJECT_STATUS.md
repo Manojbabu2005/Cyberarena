@@ -63,7 +63,7 @@
 | 2 Auth & RBAC | TESTING | See section 3. |
 | 3 Learning management | TESTING | See section 3b. Automated + manual E2E pass on SQLite; PostgreSQL run pending. Authoring UI deferred to Phase 7 (API done). |
 | 4 Student dashboard | TESTING | See section 3c. Automated + browser checks on SQLite; PostgreSQL run pending. |
-| 5 CTF system | NOT STARTED | |
+| 5 CTF system | TESTING | See section 3d. Automated + browser checks on SQLite; PostgreSQL run and admin review in the browser pending. |
 | 6 Virtual labs | NOT STARTED | |
 | 7 Instructor & admin | NOT STARTED | Admin user management API started in Phase 2. |
 | 8 Gamification | NOT STARTED | |
@@ -190,7 +190,54 @@ No new dependencies in Phase 4.
 * Wording found during browser testing: the "Public profile" hint no longer
   claims others can already see profiles.
 
-## 4. Test report (2026-12-22, Phase 4)
+## 3d. Phase 5 — CTF system
+
+Guide: `docs/CTF_SYSTEM_GUIDE.md`. API: `docs/API_DOCUMENTATION.md` ("CTF", "Challenge management").
+
+| Feature | Status | Evidence |
+| ------- | ------ | -------- |
+| Migration `f05585e7c568` (challenges, challenge_hints, hint_unlocks, challenge_submissions, points_transactions) | TESTING | upgrade / `db check` / downgrade on fresh SQLite; upgrade of the Phase 4 E2E database |
+| Challenge categories (7 from spec 8.1), difficulty, points, Markdown descriptions | TESTING | `test_ctf.py`, browser |
+| Flag validation: scrypt hash, never returned, normalisation, case sensitivity | TESTING | `test_ctf.py`, `test_ctf_manage.py` (responses and audit log searched for the flag) |
+| Hints with point costs, unlock records, free after solving | TESTING | `test_ctf.py`, `Ctf.test.jsx`, browser |
+| Submission history (right and wrong), per-user rate limit | TESTING | `test_ctf.py` incl. 429 test with limiter enabled |
+| Points ledger, one award per solve (DB constraint), staff/authors never score | TESTING | `test_ctf.py` |
+| Leaderboard: all time / last 7 days, tie-break, privacy flag | TESTING | `test_ctf.py`, `Ctf.test.jsx`, browser |
+| Challenge management UI + API: create/edit, write-only flag, hints, submit → review → publish / reject / unpublish, archive, stats, recent submissions | TESTING | `test_ctf_manage.py`, `ChallengeManagement.test.jsx`, browser (instructor side) |
+| Dashboard CTF card and "challenge solved" activity / notification | TESTING | `test_ctf.py`, `Dashboard.test.jsx`, browser |
+| Sample challenges (`seed-sample-content`) | TESTING | seeded into the E2E database and solved in the browser |
+| Levels, badges, achievements, certificates | NOT STARTED | Phase 8 |
+| Dynamic / lab-generated flags, team events | NOT STARTED | Phase 6+ |
+
+No new dependencies in Phase 5 (flags use werkzeug's hashing, already used for passwords).
+
+### Decisions
+
+* Flags are hashed like passwords; correct answers are never stored as text.
+* Points only through the append-only `points_transactions` ledger with a unique constraint.
+* Only students score; staff and authors can test.
+* Weekly leaderboard = rolling 7 days.
+* Hidden learners take no rank on others' leaderboards.
+* Sample challenge flags are computed from the puzzle data, not written in the seed file.
+
+### Fixed during Phase 5 testing
+
+* Creating a challenge without a flag failed (case-sensitivity default not set before flush) — found by `test_ctf_manage.py`.
+* Challenge editor crashed in the moment between "create" and loading the new challenge — found by `ChallengeManagement.test.jsx`.
+* 375 px layout: the challenge page overflowed (grid column `1fr` → `minmax(0, 1fr)`), and the instructor header was 9 px too wide.
+* **Pre-existing since Phase 1:** on screens ≤ 900 px the app sidebar never hid and covered every page; the menu button had nothing to open. It is now an off-canvas drawer (`Sidebar.css`). Earlier "no horizontal overflow" checks did not catch it because the sidebar is fixed-position.
+
+## 4. Test report (2026-12-22, Phase 5)
+
+| Suite | Command | Result |
+| ----- | ------- | ------ |
+| Backend (pytest, SQLite in memory) | `.venv\Scripts\python.exe -m pytest -q` | **142 passed** (122 earlier + 20 Phase 5) |
+| Frontend (Vitest + RTL, jsdom) | `npm test` | **51 passed** (15 files). One earlier full run had a single failure in the dashboard empty-state test that passed alone and in three later full runs — treated as a timing flake, to watch. |
+| Frontend build | `npm run build` | success (chunk-size warning only) |
+| Phase 5 migration | upgrade / check / downgrade on fresh SQLite; upgrade of the Phase 4 E2E database | success, no drift |
+| Manual end-to-end (Phase 5) | Flask + Vite + Phase 4 SQLite data + sample challenges, in-app browser | student: list with summary and category counts → "Who is knocking?" → wrong flag recorded → hint asks for confirmation, unlocks → correct flag awards 100 − 20 = 80 points, bell updates → same flag again: "already solved", still 80 → leaderboard #1 with 80 → dashboard CTF card and recent activity. Instructor: list with stats → create challenge with flag (flag never shown afterwards) → add hint → submit for review → form locks. 375 px: CTF list, challenge, leaderboard, editor without overflow; mobile drawer opens and closes. **Not done in the browser:** admin approve/reject (no admin account in the E2E database; covered by `test_ctf_manage.py`). |
+
+### Phase 4 report (2026-12-22)
 
 | Suite | Command | Result |
 | ----- | ------- | ------ |
@@ -230,8 +277,11 @@ settings UI automated tests.
 1. Start Docker Desktop, run `docker compose up -d postgres`, `flask --app run db upgrade`,
    `seed-sample-content`, and repeat the Phase 2 and Phase 3 E2E flows against
    PostgreSQL → mark Phases 2 and 3 VERIFIED.
-   Do the same for Phase 4 (migration `0839539a1e38` on PostgreSQL: boolean and
-   JSON server defaults).
-2. Phase 5 — CTF system: challenges, hints, flag submission with hashed flags
-   (never in frontend code), points transactions; then show challenge data on
-   the dashboard instead of "Coming next".
+   Do the same for Phases 4 and 5 (migrations `0839539a1e38` and `f05585e7c568`;
+   check the ledger's unique constraint and leaderboard queries on PostgreSQL).
+2. Create an admin locally (`flask --app run create-admin`) and run the admin
+   review flow for challenges in the browser.
+3. Phase 6 — Virtual labs: lab templates, isolated sessions with ownership and
+   time limits, lab-linked challenges (dynamic flags).
+   Lab isolation decisions (Docker on the developer machine vs. any cloud) need
+   your approval before work starts.

@@ -17,7 +17,9 @@ from app.api.account.routes import account_bp, media_bp
 from app.api.admin.routes import admin_bp
 from app.api.auth.routes import auth_bp
 from app.api.catalog.routes import catalog_bp
+from app.api.ctf.routes import ctf_bp
 from app.api.learning.routes import learning_bp
+from app.api.manage.challenge_routes import manage_ctf_bp
 from app.api.manage.routes import manage_bp
 from app.api.health import health_bp
 from app.utils.responses import success
@@ -31,6 +33,8 @@ api_v1_bp.register_blueprint(learning_bp)
 api_v1_bp.register_blueprint(manage_bp)
 api_v1_bp.register_blueprint(account_bp)
 api_v1_bp.register_blueprint(media_bp)
+api_v1_bp.register_blueprint(ctf_bp)
+api_v1_bp.register_blueprint(manage_ctf_bp)
 
 
 @api_v1_bp.get("")
@@ -40,7 +44,7 @@ def get_api_index():
         {
             "name": "CyberArena API",
             "version": "v1",
-            "phase": "student_dashboard",
+            "phase": "ctf",
             "modules": {
                 "health": "/api/v1/health",
                 "auth": "/api/v1/auth",
@@ -48,8 +52,10 @@ def get_api_index():
                 "catalog": "/api/v1/catalog",
                 "learning": "/api/v1/learning",
                 "manage": "/api/v1/manage",
+                "me": "/api/v1/me",
+                "ctf": "/api/v1/ctf",
             },
-            "planned_modules": ["labs", "challenges", "analytics"],
+            "planned_modules": ["labs", "analytics"],
         },
         "CyberArena API v1",
     )

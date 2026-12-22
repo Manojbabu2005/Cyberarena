@@ -24,7 +24,8 @@ const EMPTY = {
   recommendations: [{ id: 3, slug: "linux", title: "Linux Fundamentals", summary: "Shell basics", difficulty: "beginner",
     estimated_minutes: 36, lesson_count: 4, reason: "A good place to start" }],
   notifications: { recent: [], unread_count: 0 },
-  upcoming: [{ key: "labs", label: "Virtual labs", phase: 6 }, { key: "points", label: "Points and leaderboard", phase: 8 }],
+  ctf: { points: 0, solved: 0, total_challenges: 6, rank: null, can_score: true, recent: [] },
+  upcoming: [{ key: "labs", label: "Virtual labs", phase: 6 }, { key: "achievements", label: "Achievements and certificates", phase: 8 }],
 };
 
 const state = { auth: { user: studentUser, status: "authenticated", error: null } };
@@ -44,6 +45,8 @@ describe("StudentDashboard", () => {
     expect(screen.getByText("Virtual labs")).toBeInTheDocument();
     expect(screen.getByText("Phase 6")).toBeInTheDocument();
     expect(screen.queryByText(/preview data/i)).not.toBeInTheDocument();
+    expect(screen.getByText("0 of 6 solved · 0 points")).toBeInTheDocument();
+    expect(screen.getByText(/not solved a challenge yet/)).toBeInTheDocument();
   });
 
   it("renders real statistics, progress, activity and notifications", async () => {
@@ -59,6 +62,8 @@ describe("StudentDashboard", () => {
       courses: [{ id: 3, slug: "linux", title: "Linux Fundamentals",
         enrollment: { progress_percent: 50, completed: false, completed_lessons: 2, total_lessons: 4 } }],
       resume: { course_slug: "linux", course_title: "Linux Fundamentals", lesson_id: 2 },
+      ctf: { points: 150, solved: 2, total_challenges: 6, rank: 3, can_score: true,
+        recent: [{ slug: "magic-bytes", title: "Magic bytes", points_awarded: 150, at: new Date().toISOString() }] },
       notifications: { recent: [{ id: 9, title: "Quiz passed: Check (100%)", body: null, is_read: false, created_at: new Date().toISOString() }], unread_count: 1 },
     });
     renderWithProviders(<StudentDashboard />, { preloadedState: state });
@@ -72,6 +77,8 @@ describe("StudentDashboard", () => {
     expect(screen.getByText("Quiz passed: Check (100%)")).toBeInTheDocument();
     const table = screen.getByRole("table", { name: "Daily learning activity" });
     expect(within(table).getAllByRole("row")).toHaveLength(15);
+    expect(screen.getByText("2 of 6 solved · 150 points · rank #3")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Magic bytes" })).toHaveAttribute("href", "/app/student/ctf/magic-bytes");
   });
 
   it("shows an error with retry when the API fails", async () => {

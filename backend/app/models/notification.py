@@ -32,6 +32,7 @@ class NotificationType:
     COURSE_COMPLETED = "course_completed"
     QUIZ_RESULT = "quiz_result"
     CONTENT_REVIEW = "content_review"
+    CHALLENGE_SOLVED = "challenge_solved"
 
     # type -> (label, enabled by default)
     TYPES = {
@@ -40,7 +41,8 @@ class NotificationType:
         LESSON_COMPLETED: ("Each completed lesson", False),
         COURSE_COMPLETED: ("Course completed", True),
         QUIZ_RESULT: ("Quiz results", True),
-        CONTENT_REVIEW: ("Course review decisions (instructors and admins)", True),
+        CHALLENGE_SOLVED: ("CTF challenges solved", True),
+        CONTENT_REVIEW: ("Course and challenge review decisions (instructors and admins)", True),
     }
     # Account notifications cannot be switched off: they may be security relevant.
     MANDATORY = {ACCOUNT}

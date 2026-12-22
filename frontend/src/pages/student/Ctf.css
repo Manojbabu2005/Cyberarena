@@ -1,0 +1,55 @@
+/* FILE: src/pages/student/Ctf.css — CTF list, challenge detail and leaderboard (Phase 5). */
+.ca-pill-tabs { display: flex; flex-wrap: wrap; gap: var(--ca-space-2); }
+.ca-pill-tab { padding: 6px 14px; border: 1px solid var(--ca-border); border-radius: 999px; background: var(--ca-bg-surface); color: var(--ca-text-secondary); font: inherit; font-size: 0.875rem; cursor: pointer; }
+.ca-pill-tab:hover { border-color: var(--ca-border-strong); }
+.ca-pill-tab--active { background: var(--ca-primary-600); border-color: var(--ca-primary-600); color: #fff; }
+.ca-pill-tab__count { opacity: 0.8; margin-left: 4px; font-size: 0.8rem; }
+
+.ca-ctf-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--ca-space-4); }
+
+.ca-ctf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--ca-space-4); }
+.ca-ctf-card { position: relative; display: flex; flex-direction: column; gap: var(--ca-space-2); padding: var(--ca-space-4); border: 1px solid var(--ca-border); border-radius: var(--ca-radius-lg, 12px); background: var(--ca-bg-surface); transition: border-color 0.15s, box-shadow 0.15s; }
+.ca-ctf-card:hover { border-color: var(--ca-primary-500); box-shadow: var(--ca-shadow-md); }
+.ca-ctf-card--solved { border-color: var(--ca-success-border); background: var(--ca-success-bg); }
+.ca-ctf-card__top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--ca-space-2); }
+.ca-ctf-card__title { margin: 0; font-size: 1rem; }
+.ca-ctf-card__title a { color: var(--ca-text-primary); text-decoration: none; }
+.ca-ctf-card__title a::after { content: ""; position: absolute; inset: 0; }
+.ca-ctf-card__title a:focus-visible { outline: none; }
+.ca-ctf-card:focus-within { box-shadow: var(--ca-focus-ring); }
+.ca-ctf-card__points { flex-shrink: 0; font-weight: 700; color: var(--ca-primary-700); font-size: 0.95rem; }
+.ca-ctf-card__summary { margin: 0; color: var(--ca-text-secondary); font-size: 0.875rem; }
+.ca-ctf-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-2); margin-top: auto; font-size: 0.8rem; color: var(--ca-text-muted); }
+.ca-ctf-card__meta-item { display: inline-flex; align-items: center; gap: 4px; }
+
+/* detail */
+.ca-ctf-detail { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--ca-space-5); align-items: start; }
+.ca-ctf-detail__side { display: flex; flex-direction: column; gap: var(--ca-space-4); }
+.ca-ctf-detail__badges { display: flex; flex-wrap: wrap; gap: var(--ca-space-2); align-items: center; }
+.ca-ctf-back { display: inline-flex; align-items: center; gap: 4px; font-size: 0.875rem; color: var(--ca-text-secondary); text-decoration: none; }
+.ca-ctf-back:hover { color: var(--ca-primary-600); }
+.ca-flag-form { display: flex; flex-direction: column; gap: var(--ca-space-3); }
+.ca-flag-form .ca-input { font-family: var(--ca-font-mono, monospace); }
+.ca-ctf-award { font-size: 0.85rem; color: var(--ca-text-muted); margin: 0; }
+.ca-hint { border: 1px solid var(--ca-border); border-radius: var(--ca-radius-md, 8px); padding: var(--ca-space-3); display: flex; flex-direction: column; gap: var(--ca-space-2); }
+.ca-hint + .ca-hint { margin-top: var(--ca-space-3); }
+.ca-hint__head { display: flex; justify-content: space-between; align-items: center; gap: var(--ca-space-2); font-weight: 600; font-size: 0.875rem; }
+.ca-hint__body { font-size: 0.875rem; color: var(--ca-text-secondary); }
+.ca-hint__body p { margin: 0; }
+.ca-hint__confirm { display: flex; flex-wrap: wrap; gap: var(--ca-space-2); align-items: center; font-size: 0.85rem; }
+.ca-attempts { list-style: none; margin: 0; padding: 0; font-size: 0.85rem; }
+.ca-attempts li { display: flex; justify-content: space-between; gap: var(--ca-space-2); padding: 6px 0; border-bottom: 1px solid var(--ca-border); }
+.ca-attempts li:last-child { border-bottom: 0; }
+.ca-attempts code { font-family: var(--ca-font-mono, monospace); word-break: break-all; }
+
+/* leaderboard */
+.ca-lb-name { display: inline-flex; align-items: center; gap: var(--ca-space-2); font-weight: 600; }
+.ca-lb-rank { font-weight: 700; font-variant-numeric: tabular-nums; }
+.ca-lb-me td { background: var(--ca-primary-50); }
+
+.ca-mono-cell { font-family: var(--ca-font-mono, monospace); font-size: 0.8rem; word-break: break-all; }
+
+@media (max-width: 900px) {
+  .ca-ctf-detail { grid-template-columns: minmax(0, 1fr); }
+}
+.ca-muted { color: var(--ca-text-muted); font-size: 0.85rem; }

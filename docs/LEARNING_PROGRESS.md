@@ -13,6 +13,9 @@
 | 2026-12-22 (Phase 4) | Beginner | Aggregating data (count, sum, average), UTC vs local time, file uploads with `multipart/form-data` |
 | | Intermediate | Derived dashboards from existing tables, JSON columns for preferences, polling vs push, custom browser events, Redux updates after a save |
 | | Advanced | Transactional side effects (notify in the caller's transaction), streak algorithms, upload security (magic bytes, path traversal, MIME sniffing, CSP), object-level authorisation on `/me` resources |
+| 2026-12-22 (Phase 5) | Beginner | What a CTF is, Base64 vs encryption, ROT13, reading SSH logs, subnet sizes, octal permissions, file signatures (the sample challenges) |
+| | Intermediate | Hashing secrets you must check but never show (flags like passwords), append-only ledgers, rate limiting per user vs per IP, leaderboard ranking and tie-breaks |
+| | Advanced | Database constraints as the last line of defence against races (unique ledger rows), preventing point farming, write-only fields in an API, review workflows shared across content types, off-canvas navigation on small screens |
 
 ## Files to study, in order
 
@@ -42,6 +45,14 @@ Phase 4:
 16. `backend/app/services/profile_service.py` — upload checks; then `tests/test_profile.py`.
 17. `frontend/src/components/layout/NotificationBell.jsx` and `pages/student/Dashboard.jsx`.
 
+Phase 5:
+
+18. `backend/app/models/ctf.py` — the five CTF tables and the ledger's unique constraint.
+19. `backend/app/services/ctf_service.py` — `submit_flag` from top to bottom.
+20. `backend/app/seed/sample_challenges.py` — solve each sample by reading only its puzzle data.
+21. `backend/tests/test_ctf.py` — what "never expose the flag" looks like as a test.
+22. `frontend/src/pages/student/ChallengeDetail.jsx` and `pages/shared/ChallengeManagement.jsx`.
+
 ## Exercises
 
 | Exercise | Status |
@@ -50,6 +61,8 @@ Phase 4:
 | Exercises 1–4 in `AUTHENTICATION_AND_RBAC.md` §5 | NOT STARTED |
 | Exercises 1–4 in `LEARNING_MANAGEMENT.md` §6 | NOT STARTED |
 | Exercises 1–4 in `STUDENT_DASHBOARD.md` §6 | NOT STARTED |
+| Exercises 1–5 in `CTF_SYSTEM_GUIDE.md` §8 | NOT STARTED |
+| Solve the six sample challenges without hints | NOT STARTED |
 
 ## Knowledge gaps / topics to revise
 

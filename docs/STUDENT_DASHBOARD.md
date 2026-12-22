@@ -17,10 +17,11 @@ profile pictures are handled safely. Code: `backend/app/services/dashboard_servi
 | Recent activity | latest completions, attempts, enrolments, course completions |
 | Recommendations | published courses you are not enrolled in: same learning path → same category → beginner/newest |
 | Notifications | `notifications` table |
+| CTF card: points, solved, rank, recent solves (Phase 5) | `points_transactions` + `challenge_submissions` (see `CTF_SYSTEM_GUIDE.md`) |
 
-Labs (Phase 6), CTF (Phase 5), points and achievements (Phase 8) do not exist
-yet; the API returns them under `upcoming` and the page labels them "Coming
-next" instead of showing invented numbers.
+Labs (Phase 6) and achievements (Phase 8) do not exist yet; the API returns
+them under `upcoming` and the page labels them "Coming next" instead of
+showing invented numbers.
 
 ## 2. Days and time zones
 

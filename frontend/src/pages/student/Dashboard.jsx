@@ -6,13 +6,14 @@
  *   GET /me/dashboard — no preview data:
  *     welcome · statistics · learning activity (14 days) · streak ·
  *     continue learning · course progress · recent activity ·
- *     recommended courses · recent notifications.
- *   Labs, challenges, points and achievements belong to later phases; the
- *   "Coming next" card lists them instead of showing invented numbers.
+ *     recommended courses · recent notifications ·
+ *     CTF points, rank and recent challenges (Phase 5).
+ *   Labs and achievements belong to later phases; the "Coming next" card
+ *   lists them instead of showing invented numbers.
  */
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { ArrowRight, Bell, BookOpen, CheckCircle2, Clock, Flame, GraduationCap, HelpCircle, Sparkles } from "lucide-react";
+import { ArrowRight, Bell, BookOpen, CheckCircle2, Clock, Flag, Flame, GraduationCap, HelpCircle, Sparkles, Trophy } from "lucide-react";
 
 import { PageHeader } from "../../components/PageHeader";
 import { Alert, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProgressBar, Spinner, StatCard } from "../../components/ui";
@@ -25,6 +26,7 @@ import "./Dashboard.css";
 
 const ACTIVITY_ICON = {
   lesson_completed: CheckCircle2,
+  challenge_solved: Flag,
   quiz_passed: HelpCircle,
   quiz_attempted: HelpCircle,
   enrolled: BookOpen,
@@ -233,6 +235,8 @@ function DashboardBody({ dash }) {
         </Card>
       </div>
 
+      <CtfCard ctf={dash.ctf} />
+
       <Card>
         <CardHeader>
           <div>
@@ -274,5 +278,43 @@ function DashboardBody({ dash }) {
         </CardContent>
       </Card>
     </>
+  );
+}
+
+function CtfCard({ ctf }) {
+  if (!ctf) return null;
+  return (
+    <Card>
+      <CardHeader>
+        <div>
+          <CardTitle><Flag size={16} aria-hidden="true" /> CTF challenges</CardTitle>
+          <CardDescription>
+            {ctf.solved} of {ctf.total_challenges} solved · {ctf.points} points
+            {ctf.rank ? ` · rank #${ctf.rank}` : ""}
+          </CardDescription>
+        </div>
+        <Link className="ca-text-link" to="/app/student/ctf">Open challenges <ArrowRight size={14} aria-hidden="true" /></Link>
+      </CardHeader>
+      <CardContent>
+        {ctf.recent.length === 0 ? (
+          <p className="ca-dash-muted">
+            {ctf.total_challenges ? "You have not solved a challenge yet. Beginner challenges are a good start." : "No challenges have been published yet."}
+          </p>
+        ) : (
+          <ul className="ca-dash-list">
+            {ctf.recent.map((c) => (
+              <li key={c.slug} className="ca-dash-list__item">
+                <Trophy size={16} className="ca-dash-list__icon" aria-hidden="true" />
+                <div>
+                  <Link className="ca-dash-list__title" to={`/app/student/ctf/${c.slug}`}>{c.title}</Link>
+                  <div className="ca-dash-list__meta">{c.points_awarded ? `+${c.points_awarded} points` : "Solved"}</div>
+                </div>
+                <span className="ca-dash-list__time">{timeAgo(c.at)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
   );
 }

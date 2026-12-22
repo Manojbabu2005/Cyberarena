@@ -9,7 +9,8 @@ PURPOSE:
     for the final curriculum. Running it twice does nothing the second time
     (courses are matched by slug). External links point to primary sources
     (Linux man pages, IETF RFCs). No video links are included because none
-    have been reviewed yet.
+    have been reviewed yet. It also loads the sample CTF challenges
+    (app/seed/sample_challenges.py, Phase 5).
 """
 from app.extensions import db
 from app.models import Category, ContentStatus, Course, LearningPath, Lesson, LessonResource, Module, Question, Quiz, QuizOption, path_courses
@@ -333,5 +334,9 @@ def seed(instructor) -> list[str]:
             course_id = db.session.execute(db.select(Course.id).filter_by(slug=slug)).scalar_one()
             db.session.execute(path_courses.insert().values(path_id=path.id, course_id=course_id, position=pos))
         created.append(PATH["title"])
+
+    from app.seed.sample_challenges import seed_challenges
+
+    created += seed_challenges(instructor)
     db.session.commit()
     return created

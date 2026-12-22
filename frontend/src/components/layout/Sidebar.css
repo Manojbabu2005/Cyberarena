@@ -131,3 +131,19 @@
   justify-content: center;
   padding: var(--ca-space-3);
 }
+/* Phones and small tablets: the sidebar is an off-canvas drawer opened by the
+   header's menu button (ui.mobileSidebarOpen). Without this it permanently
+   covered the page on narrow screens (fixed in Phase 5). The collapsed
+   desktop state is ignored here so the drawer always shows labels. */
+@media (max-width: 900px) {
+  .ca-sidebar,
+  .ca-sidebar--collapsed {
+    width: var(--ca-sidebar-width);
+    transform: translateX(-100%);
+    transition: transform var(--ca-transition);
+  }
+  .ca-sidebar--mobile-open {
+    transform: translateX(0);
+    box-shadow: var(--ca-shadow-lg);
+  }
+}

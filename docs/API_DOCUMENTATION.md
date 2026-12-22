@@ -156,3 +156,34 @@ another instructor's content returns `404`.
 | DELETE | `/me/notifications/<id>` | |
 | GET / PUT | `/me/notification-preferences` | PUT `{"preferences": {"quiz_result": false}}`; `account` cannot be disabled (422). |
 | GET | `/media/avatars/<name>` | Public image; strict name pattern; `nosniff` + CSP. |
+
+## CTF — `/ctf` (any signed-in user; Phase 5, see `docs/CTF_SYSTEM_GUIDE.md`)
+
+| Method | Path | Notes |
+| ------ | ---- | ----- |
+| GET | `/ctf/challenges?category=&difficulty=&status=solved\|unsolved&search=` | `{challenges, categories (with your solved/total), all_categories, summary {points, solved, total_challenges, rank, can_score}}`. Published only. |
+| GET | `/ctf/challenges/<slug>` | Detail. Locked hints have `content: null`; `hint_penalty`, `points_awarded`, your last 10 attempts. Never contains the flag or its hash. |
+| POST | `/ctf/challenges/<slug>/hints/<hint_id>/unlock` | Records the unlock (its cost is deducted from a later award). Free after solving. 30/min per user. |
+| POST | `/ctf/challenges/<slug>/submit` | `{"flag": "CA{...}"}` (1–200 chars; other fields → 422). Returns `{result: {correct, already_solved, points_awarded, message, total_points}}`. **10/min and 100/hour per user** → 429. |
+| GET | `/ctf/submissions?page=&per_page=` | Your attempts. `submitted` is `null` for correct answers. |
+| GET | `/ctf/points` | `{total, transactions}` — your points ledger. |
+| GET | `/ctf/leaderboard?period=all\|weekly&limit=` | `{period, entries [{rank, name, avatar_url, points, solved, is_me}], me, total_ranked}`. Weekly = last 7 days. Hidden users are omitted for others. |
+
+## Challenge management — `/manage` (instructor or admin; Phase 5)
+
+Instructors only see their own challenges (others → 404) and can edit them only
+while `draft` or `rejected` (else 409). The flag is write-only: responses carry `has_flag`.
+
+| Method | Path | Notes |
+| ------ | ---- | ----- |
+| GET | `/manage/challenges?status=` | List with `stats {attempts, participants, solves, success_rate}` |
+| POST | `/manage/challenges` | `{title, summary, description, category, difficulty, points (10–1000), flag (4–200), flag_case_sensitive, hints: [{content, cost}]}` → draft |
+| GET | `/manage/challenges/<id>` | Detail incl. hints, stats and review history |
+| PATCH | `/manage/challenges/<id>` | Any field; omit `flag` to keep it. Changing `flag_case_sensitive` needs a new `flag` (422 otherwise). |
+| DELETE | `/manage/challenges/<id>` | Archive (instructors: draft/rejected only) |
+| POST | `/manage/challenges/<id>/submit` | `{note}` → `pending_review`; needs flag + description (409) |
+| GET | `/manage/challenges/<id>/submissions` | Recent attempts (wrong answers show a preview; correct ones none) |
+| POST | `/manage/challenges/<id>/hints` | `{content, cost}` |
+| PATCH / DELETE | `/manage/challenge-hints/<id>` | Edit or delete a hint |
+| POST | `/manage/challenges/<id>/review` | **Admin.** `{decision: approve\|reject, note}` (note required to reject) |
+| POST | `/manage/challenges/<id>/unpublish` | **Admin.** `{note}` → draft |

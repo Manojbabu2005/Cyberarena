@@ -22,6 +22,7 @@ export function Sidebar() {
   const navigate = useNavigate();
   const user = useSelector((state) => state.auth.user);
   const collapsed = useSelector((state) => state.ui.sidebarCollapsed);
+  const mobileOpen = useSelector((state) => state.ui.mobileSidebarOpen);
   const location = useLocation();
 
   if (!user) return null;
@@ -35,7 +36,7 @@ export function Sidebar() {
 
   return (
     <aside
-      className={`ca-sidebar${collapsed ? " ca-sidebar--collapsed" : ""}`}
+      className={`ca-sidebar${collapsed ? " ca-sidebar--collapsed" : ""}${mobileOpen ? " ca-sidebar--mobile-open" : ""}`}
       aria-label="App navigation"
     >
       <div className="ca-sidebar__brand">

@@ -1,0 +1,27 @@
+/* FILE: src/pages/shared/ChallengeManagement.css — challenge management (Phase 5). */
+.ca-cm-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--ca-space-5); align-items: start; }
+.ca-cm-form { display: flex; flex-direction: column; gap: var(--ca-space-4); }
+.ca-cm-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--ca-space-4); }
+.ca-cm-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ca-space-3); }
+.ca-cm-check { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+.ca-cm-mono { font-family: var(--ca-font-mono, monospace); font-size: 0.85rem; word-break: break-all; }
+.ca-cm-muted { color: var(--ca-text-muted); font-size: 0.875rem; margin: 0 0 var(--ca-space-3); }
+.ca-cm-status { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--ca-space-3); }
+.ca-cm-actions { display: flex; flex-wrap: wrap; gap: var(--ca-space-2); margin-top: var(--ca-space-3); }
+.ca-cm-history { list-style: none; padding: 0; margin: var(--ca-space-4) 0 0; font-size: 0.825rem; color: var(--ca-text-secondary); display: flex; flex-direction: column; gap: 6px; }
+.ca-cm-hints { margin: 0 0 var(--ca-space-3); padding-left: 1.2rem; display: flex; flex-direction: column; gap: var(--ca-space-2); }
+.ca-cm-hints li { font-size: 0.875rem; }
+.ca-cm-hints li > * { vertical-align: middle; }
+.ca-cm-hints__text { margin-right: 8px; }
+.ca-cm-hint-form { display: grid; grid-template-columns: minmax(0, 1fr) 90px auto; gap: var(--ca-space-2); align-items: center; }
+.ca-cm-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--ca-space-3); margin: 0; }
+.ca-cm-stats dt { font-size: 0.75rem; color: var(--ca-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.ca-cm-stats dd { margin: 2px 0 0; font-size: 1.25rem; font-weight: 700; }
+.ca-cm-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--ca-primary-600); cursor: pointer; text-align: left; }
+.ca-cm-link:hover { text-decoration: underline; }
+@media (max-width: 1000px) {
+  .ca-cm-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .ca-cm-row, .ca-cm-hint-form { grid-template-columns: minmax(0, 1fr); }
+}

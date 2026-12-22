@@ -27,6 +27,14 @@ from app.models.learning import (
     QuizOption,
     path_courses,
 )
+from app.models.ctf import (
+    Challenge,
+    ChallengeHint,
+    ChallengeSubmission,
+    CtfCategory,
+    HintUnlock,
+    PointsTransaction,
+)
 from app.models.notification import Notification, NotificationType
 from app.models.tokens import EmailVerificationToken, PasswordResetToken, RefreshToken
 from app.models.user import Profile, Role, RoleName, User, user_roles
@@ -36,6 +44,7 @@ __all__ = [
     "LearningPath", "Lesson", "LessonProgress", "LessonResource", "Module", "PathEnrollment",
     "Question", "QuestionType", "Quiz", "QuizAttempt", "QuizOption", "path_courses",
     "AuditLog",
+    "Challenge", "ChallengeHint", "ChallengeSubmission", "CtfCategory", "HintUnlock", "PointsTransaction",
     "Notification",
     "NotificationType",
     "EmailVerificationToken",

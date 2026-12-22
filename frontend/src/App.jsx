@@ -49,6 +49,7 @@ import { CourseDetails } from "./pages/student/CourseDetails";
 import { CourseResume, LearningWorkspace, WorkspaceHome } from "./pages/student/LearningWorkspace";
 import { PracticeLabs } from "./pages/student/PracticeLabs";
 import { CtfChallenges } from "./pages/student/CtfChallenges";
+import { ChallengeDetail } from "./pages/student/ChallengeDetail";
 import { Leaderboard } from "./pages/student/Leaderboard";
 import { Achievements } from "./pages/student/Achievements";
 import { MyProfile } from "./pages/student/MyProfile";
@@ -132,6 +133,7 @@ export default function App() {
         <Route path="student/learn/:slug/lessons/:lessonId" element={<LearningWorkspace />} />
         <Route path="student/practice-labs" element={<PracticeLabs />} />
         <Route path="student/ctf" element={<CtfChallenges />} />
+        <Route path="student/ctf/:slug" element={<ChallengeDetail />} />
         <Route path="student/leaderboard" element={<Leaderboard />} />
         <Route path="student/achievements" element={<Achievements />} />
         <Route path="student/profile" element={<MyProfile />} />

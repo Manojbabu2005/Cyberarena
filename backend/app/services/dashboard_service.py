@@ -10,9 +10,10 @@ PURPOSE:
       quiz_attempts                  -> quiz performance
       courses, categories, paths     -> recommended content
       notifications                  -> recent notifications
+      challenge_submissions + points_transactions -> CTF card, recent
+                                        challenges, points and rank (Phase 5)
 
-    Labs (Phase 6), CTF challenges (Phase 5), points and achievements
-    (Phase 8) do not exist yet. The response says so in `upcoming` instead of
+    Labs (Phase 6) and achievements (Phase 8) do not exist yet. The response says so in `upcoming` instead of
     inventing numbers.
 
 KEY CONCEPTS:
@@ -27,8 +28,12 @@ KEY CONCEPTS:
 from collections import Counter
 from datetime import date, timedelta
 
+from sqlalchemy import func
+
 from app.extensions import db
 from app.models import (
+    Challenge,
+    ChallengeSubmission,
     ContentStatus,
     Course,
     Enrollment,
@@ -40,15 +45,13 @@ from app.models import (
     path_courses,
 )
 from app.services import lms_serializers as S
-from app.services import notification_service
+from app.services import ctf_service, notification_service
 from app.services.learning_service import my_enrollments, resume
 from app.utils.time import as_utc, iso, utcnow
 
 ACTIVITY_DAYS = 14
 UPCOMING = [
     {"key": "labs", "label": "Virtual labs", "phase": 6},
-    {"key": "challenges", "label": "CTF challenges", "phase": 5},
-    {"key": "points", "label": "Points and leaderboard", "phase": 8},
     {"key": "achievements", "label": "Achievements and certificates", "phase": 8},
 ]
 
@@ -162,8 +165,39 @@ def _recent_activity(user_id: int, completions, attempts, limit: int = 8) -> lis
         if completed_at:
             events.append({"type": "course_completed", "title": f"Completed the course {title}", "course": title,
                            "link": f"/app/student/courses/{slug}", "at": completed_at})
+    for sub, challenge in _recent_solves(user_id, limit):
+        events.append({"type": "challenge_solved", "title": f"Solved the challenge “{challenge.title}”",
+                       "course": f"CTF · +{sub.points_awarded} points" if sub.points_awarded else "CTF",
+                       "link": f"/app/student/ctf/{challenge.slug}", "at": sub.created_at})
     events.sort(key=lambda e: as_utc(e["at"]), reverse=True)
     return [{**e, "at": iso(e["at"])} for e in events[:limit]]
+
+
+def _recent_solves(user_id: int, limit: int):
+    """First correct submission per challenge (later re-submissions are not news)."""
+    first = (
+        db.select(func.min(ChallengeSubmission.id))
+        .where(ChallengeSubmission.user_id == user_id, ChallengeSubmission.is_correct.is_(True))
+        .group_by(ChallengeSubmission.challenge_id)
+    )
+    return db.session.execute(
+        db.select(ChallengeSubmission, Challenge)
+        .join(Challenge, Challenge.id == ChallengeSubmission.challenge_id)
+        .where(ChallengeSubmission.id.in_(first))
+        .order_by(ChallengeSubmission.created_at.desc()).limit(limit)
+    ).all()
+
+
+def ctf_card(user) -> dict:
+    """Points, rank and recent solves for the dashboard (from the ledger)."""
+    summary = ctf_service.summary(user)
+    return {
+        **summary,
+        "recent": [
+            {"slug": c.slug, "title": c.title, "points_awarded": s.points_awarded, "at": iso(s.created_at)}
+            for s, c in _recent_solves(user.id, 3)
+        ],
+    }
 
 
 def recommendations(user, enrolled_ids: set[int], limit: int = 3) -> list[dict]:
@@ -219,5 +253,6 @@ def dashboard(user, utc_offset_minutes: int = 0) -> dict:
         "resume": resume(user),
         "recommendations": recommendations(user, {c["id"] for c in courses}),
         "notifications": {"recent": notification_service.recent(user), "unread_count": notification_service.unread_count(user)},
+        "ctf": ctf_card(user),
         "upcoming": UPCOMING,
     }
