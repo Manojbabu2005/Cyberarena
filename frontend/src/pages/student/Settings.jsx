@@ -5,15 +5,18 @@
  *   Account settings. The *Security* section is real (Phase 2):
  *     * change password  -> POST /auth/change-password (logs out other devices)
  *     * active sessions  -> GET /auth/sessions, DELETE /auth/sessions/:id
- *   Notification and privacy preferences arrive in Phase 4/8 and are still
- *   shown as a clearly labelled placeholder.
+ *   Preferences (Phase 4):
+ *     * notifications    -> GET/PUT /me/notification-preferences
+ *     * privacy          -> PATCH /me/profile {is_public, show_on_leaderboard}
+ *   Data export and account deletion are not implemented yet (Phase 9).
  */
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 
 import { PageHeader } from "../../components/PageHeader";
 import { Alert, Badge, Button, Card, CardContent, FormField, Input, Spinner } from "../../components/ui";
-import { Placeholder } from "../Placeholder";
+import { account, notifications } from "../../services/accountService";
+import { useAsync } from "../../hooks/useAsync";
 import { authService } from "../../services/authService";
 import { setAccessToken } from "../../services/apiClient";
 import { sessionRefreshed } from "../../store/slices/authSlice";
@@ -127,22 +130,104 @@ function SessionsCard({ reloadKey }) {
   );
 }
 
+function Toggle({ id, label, hint, checked, disabled, onChange }) {
+  return (
+    <label className="ca-toggle" htmlFor={id}>
+      <input id={id} type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+      <span>
+        <span className="ca-toggle__label">{label}</span>
+        {hint && <span className="ca-toggle__hint">{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
+function NotificationPreferencesCard() {
+  const dispatch = useDispatch();
+  const { data: prefs, error, loading, setData } = useAsync(() => notifications.preferences(), []);
+  const [saving, setSaving] = useState(null);
+
+  const change = async (type, enabled) => {
+    setSaving(type);
+    try {
+      setData(await notifications.savePreferences({ [type]: enabled }));
+      dispatch(pushToast({ title: "Notification preferences saved", variant: "success" }));
+    } catch (err) {
+      dispatch(pushToast({ title: "Could not save", message: err.message, variant: "error" }));
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  return (
+    <Card>
+      <CardContent>
+        <h2 className="ca-settings__title">Notifications</h2>
+        <p className="ca-settings__note">In-app notifications only; e-mail delivery of these is not available yet.</p>
+        {error && <Alert variant="error">{error.message}</Alert>}
+        {loading && !prefs && <Spinner label="Loading preferences…" />}
+        {prefs?.map((p) => (
+          <Toggle key={p.type} id={`notif-${p.type}`} label={p.label} checked={p.enabled}
+            disabled={p.mandatory || saving !== null}
+            hint={p.mandatory ? "Always on: security-related messages." : undefined}
+            onChange={(enabled) => change(p.type, enabled)} />
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+function PrivacyCard() {
+  const dispatch = useDispatch();
+  const { data: profile, error, loading, setData } = useAsync(() => account.profile(), []);
+  const [saving, setSaving] = useState(false);
+
+  const change = async (field, value) => {
+    setSaving(true);
+    try {
+      setData(await account.updateProfile({ [field]: value }));
+      dispatch(pushToast({ title: "Privacy settings saved", variant: "success" }));
+    } catch (err) {
+      dispatch(pushToast({ title: "Could not save", message: err.message, variant: "error" }));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardContent>
+        <h2 className="ca-settings__title">Privacy</h2>
+        {error && <Alert variant="error">{error.message}</Alert>}
+        {loading && !profile && <Spinner label="Loading…" />}
+        {profile && (
+          <>
+            <Toggle id="privacy-public" label="Public profile" checked={profile.is_public} disabled={saving}
+              hint="Saved now; takes effect when public profile pages launch with the community features (Phase 8). Your e-mail is never shown."
+              onChange={(v) => change("is_public", v)} />
+            <Toggle id="privacy-leaderboard" label="Show me on the leaderboard" checked={profile.show_on_leaderboard} disabled={saving}
+              hint="Used when the leaderboard launches (Phase 8)."
+              onChange={(v) => change("show_on_leaderboard", v)} />
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 export function Settings() {
   const [reloadKey, setReloadKey] = useState(0);
   return (
     <div className="ca-settings">
-      <PageHeader eyebrow="Account" title="Settings" description="Security and account preferences." />
+      <PageHeader eyebrow="Account" title="Settings" description="Security, notification and privacy preferences." />
       <div className="ca-settings__grid">
         <ChangePasswordCard onChanged={() => setReloadKey((k) => k + 1)} />
         <SessionsCard reloadKey={reloadKey} />
       </div>
-      <Placeholder
-        title="Preferences"
-        roleLabel="Student"
-        modulePhase="Phase 4 / Phase 8"
-        description="Notification and privacy preferences are not implemented yet."
-        plannedCapabilities={["Notification preferences", "Privacy preferences", "Data export and deletion"]}
-      />
+      <div className="ca-settings__grid">
+        <NotificationPreferencesCard />
+        <PrivacyCard />
+      </div>
     </div>
   );
 }

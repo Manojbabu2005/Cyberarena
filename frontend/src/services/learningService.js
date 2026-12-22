@@ -6,6 +6,10 @@
  *     catalog.*  public catalogue (works logged out; adds progress when logged in)
  *     learning.* the learner's own enrolments, lessons, progress and quizzes
  *
+ * NOTIFICATIONS:
+ *   enrol / complete / quiz submit may create notifications on the server,
+ *   so they fire "ca:notifications-changed" for components/layout/NotificationBell.
+ *
  * CONNECTIONS:
  *   Used by pages/public/{Courses,LearningPaths,CourseDetails,PathDetails},
  *   pages/student/{Courses,MyLearningPaths,LearningWorkspace} and
@@ -16,6 +20,12 @@ import apiClient from "./apiClient";
 
 const data = (response) => response.data.data;
 
+/** These actions can create notifications: tell the header bell to refresh its count now. */
+const notifyBell = (result) => {
+  window.dispatchEvent(new Event("ca:notifications-changed"));
+  return result;
+};
+
 export const catalog = {
   categories: () => apiClient.get("/catalog/categories").then((r) => data(r).categories),
   courses: (params) => apiClient.get("/catalog/courses", { params }).then(data),
@@ -25,16 +35,17 @@ export const catalog = {
 };
 
 export const learning = {
-  enroll: (slug) => apiClient.post(`/learning/courses/${encodeURIComponent(slug)}/enroll`).then(data),
-  enrollPath: (slug) => apiClient.post(`/learning/paths/${encodeURIComponent(slug)}/enroll`).then((r) => data(r).learning_path),
+  enroll: (slug) => apiClient.post(`/learning/courses/${encodeURIComponent(slug)}/enroll`).then(data).then(notifyBell),
+  enrollPath: (slug) =>
+    apiClient.post(`/learning/paths/${encodeURIComponent(slug)}/enroll`).then((r) => data(r).learning_path).then(notifyBell),
   enrollments: () => apiClient.get("/learning/enrollments").then((r) => data(r).courses),
   paths: () => apiClient.get("/learning/paths").then((r) => data(r).learning_paths),
   resume: () => apiClient.get("/learning/resume").then((r) => data(r).resume),
   outline: (slug) => apiClient.get(`/learning/courses/${encodeURIComponent(slug)}`).then((r) => data(r).course),
   lesson: (id) => apiClient.get(`/learning/lessons/${id}`).then((r) => data(r).lesson),
-  completeLesson: (id) => apiClient.post(`/learning/lessons/${id}/complete`).then((r) => data(r).enrollment),
+  completeLesson: (id) => apiClient.post(`/learning/lessons/${id}/complete`).then((r) => data(r).enrollment).then(notifyBell),
   quiz: (id) => apiClient.get(`/learning/quizzes/${id}`).then((r) => data(r).quiz),
-  submitQuiz: (id, answers) => apiClient.post(`/learning/quizzes/${id}/attempts`, { answers }).then(data),
+  submitQuiz: (id, answers) => apiClient.post(`/learning/quizzes/${id}/attempts`, { answers }).then(data).then(notifyBell),
   attempts: (id) => apiClient.get(`/learning/quizzes/${id}/attempts`).then((r) => data(r).attempts),
 };
 

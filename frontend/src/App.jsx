@@ -52,6 +52,7 @@ import { CtfChallenges } from "./pages/student/CtfChallenges";
 import { Leaderboard } from "./pages/student/Leaderboard";
 import { Achievements } from "./pages/student/Achievements";
 import { MyProfile } from "./pages/student/MyProfile";
+import { Notifications } from "./pages/student/Notifications";
 import { Settings } from "./pages/student/Settings";
 import { LabDetails } from "./pages/student/LabDetails";
 import { LabWorkspace } from "./pages/student/LabWorkspace";
@@ -134,6 +135,7 @@ export default function App() {
         <Route path="student/leaderboard" element={<Leaderboard />} />
         <Route path="student/achievements" element={<Achievements />} />
         <Route path="student/profile" element={<MyProfile />} />
+        <Route path="student/notifications" element={<Notifications />} />
         <Route path="student/settings" element={<Settings />} />
 
         {/* Virtual labs */}

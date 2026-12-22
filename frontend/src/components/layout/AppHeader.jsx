@@ -11,7 +11,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import { BackendStatus } from "../BackendStatus";
-import { Badge, Select } from "../ui";
+import { Avatar, Badge, Select } from "../ui";
+import { NotificationBell } from "./NotificationBell";
 import { areaFromPath, availableAreas, roleLabel } from "./navConfig";
 import {
   setMobileSidebarOpen,
@@ -70,16 +71,11 @@ export function AppHeader() {
           </label>
         )}
 
+        {user && <NotificationBell />}
+
         {user && (
           <div className="ca-app-header__user">
-            <span className="ca-app-header__avatar" aria-hidden="true">
-              {user.full_name
-                .split(" ")
-                .map((n) => n[0])
-                .slice(0, 2)
-                .join("")
-                .toUpperCase()}
-            </span>
+            <Avatar name={user.full_name} src={user.avatar_url} size={36} />
             <div className="ca-app-header__user-meta">
               <span className="ca-app-header__user-name">{user.full_name}</span>
               <Badge variant="blue">{roleLabel[user.primary_role]}</Badge>

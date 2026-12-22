@@ -18,3 +18,4 @@ export { PlaceholderSection } from "./PlaceholderSection";
 export { Spinner } from "./Spinner";
 export { ProgressBar } from "./ProgressBar";
 export { EmptyState } from "./EmptyState";
+export { Avatar, initials } from "./Avatar";

@@ -70,6 +70,10 @@ const authSlice = createSlice({
     clearAuthError(state) {
       state.error = null;
     },
+    /** Profile edits (name, avatar) refresh the header without a new /auth/me call. */
+    userUpdated(state, action) {
+      if (state.user) state.user = { ...state.user, ...action.payload };
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -106,7 +110,7 @@ const authSlice = createSlice({
   },
 });
 
-export const { sessionRefreshed, sessionExpired, clearAuthError } = authSlice.actions;
+export const { sessionRefreshed, sessionExpired, clearAuthError, userUpdated } = authSlice.actions;
 
 export const selectUser = (state) => state.auth.user;
 export const selectAuthStatus = (state) => state.auth.status;

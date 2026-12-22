@@ -11,6 +11,7 @@
  */
 import {
   Award,
+  Bell,
   BookOpen,
   Boxes,
   ChartColumn,
@@ -68,6 +69,7 @@ export const NAV_SECTIONS = {
       label: "Account",
       items: [
         { to: "/app/student/profile", label: "My Profile", icon: User },
+        { to: "/app/student/notifications", label: "Notifications", icon: Bell },
         { to: "/app/student/settings", label: "Settings", icon: Settings },
       ],
     },

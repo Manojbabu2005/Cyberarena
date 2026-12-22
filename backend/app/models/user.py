@@ -32,6 +32,7 @@ import enum
 
 from sqlalchemy import JSON, Boolean, Column, DateTime, ForeignKey, Integer, String, Table, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql.expression import false as sa_false, text, true as sa_true
 
 from app.extensions import db
 from app.utils.time import iso, utcnow
@@ -129,6 +130,7 @@ class User(db.Model):
             "email_verified": self.is_email_verified,
             "created_at": iso(self.created_at),
             "last_login_at": iso(self.last_login_at),
+            "avatar_url": self.profile.avatar_url if self.profile else None,
         }
 
 
@@ -139,6 +141,12 @@ class Profile(db.Model):
     bio: Mapped[str | None] = mapped_column(Text)
     avatar_url: Mapped[str | None] = mapped_column(String(500))
     skills = mapped_column(JSON, nullable=False, default=list)
+    # Privacy (Phase 4). Profiles are private by default; the leaderboard
+    # (Phase 8) will only list users who opted in.
+    is_public: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=sa_false())
+    show_on_leaderboard: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=sa_true())
+    # {notification_type: bool}; missing keys fall back to NotificationType defaults.
+    notification_prefs = mapped_column(JSON, nullable=False, default=dict, server_default=text("'{}'"))
     created_at = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
 

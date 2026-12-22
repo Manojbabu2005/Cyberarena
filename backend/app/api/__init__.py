@@ -13,6 +13,7 @@ ADDING A MODULE:
 """
 from flask import Blueprint
 
+from app.api.account.routes import account_bp, media_bp
 from app.api.admin.routes import admin_bp
 from app.api.auth.routes import auth_bp
 from app.api.catalog.routes import catalog_bp
@@ -28,6 +29,8 @@ api_v1_bp.register_blueprint(admin_bp)
 api_v1_bp.register_blueprint(catalog_bp)
 api_v1_bp.register_blueprint(learning_bp)
 api_v1_bp.register_blueprint(manage_bp)
+api_v1_bp.register_blueprint(account_bp)
+api_v1_bp.register_blueprint(media_bp)
 
 
 @api_v1_bp.get("")
@@ -37,7 +40,7 @@ def get_api_index():
         {
             "name": "CyberArena API",
             "version": "v1",
-            "phase": "learning_management",
+            "phase": "student_dashboard",
             "modules": {
                 "health": "/api/v1/health",
                 "auth": "/api/v1/auth",

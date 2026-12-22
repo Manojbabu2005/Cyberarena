@@ -143,3 +143,12 @@ textarea {
 .ca-empty { display: flex; flex-direction: column; align-items: center; gap: var(--ca-space-2); padding: 48px 16px; text-align: center; color: var(--ca-text-muted); border: 1px dashed var(--ca-border-strong); border-radius: 12px; background: var(--ca-bg-surface); }
 .ca-empty h3 { margin: 0; color: var(--ca-text-primary); font-size: 1rem; }
 .ca-empty p { margin: 0; max-width: 420px; }
+
+/* Settings toggles (Phase 4) */
+.ca-settings__note { margin: -8px 0 var(--ca-space-3); font-size: 0.8rem; color: var(--ca-text-muted); }
+.ca-toggle { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--ca-border); cursor: pointer; }
+.ca-toggle:last-child { border-bottom: 0; }
+.ca-toggle input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ca-primary-600); flex-shrink: 0; }
+.ca-toggle input:disabled { cursor: not-allowed; }
+.ca-toggle__label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--ca-text-primary); }
+.ca-toggle__hint { display: block; font-size: 0.8rem; color: var(--ca-text-muted); }

@@ -34,6 +34,7 @@ from app.models import (
     Lesson,
     LessonResource,
     Module,
+    NotificationType,
     Question,
     Quiz,
     QuizAttempt,
@@ -42,7 +43,7 @@ from app.models import (
     User,
     path_courses,
 )
-from app.services import audit_service
+from app.services import audit_service, notification_service
 from app.services import lms_serializers as S
 from app.services.catalog_service import path_courses_of
 from app.utils.content import slugify
@@ -186,6 +187,10 @@ def submit_course(user, course_id: int, note: str = "") -> Course:
         raise ApiError(409, "course_incomplete", "Add at least one lesson before submitting for review.")
     course.status = ContentStatus.PENDING_REVIEW.value
     _approval("course", course.id, "submitted", user, note)
+    notification_service.notify_admins(
+        NotificationType.CONTENT_REVIEW, f"Course submitted for review: {course.title}",
+        f"Submitted by {user.full_name}." + (f" Note: {note}" if note else ""), exclude_id=user.id,
+    )
     db.session.commit()
     return course
 
@@ -205,6 +210,13 @@ def review_course(admin, course_id: int, decision: str, note: str = "") -> Cours
             raise ApiError(422, "validation_error", "Validation failed.", {"note": ["Explain why the course was rejected."]})
         course.status = ContentStatus.REJECTED.value
         _approval("course", course.id, "rejected", admin, note)
+    if course.instructor_id and course.instructor_id != admin.id:
+        approved = decision == "approve"
+        notification_service.notify(
+            course.instructor_id, NotificationType.CONTENT_REVIEW,
+            f"Course {'approved and published' if approved else 'needs changes'}: {course.title}",
+            note or None,
+        )
     db.session.commit()
     return course
 
@@ -215,6 +227,10 @@ def unpublish_course(admin, course_id: int, note: str = "") -> Course:
         raise ApiError(409, "invalid_status", "Only published courses can be unpublished.")
     course.status = ContentStatus.DRAFT.value
     _approval("course", course.id, "unpublished", admin, note)
+    if course.instructor_id and course.instructor_id != admin.id:
+        notification_service.notify(
+            course.instructor_id, NotificationType.CONTENT_REVIEW, f"Course unpublished: {course.title}", note or None,
+        )
     db.session.commit()
     return course
 

@@ -139,3 +139,20 @@ Each course/path includes `enrollment` / `progress` (`null` when anonymous or no
 
 Instructors editing a course that is `pending_review` or `published` get `409 content_locked`;
 another instructor's content returns `404`.
+
+## Me — `/me` (any signed-in user; Phase 4, see `docs/STUDENT_DASHBOARD.md`)
+
+| Method | Path | Notes |
+| ------ | ---- | ----- |
+| GET | `/me/dashboard?utc_offset_minutes=330` | `{stats, streak, activity[14], recent_activity, courses, resume, recommendations, notifications, upcoming}`. Offset −720…840. |
+| GET | `/me/profile` | `{user, bio, skills, avatar_url, is_public, show_on_leaderboard, member_since, stats, completed_courses}` |
+| PATCH | `/me/profile` | Any of `full_name` (2–120), `bio` (≤1000), `skills` (≤20 × ≤40 chars), `is_public`, `show_on_leaderboard`. Other fields (e.g. `email`, `roles`) → 422. |
+| PUT | `/me/profile/avatar` | `multipart/form-data`, field `avatar`: PNG/JPEG/WebP by content, ≤512 kB. 413 if larger, 422 otherwise invalid. |
+| DELETE | `/me/profile/avatar` | |
+| GET | `/me/notifications?unread_only=&page=&per_page=` | `{items, unread_count, pagination}` |
+| GET | `/me/notifications/unread-count` | `{unread_count}` |
+| POST | `/me/notifications/<id>/read` | `{"read": true|false}` (default true). Others' ids → 404. |
+| POST | `/me/notifications/read-all` | `{updated}` |
+| DELETE | `/me/notifications/<id>` | |
+| GET / PUT | `/me/notification-preferences` | PUT `{"preferences": {"quiz_result": false}}`; `account` cannot be disabled (422). |
+| GET | `/media/avatars/<name>` | Public image; strict name pattern; `nosniff` + CSP. |

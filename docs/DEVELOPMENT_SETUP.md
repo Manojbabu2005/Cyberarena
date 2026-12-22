@@ -68,6 +68,11 @@ npm run dev
 Open http://localhost:5173. Vite proxies `/api` to Flask, so cookies work
 without CORS configuration.
 
+## 4b. Uploads
+
+Profile pictures are saved in `backend/instance/uploads/avatars` (git-ignored).
+Set `UPLOAD_FOLDER` in `.env` to store them elsewhere.
+
 ## 5. E-mail during development
 
 No SMTP server is configured. Verification and password-reset e-mails are

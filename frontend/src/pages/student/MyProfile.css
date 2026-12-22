@@ -1,0 +1,24 @@
+.ca-profile-head { display: flex; gap: var(--ca-space-6, 24px); align-items: flex-start; }
+.ca-profile-head__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ca-profile-name { margin: 0; font-size: 1.4rem; color: var(--ca-text-primary); }
+.ca-profile-meta { margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.875rem; color: var(--ca-text-muted); }
+.ca-profile-bio { margin: 6px 0 0; color: var(--ca-text-secondary); white-space: pre-line; }
+.ca-profile-avatar { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ca-profile-avatar__actions { display: flex; gap: 4px; }
+.ca-profile-avatar__error { margin: 0; max-width: 160px; font-size: 0.8rem; color: var(--ca-danger-text); text-align: center; }
+.ca-profile-form { display: flex; flex-direction: column; gap: var(--ca-space-3); }
+.ca-profile-form__actions { display: flex; align-items: center; gap: var(--ca-space-3); margin-top: 8px; }
+.ca-skill-input { display: flex; gap: var(--ca-space-2); }
+.ca-skill-input .ca-input { flex: 1; }
+.ca-skills { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ca-skill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: var(--ca-primary-50); color: var(--ca-primary-700); font-size: 0.8rem; font-weight: 600; }
+.ca-skill button { display: inline-flex; border: 0; background: none; color: inherit; cursor: pointer; padding: 0; }
+.ca-profile-courses { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ca-profile-courses li { display: flex; justify-content: space-between; gap: 8px; }
+.ca-dash-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ca-space-5); }
+@media (max-width: 760px) {
+  .ca-profile-head { flex-direction: column; align-items: center; text-align: center; }
+  .ca-profile-head__info { align-items: center; width: 100%; }
+  .ca-profile-form { text-align: left; width: 100%; }
+  .ca-dash-grid-2 { grid-template-columns: 1fr; }
+}

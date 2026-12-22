@@ -20,7 +20,8 @@ GRADING:
 """
 from app.errors import ApiError
 from app.extensions import db
-from app.models import Quiz, QuizAttempt
+from app.models import NotificationType, Quiz, QuizAttempt
+from app.services import notification_service
 from app.services import lms_serializers as S
 from app.services.learning_service import _require_course_access, record_lesson_completion
 from app.services.progress import course_of_lesson
@@ -140,6 +141,12 @@ def submit_attempt(user, quiz_id: int, raw_answers: dict) -> dict:
         answers={str(k): sorted(v) for k, v in answers.items()},
     )
     db.session.add(attempt)
+    notification_service.notify(
+        user.id, NotificationType.QUIZ_RESULT,
+        f"Quiz {'passed' if passed else 'not passed'}: {quiz.title} ({percentage:g}%)",
+        f"{lesson.title} · pass mark {quiz.pass_percentage}%",
+        f"/app/student/learn/{course.slug}/lessons/{lesson.id}",
+    )
     if passed:
         record_lesson_completion(user.id, lesson, course, enrollment)
     db.session.commit()

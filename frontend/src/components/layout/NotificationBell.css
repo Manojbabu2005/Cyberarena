@@ -1,0 +1,17 @@
+.ca-bell { position: relative; }
+.ca-bell__button { position: relative; display: inline-flex; }
+.ca-bell__badge { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--ca-danger-dot); color: #fff; font-size: 0.65rem; font-weight: 700; line-height: 18px; text-align: center; }
+.ca-bell__panel { position: absolute; right: 0; top: calc(100% + 8px); width: min(360px, calc(100vw - 24px)); background: var(--ca-bg-surface); border: 1px solid var(--ca-border); border-radius: 12px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.15); z-index: 50; overflow: hidden; }
+.ca-bell__head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--ca-border); font-size: 0.9rem; }
+.ca-bell__link { background: none; border: 0; color: var(--ca-primary-700); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.ca-bell__list { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; }
+.ca-bell__item { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--ca-border); background: none; text-align: left; cursor: pointer; font: inherit; }
+.ca-bell__item:hover { background: var(--ca-bg-subtle); }
+.ca-bell__item--unread { background: var(--ca-primary-50); }
+.ca-bell__item--unread .ca-bell__title::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--ca-primary-600); vertical-align: middle; }
+.ca-bell__title { font-size: 0.85rem; font-weight: 600; color: var(--ca-text-primary); }
+.ca-bell__body { font-size: 0.8rem; color: var(--ca-text-secondary); }
+.ca-bell__time { font-size: 0.72rem; color: var(--ca-text-muted); }
+.ca-bell__empty { margin: 0; padding: 18px 14px; font-size: 0.85rem; color: var(--ca-text-muted); text-align: center; }
+.ca-bell__footer { display: block; padding: 10px 14px; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--ca-primary-700); text-decoration: none; }
+.ca-bell__footer:hover { background: var(--ca-bg-subtle); }

@@ -32,7 +32,8 @@ from app.extensions import db
 from app.models import EmailVerificationToken, PasswordResetToken, Profile, RefreshToken, Role, RoleName, User
 from app.security.crypto import generate_token, hash_token
 from app.security.passwords import hash_password, password_policy_errors, verify_password
-from app.services import audit_service, mail_service, token_service
+from app.models import NotificationType
+from app.services import audit_service, mail_service, notification_service, token_service
 from app.utils.time import iso, as_utc, utcnow
 
 GENERIC_EMAIL_MESSAGE = "If an account exists for that e-mail, a message has been sent."
@@ -106,6 +107,10 @@ def verify_email(raw_token: str) -> User:
     user = db.session.get(User, record.user_id)
     if user.email_verified_at is None:
         user.email_verified_at = utcnow()
+        notification_service.notify(
+            user.id, NotificationType.ACCOUNT, "Welcome to CyberArena",
+            "Your e-mail address is verified. Browse the course catalogue to start learning.", "/app/student/courses",
+        )
     audit_service.record("auth.email_verified", actor_id=user.id, target_type="user", target_id=user.id)
     db.session.commit()
     return user
@@ -181,6 +186,10 @@ def reset_password(raw_token: str, new_password: str) -> None:
     if user.email_verified_at is None:
         user.email_verified_at = utcnow()
     audit_service.record("auth.password_reset", actor_id=user.id, target_type="user", target_id=user.id)
+    notification_service.notify(
+        user.id, NotificationType.ACCOUNT, "Your password was reset",
+        "All other sessions were signed out. If this was not you, contact an administrator.", "/app/student/settings",
+    )
     db.session.commit()
 
 
@@ -190,6 +199,10 @@ def change_password(user: User, current_password: str, new_password: str) -> Non
     _check_password_policy(new_password, user.email)
     _set_new_password(user, new_password, "password_changed")
     audit_service.record("auth.password_changed", actor_id=user.id, target_type="user", target_id=user.id)
+    notification_service.notify(
+        user.id, NotificationType.ACCOUNT, "Your password was changed",
+        "If this was not you, reset your password immediately.", "/app/student/settings",
+    )
     db.session.commit()
 
 

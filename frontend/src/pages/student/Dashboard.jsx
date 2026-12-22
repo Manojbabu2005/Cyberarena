@@ -1,55 +1,176 @@
+/**
+ * FILE: src/pages/student/Dashboard.jsx
+ *
+ * PURPOSE:
+ *   Student dashboard (spec page 11, Phase 4). Everything shown comes from
+ *   GET /me/dashboard — no preview data:
+ *     welcome · statistics · learning activity (14 days) · streak ·
+ *     continue learning · course progress · recent activity ·
+ *     recommended courses · recent notifications.
+ *   Labs, challenges, points and achievements belong to later phases; the
+ *   "Coming next" card lists them instead of showing invented numbers.
+ */
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
-import {
-  ArrowRight,
-  Award,
-  BookOpen,
-  Boxes,
-  Flame,
-  Flag,
-  Trophy,
-} from "lucide-react";
+import { ArrowRight, Bell, BookOpen, CheckCircle2, Clock, Flame, GraduationCap, HelpCircle, Sparkles } from "lucide-react";
 
 import { PageHeader } from "../../components/PageHeader";
-import { Alert, Badge } from "../../components/ui";
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, StatCard } from "../../components/ui";
-import { PREVIEW_STUDENT_ACTIVITY } from "../../data/mockPreviewData";
+import { Alert, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProgressBar, Spinner, StatCard } from "../../components/ui";
+import { DifficultyBadge } from "../../components/learning/CourseCard";
+import { account, timeAgo } from "../../services/accountService";
+import { formatMinutes } from "../../services/learningService";
+import { useAsync } from "../../hooks/useAsync";
+import "../../components/learning/Learning.css";
 import "./Dashboard.css";
 
-const STATS = [
-  { label: "Course progress", value: "68%", caption: "3 active courses", icon: BookOpen, bars: [40, 55, 70, 68] },
-  { label: "Labs completed", value: "14", caption: "+2 this week", icon: Boxes, bars: [20, 35, 45, 60] },
-  { label: "CTF points", value: "1,240", caption: "Top 5% this month", icon: Flag, bars: [30, 50, 65, 80] },
-  { label: "Achievements", value: "9", caption: "2 more to next badge", icon: Award, bars: [40, 40, 60, 45] },
-];
+const ACTIVITY_ICON = {
+  lesson_completed: CheckCircle2,
+  quiz_passed: HelpCircle,
+  quiz_attempted: HelpCircle,
+  enrolled: BookOpen,
+  course_completed: GraduationCap,
+};
+
+function plural(n, word) {
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
+}
+
+export function ActivityChart({ days }) {
+  const max = Math.max(1, ...days.map((d) => d.lessons + d.quizzes));
+  const total = days.reduce((sum, d) => sum + d.lessons + d.quizzes, 0);
+  return (
+    <figure className="ca-activity" aria-label={`Learning activity, last ${days.length} days: ${total} actions`}>
+      <div className="ca-activity__bars">
+        {days.map((d) => {
+          const label = new Date(`${d.date}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric" });
+          return (
+            <div key={d.date} className="ca-activity__day" title={`${label}: ${plural(d.lessons, "lesson")}, ${plural(d.quizzes, "quiz attempt")}`}>
+              <div className="ca-activity__stack">
+                <span className="ca-activity__seg ca-activity__seg--quiz" style={{ height: `${(d.quizzes / max) * 100}%` }} />
+                <span className="ca-activity__seg ca-activity__seg--lesson" style={{ height: `${(d.lessons / max) * 100}%` }} />
+              </div>
+              <span className="ca-activity__label" aria-hidden="true">{label.split(" ")[0].slice(0, 2)}</span>
+            </div>
+          );
+        })}
+      </div>
+      <figcaption className="ca-activity__legend">
+        <span><i className="ca-activity__key ca-activity__key--lesson" /> Lessons completed</span>
+        <span><i className="ca-activity__key ca-activity__key--quiz" /> Quiz attempts</span>
+      </figcaption>
+      <table className="ca-sr-only">
+        <caption>Daily learning activity</caption>
+        <thead><tr><th>Date</th><th>Lessons</th><th>Quiz attempts</th></tr></thead>
+        <tbody>{days.map((d) => <tr key={d.date}><td>{d.date}</td><td>{d.lessons}</td><td>{d.quizzes}</td></tr>)}</tbody>
+      </table>
+    </figure>
+  );
+}
 
 export function StudentDashboard() {
   const user = useSelector((state) => state.auth.user);
+  const { data: dash, error, loading, reload } = useAsync(() => account.dashboard(), []);
+
+  const firstName = user?.full_name?.split(" ")[0] || "learner";
+  const resume = dash?.resume;
+  const resumeLink = resume ? `/app/student/learn/${resume.course_slug}/lessons/${resume.lesson_id}` : "/app/student/courses";
 
   return (
     <div className="ca-page-stack">
       <PageHeader
         eyebrow="Student workspace"
-        title={`Welcome back, ${user?.full_name || "Learner"}`}
-        description="Pick up where you left off and continue building your defence skills."
+        title={`Welcome back, ${firstName}`}
+        description={resume ? `Continue with ${resume.course_title}.` : "Enrol in a course to start tracking your progress."}
         actions={
-          <Link to="/app/student/practice-labs">
-            <Button>
-              Start a lab <ArrowRight size={16} />
-            </Button>
+          <Link to={resumeLink}>
+            <Button>{resume ? "Continue learning" : "Browse courses"} <ArrowRight size={16} aria-hidden="true" /></Button>
           </Link>
         }
       />
 
-      <Alert variant="info" title="Dashboard UI Preview">
-        Metrics and activity below use isolated preview data. Real learner progress and
-        enrolments will connect in the Auth & Courses modules.
-      </Alert>
+      {error && (
+        <Alert variant="error" title="Could not load your dashboard">
+          {error.message} <Button size="sm" variant="outline" onClick={reload}>Retry</Button>
+        </Alert>
+      )}
+      {loading && !dash && <Spinner label="Loading your dashboard…" />}
 
+      {dash && <DashboardBody dash={dash} />}
+    </div>
+  );
+}
+
+function DashboardBody({ dash }) {
+  const { stats, streak } = dash;
+  const lastWeek = dash.activity.slice(-7).map((d) => d.lessons + d.quizzes);
+  const weekMax = Math.max(1, ...lastWeek);
+
+  return (
+    <>
       <div className="ca-grid ca-grid-4">
-        {STATS.map((s) => (
-          <StatCard key={s.label} {...s} />
-        ))}
+        <StatCard
+          label="Course progress"
+          value={`${stats.overall_progress_percent}%`}
+          caption={stats.enrolled_courses ? `${plural(stats.active_courses, "active course")} · ${stats.completed_courses} completed` : "No courses yet"}
+          icon={BookOpen}
+        />
+        <StatCard
+          label="Lessons completed"
+          value={stats.completed_lessons}
+          caption={`${plural(stats.pending_lessons, "lesson")} to go · ${formatMinutes(stats.learning_minutes)} learned`}
+          icon={CheckCircle2}
+        />
+        <StatCard
+          label="Quiz performance"
+          value={stats.quiz.average_best_score === null ? "—" : `${stats.quiz.average_best_score}%`}
+          caption={stats.quiz.quizzes_attempted ? `${stats.quiz.quizzes_passed} of ${stats.quiz.quizzes_attempted} quizzes passed` : "No quizzes taken yet"}
+          icon={HelpCircle}
+        />
+        <StatCard
+          label="Learning streak"
+          value={plural(streak.current_days, "day")}
+          caption={streak.active_today ? `Active today · best ${streak.longest_days}` : streak.current_days ? "Learn today to keep it going" : `Best streak: ${plural(streak.longest_days, "day")}`}
+          icon={Flame}
+          bars={lastWeek.some(Boolean) ? lastWeek.map((v) => (v / weekMax) * 100) : []}
+        />
+      </div>
+
+      <div className="ca-dash-grid">
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle>Learning activity</CardTitle>
+              <CardDescription>Lessons and quiz attempts over the last 14 days.</CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent><ActivityChart days={dash.activity} /></CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle>Continue learning</CardTitle>
+              <CardDescription>Your courses in progress.</CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {dash.courses.length === 0 ? (
+              <EmptyState icon={BookOpen} title="No courses yet" action={<Link to="/app/student/courses">Browse the catalogue</Link>} />
+            ) : (
+              <ul className="ca-dash-courses">
+                {dash.courses.map((c) => (
+                  <li key={c.id}>
+                    <Link className="ca-text-link" to={`/app/student/learn/${c.slug}`}>{c.title}</Link>
+                    <ProgressBar value={c.enrollment.progress_percent} label={`${c.title} progress`} size="sm" />
+                    <span className="ca-dash-muted">
+                      {c.enrollment.completed ? "Completed" : `${c.enrollment.completed_lessons} of ${c.enrollment.total_lessons} lessons`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
       <div className="ca-dash-grid">
@@ -57,51 +178,57 @@ export function StudentDashboard() {
           <CardHeader>
             <div>
               <CardTitle>Recent activity</CardTitle>
-              <CardDescription>Your latest progress across the platform.</CardDescription>
+              <CardDescription>Your latest progress.</CardDescription>
             </div>
           </CardHeader>
           <CardContent>
-            <ul className="ca-dash-list">
-              {PREVIEW_STUDENT_ACTIVITY.map((a) => (
-                <li key={a.title} className="ca-dash-list__item">
-                  <div>
-                    <div className="ca-dash-list__title">{a.title}</div>
-                    <div className="ca-dash-list__meta">{a.course}</div>
-                  </div>
-                  <span className="ca-dash-list__time">{a.time}</span>
-                </li>
-              ))}
-            </ul>
+            {dash.recent_activity.length === 0 ? (
+              <p className="ca-dash-muted">Nothing yet — complete a lesson and it will appear here.</p>
+            ) : (
+              <ul className="ca-dash-list">
+                {dash.recent_activity.map((e, i) => {
+                  const Icon = ACTIVITY_ICON[e.type] || CheckCircle2;
+                  return (
+                    <li key={`${e.type}-${e.at}-${i}`} className="ca-dash-list__item">
+                      <Icon size={16} className="ca-dash-list__icon" aria-hidden="true" />
+                      <div>
+                        <Link className="ca-dash-list__title" to={e.link}>{e.title}</Link>
+                        <div className="ca-dash-list__meta">{e.course}</div>
+                      </div>
+                      <span className="ca-dash-list__time">{timeAgo(e.at)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
             <div>
-              <CardTitle>Streak & leaderboard</CardTitle>
-              <CardDescription>Keep the momentum going.</CardDescription>
+              <CardTitle>Notifications</CardTitle>
+              <CardDescription>{dash.notifications.unread_count ? `${dash.notifications.unread_count} unread` : "You're all caught up."}</CardDescription>
             </div>
+            <Link className="ca-text-link" to="/app/student/notifications">View all</Link>
           </CardHeader>
-          <CardContent className="ca-dash-stats-mini">
-            <div className="ca-dash-stat-mini">
-              <Flame size={20} className="ca-dash-stat-mini__icon" />
-              <div>
-                <div className="ca-dash-stat-mini__value">7-day streak</div>
-                <div className="ca-dash-stat-mini__label">Keep it up!</div>
-              </div>
-            </div>
-            <div className="ca-dash-stat-mini">
-              <Trophy size={20} className="ca-dash-stat-mini__icon" />
-              <div>
-                <div className="ca-dash-stat-mini__value">Rank #42</div>
-                <div className="ca-dash-stat-mini__label">of 1,200 learners</div>
-              </div>
-            </div>
-            <Link to="/app/student/leaderboard">
-              <Button variant="ghost" size="sm" fullWidth>
-                View leaderboard <ArrowRight size={15} />
-              </Button>
-            </Link>
+          <CardContent>
+            {dash.notifications.recent.length === 0 ? (
+              <p className="ca-dash-muted">No notifications yet.</p>
+            ) : (
+              <ul className="ca-dash-list">
+                {dash.notifications.recent.map((n) => (
+                  <li key={n.id} className="ca-dash-list__item">
+                    <Bell size={16} className="ca-dash-list__icon" aria-hidden="true" />
+                    <div>
+                      <div className="ca-dash-list__title">{n.title}{!n.is_read && <Badge variant="blue">New</Badge>}</div>
+                      {n.body && <div className="ca-dash-list__meta">{n.body}</div>}
+                    </div>
+                    <span className="ca-dash-list__time">{timeAgo(n.created_at)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -109,29 +236,43 @@ export function StudentDashboard() {
       <Card>
         <CardHeader>
           <div>
-            <CardTitle>Continue learning</CardTitle>
-            <CardDescription>Jump back into your most recent course.</CardDescription>
+            <CardTitle>Recommended for you</CardTitle>
+            <CardDescription>Based on your courses and learning paths.</CardDescription>
           </div>
-          <Badge variant="blue">In progress</Badge>
         </CardHeader>
         <CardContent>
-          <div className="ca-dash-continue">
-            <div>
-              <div className="ca-dash-continue__path">Network Security & Defence</div>
-              <div className="ca-dash-continue__course">TCP/IP & Packet Analysis Fundamentals</div>
-              <div className="ca-dash-continue__progress">
-                <div className="ca-dash-continue__bar">
-                  <span style={{ width: "68%" }} />
-                </div>
-                <span className="ca-dash-continue__pct">68%</span>
-              </div>
-            </div>
-            <Link to="/app/student/courses">
-              <Button>Resume course</Button>
-            </Link>
-          </div>
+          {dash.recommendations.length === 0 ? (
+            <p className="ca-dash-muted">You are enrolled in every published course. New courses will appear here.</p>
+          ) : (
+            <ul className="ca-dash-recs">
+              {dash.recommendations.map((c) => (
+                <li key={c.id} className="ca-dash-rec">
+                  <div className="ca-catalog__top"><DifficultyBadge value={c.difficulty} /><span className="ca-dash-muted">{c.reason}</span></div>
+                  <Link className="ca-text-link ca-dash-rec__title" to={`/app/student/courses/${c.slug}`}>{c.title}</Link>
+                  <p className="ca-dash-muted">{c.summary}</p>
+                  <span className="ca-dash-muted"><Clock size={13} aria-hidden="true" /> {formatMinutes(c.estimated_minutes)} · {plural(c.lesson_count, "lesson")}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </CardContent>
       </Card>
-    </div>
+
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle><Sparkles size={16} aria-hidden="true" /> Coming next</CardTitle>
+            <CardDescription>These parts of CyberArena are not built yet, so the dashboard does not show numbers for them.</CardDescription>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <ul className="ca-dash-upcoming">
+            {dash.upcoming.map((u) => (
+              <li key={u.key}><span>{u.label}</span><Badge variant="neutral">Phase {u.phase}</Badge></li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+    </>
   );
 }

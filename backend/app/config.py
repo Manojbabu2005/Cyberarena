@@ -80,7 +80,11 @@ class BaseConfig:
     RATELIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE_URI", "memory://")
     RATELIMIT_HEADERS_ENABLED = True
 
-    MAX_CONTENT_LENGTH = 1 * 1024 * 1024  # 1 MB JSON bodies; uploads get their own limits later
+    MAX_CONTENT_LENGTH = 1 * 1024 * 1024  # 1 MB per request (JSON bodies and avatar uploads)
+    # Where user uploads (avatars) are stored. Empty -> <instance folder>/uploads.
+    # Never inside the source tree served by Vite, never committed (.gitignore).
+    UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", "")
+    AVATAR_MAX_BYTES = 512 * 1024
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}

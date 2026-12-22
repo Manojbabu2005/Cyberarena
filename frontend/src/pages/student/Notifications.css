@@ -1,0 +1,15 @@
+.ca-notif-tabs { display: flex; gap: var(--ca-space-2); }
+.ca-notif-tab { padding: 6px 14px; border: 1px solid var(--ca-border); border-radius: 999px; background: var(--ca-bg-surface); color: var(--ca-text-secondary); font: inherit; font-size: 0.875rem; cursor: pointer; }
+.ca-notif-tab--active { background: var(--ca-primary-600); border-color: var(--ca-primary-600); color: #fff; }
+.ca-notif-list { list-style: none; margin: 0; padding: 0; }
+.ca-notif { display: flex; justify-content: space-between; gap: var(--ca-space-3); padding: 12px 8px; border-bottom: 1px solid var(--ca-border); }
+.ca-notif:last-child { border-bottom: 0; }
+.ca-notif--unread { background: var(--ca-primary-50); border-radius: 8px; }
+.ca-notif__main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ca-notif__title { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-weight: 600; color: var(--ca-text-primary); font-size: 0.925rem; }
+.ca-notif__title a { color: inherit; text-decoration: none; }
+.ca-notif__title a:hover { color: var(--ca-primary-700); text-decoration: underline; }
+.ca-notif__body { margin: 0; font-size: 0.85rem; color: var(--ca-text-secondary); }
+.ca-notif__time { font-size: 0.75rem; color: var(--ca-text-muted); }
+.ca-notif__actions { display: flex; align-items: flex-start; gap: 4px; flex-shrink: 0; }
+@media (max-width: 600px) { .ca-notif { flex-direction: column; } }

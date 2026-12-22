@@ -33,6 +33,8 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     if overrides:
         app.config.update(overrides)
     validate_config(app.config)
+    if not app.config.get("UPLOAD_FOLDER"):
+        app.config["UPLOAD_FOLDER"] = os.path.join(app.instance_path, "uploads")
 
     # Models must be imported before Migrate/create_all inspect the metadata.
     from app import models  # noqa: F401

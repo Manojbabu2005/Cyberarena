@@ -20,7 +20,8 @@ USED BY:
 from app.errors import ApiError
 from app.extensions import db
 from app.models import ContentStatus, Course, Enrollment, LessonProgress, PathEnrollment, RoleName
-from app.services import audit_service
+from app.models import NotificationType
+from app.services import audit_service, notification_service
 from app.services import lms_serializers as S
 from app.services.catalog_service import get_published_course, path_courses_of, path_detail
 from app.services.progress import (
@@ -68,6 +69,10 @@ def enroll(user, slug: str) -> dict:
         enrollment = Enrollment(user_id=user.id, course_id=course.id, last_activity_at=utcnow())
         db.session.add(enrollment)
         audit_service.record("learning.enrolled", actor_id=user.id, target_type="course", target_id=course.id)
+        notification_service.notify(
+            user.id, NotificationType.ENROLLMENT, f"Enrolled in {course.title}",
+            "Your progress is saved automatically. Good luck!", f"/app/student/learn/{course.slug}",
+        )
         db.session.commit()
     progress = progress_dict(course, enrollment, completed_lesson_ids(user.id, [l.id for l in S.course_lessons(course)]))
     return {"created": created, "enrollment": progress}
@@ -90,6 +95,10 @@ def enroll_path(user, slug: str) -> dict:
     path = db.session.get(LearningPath, detail["id"])
     if db.session.execute(db.select(PathEnrollment).filter_by(user_id=user.id, path_id=path.id)).scalar_one_or_none() is None:
         db.session.add(PathEnrollment(user_id=user.id, path_id=path.id))
+        notification_service.notify(
+            user.id, NotificationType.ENROLLMENT, f"Enrolled in the {path.title} learning path",
+            "You are now enrolled in every course of this path.", f"/app/student/learning-paths/{path.slug}",
+        )
     for course in path_courses_of(path):
         if get_enrollment(user.id, course.id) is None:
             db.session.add(Enrollment(user_id=user.id, course_id=course.id))
@@ -168,11 +177,19 @@ def record_lesson_completion(user_id: int, lesson, course, enrollment) -> None:
     if exists is None:
         db.session.add(LessonProgress(user_id=user_id, lesson_id=lesson.id))
         db.session.flush()
+        notification_service.notify(
+            user_id, NotificationType.LESSON_COMPLETED, f"Lesson completed: {lesson.title}",
+            course.title, f"/app/student/learn/{course.slug}/lessons/{lesson.id}",
+        )
     enrollment.last_activity_at = utcnow()
     was_complete = enrollment.completed_at is not None
     refresh_course_completion(user_id, course, enrollment)
     if enrollment.completed_at is not None and not was_complete:
         audit_service.record("learning.course_completed", actor_id=user_id, target_type="course", target_id=course.id)
+        notification_service.notify(
+            user_id, NotificationType.COURSE_COMPLETED, f"Course completed: {course.title}",
+            "Congratulations on finishing every lesson!", f"/app/student/courses/{course.slug}",
+        )
 
 
 def complete_lesson(user, lesson_id: int) -> dict:

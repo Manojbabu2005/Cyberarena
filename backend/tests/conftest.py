@@ -24,8 +24,8 @@ PASSWORD = "Str0ngPassw0rd"
 
 
 @pytest.fixture()
-def app():
-    application = create_app("testing")
+def app(tmp_path):
+    application = create_app("testing", {"UPLOAD_FOLDER": str(tmp_path / "uploads")})
     with application.app_context():
         db.create_all()
         yield application

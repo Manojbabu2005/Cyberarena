@@ -29,3 +29,6 @@ Thumbs.db
 # Local SQLite databases
 *.db
 *.sqlite3
+
+# Flask instance folder (local uploads such as avatars)
+backend/instance/

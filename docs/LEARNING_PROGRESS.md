@@ -10,6 +10,9 @@
 | 2026-12-22 (Phase 3) | Beginner | Markdown, slugs, pagination, one-to-many vs many-to-many, what "enrolment" means in a database |
 | | Intermediate | Ordered relationships (`position`), association tables with extra columns, derived vs stored data, idempotent endpoints, query-string filters validated by a schema, custom React hooks (`useAsync`), shared components with an `area` prop |
 | | Advanced | Content workflow state machine, object-level authorisation (ownership, 404 vs 403), server-side grading and answer secrecy, XSS-safe Markdown rendering, sandboxed iframes, protecting learner history from deletes |
+| 2026-12-22 (Phase 4) | Beginner | Aggregating data (count, sum, average), UTC vs local time, file uploads with `multipart/form-data` |
+| | Intermediate | Derived dashboards from existing tables, JSON columns for preferences, polling vs push, custom browser events, Redux updates after a save |
+| | Advanced | Transactional side effects (notify in the caller's transaction), streak algorithms, upload security (magic bytes, path traversal, MIME sniffing, CSP), object-level authorisation on `/me` resources |
 
 ## Files to study, in order
 
@@ -32,6 +35,13 @@ Phase 3:
 12. `frontend/src/pages/student/LearningWorkspace.jsx` and `components/learning/QuizPanel.jsx`.
 13. `backend/tests/test_quizzes.py` — the secrecy rules as tests.
 
+Phase 4:
+
+14. `backend/app/services/dashboard_service.py` — follow one number (e.g. the streak) from table to screen.
+15. `backend/app/services/notification_service.py` and where `notify()` is called (`grep -rn "notify(" backend/app`).
+16. `backend/app/services/profile_service.py` — upload checks; then `tests/test_profile.py`.
+17. `frontend/src/components/layout/NotificationBell.jsx` and `pages/student/Dashboard.jsx`.
+
 ## Exercises
 
 | Exercise | Status |
@@ -39,6 +49,7 @@ Phase 3:
 | Trace a login request from `Login.jsx` to the `refresh_tokens` table and back | NOT STARTED |
 | Exercises 1–4 in `AUTHENTICATION_AND_RBAC.md` §5 | NOT STARTED |
 | Exercises 1–4 in `LEARNING_MANAGEMENT.md` §6 | NOT STARTED |
+| Exercises 1–4 in `STUDENT_DASHBOARD.md` §6 | NOT STARTED |
 
 ## Knowledge gaps / topics to revise
 

@@ -62,7 +62,7 @@
 | 1 Foundation | IMPLEMENTED | Builds and runs. Gaps 1–3 fixed in this session; gap 4 (extra UI components) carried into later phases as needed. PostgreSQL connection not verified (Docker daemon off). |
 | 2 Auth & RBAC | TESTING | See section 3. |
 | 3 Learning management | TESTING | See section 3b. Automated + manual E2E pass on SQLite; PostgreSQL run pending. Authoring UI deferred to Phase 7 (API done). |
-| 4 Student dashboard | NOT STARTED | |
+| 4 Student dashboard | TESTING | See section 3c. Automated + browser checks on SQLite; PostgreSQL run pending. |
 | 5 CTF system | NOT STARTED | |
 | 6 Virtual labs | NOT STARTED | |
 | 7 Instructor & admin | NOT STARTED | Admin user management API started in Phase 2. |
@@ -163,7 +163,44 @@ Practice Labs (Phase 6), Pricing.
 * Instructors get `404` (not `403`) for other instructors' courses.
 * Vitest `testTimeout` raised to 15 s: one run under heavy load timed out at the 5 s default.
 
-## 4. Test report (2026-12-22)
+## 3c. Phase 4 — Student dashboard
+
+Guide: `docs/STUDENT_DASHBOARD.md`. API: `docs/API_DOCUMENTATION.md` ("Me").
+
+| Feature | Status | Evidence |
+| ------- | ------ | -------- |
+| Migration `0839539a1e38` (notifications table, profile privacy + preference columns) | TESTING | upgrade / `db check` / downgrade; upgrade of the populated Phase 3 E2E database |
+| Dashboard statistics, course progress, 14-day activity, streaks (learner's time zone), recent activity, recommendations | TESTING | `test_dashboard.py`, `Dashboard.test.jsx`, browser |
+| Notification subsystem: events, read/unread, history, delete, preferences, ownership | TESTING | `test_notifications.py`, `NotificationBell.test.jsx`, browser |
+| My Profile: name, bio, skills, statistics, completed courses | TESTING | `test_profile.py`, `MyProfile.test.jsx`, browser |
+| Profile picture upload (content-type sniffing, size limit, random names, safe serving) | TESTING | `test_profile.py`, browser upload |
+| Settings: notification preferences, privacy flags (session management from Phase 2) | TESTING | `test_notifications.py`, `test_profile.py`, browser |
+| Labs / challenges / points / achievements on the dashboard | NOT STARTED | Phases 5, 6, 8 — shown as "Coming next" |
+| Public profile pages, leaderboard honouring privacy flags | NOT STARTED | Phase 8 (flags already stored) |
+| E-mail or real-time delivery of notifications | NOT STARTED | in-app polling only |
+
+No new dependencies in Phase 4.
+
+### Decisions
+
+* Notifications are written in the same transaction as the event.
+* "Account and security" notifications are mandatory; "each completed lesson" is opt-in.
+* Avatars: magic-byte detection, 512 kB, no SVG, random names, `nosniff` + CSP on serving; not re-encoded (documented limitation).
+* Profiles are private by default.
+* Wording found during browser testing: the "Public profile" hint no longer
+  claims others can already see profiles.
+
+## 4. Test report (2026-12-22, Phase 4)
+
+| Suite | Command | Result |
+| ----- | ------- | ------ |
+| Backend (pytest, SQLite in memory) | `.venv\Scripts\python.exe -m pytest -q` | **122 passed** (96 earlier + 26 Phase 4) |
+| Frontend (Vitest + RTL, jsdom) | `npm test` | **43 passed** (13 files) |
+| Frontend build | `npm run build` | success (chunk-size warning only) |
+| Phase 4 migration | upgrade / check / downgrade on fresh SQLite; upgrade of the Phase 3 E2E database | success, no drift |
+| Manual end-to-end (Phase 4) | Flask + Vite + Phase 3 SQLite data, in-app browser | dashboard shows real Phase 3 progress (25 %, 2 lessons, quiz 100 %, 1-day streak, 14-day chart, recent activity, "Coming next") → enable "Each completed lesson" in Settings → complete a lesson → bell badge updates immediately → dropdown shows it → upload a PNG avatar → shown in profile and header → edit bio and skills, persists after reload → notifications page "Mark all read" clears the badge → 375 px dashboard has no horizontal overflow |
+
+### Phase 3 report (2026-12-22)
 
 | Suite | Command | Result |
 | ----- | ------- | ------ |
@@ -193,5 +230,8 @@ settings UI automated tests.
 1. Start Docker Desktop, run `docker compose up -d postgres`, `flask --app run db upgrade`,
    `seed-sample-content`, and repeat the Phase 2 and Phase 3 E2E flows against
    PostgreSQL → mark Phases 2 and 3 VERIFIED.
-2. Phase 4 — Student dashboard: replace `PREVIEW_STUDENT_ACTIVITY` with real
-   data (enrolments, resume card, recent quiz attempts, progress summary).
+   Do the same for Phase 4 (migration `0839539a1e38` on PostgreSQL: boolean and
+   JSON server defaults).
+2. Phase 5 — CTF system: challenges, hints, flag submission with hashed flags
+   (never in frontend code), points transactions; then show challenge data on
+   the dashboard instead of "Coming next".
