@@ -106,6 +106,33 @@ The isolation tests in `tests/test_lab_docker.py` start real containers. They ar
 skipped (shown as `s`) when Docker or the lab image is missing, so a run with
 skips has not checked isolation.
 
+### Tests on PostgreSQL
+
+The normal run uses in-memory SQLite. It skips `test_concurrency.py` (simultaneous
+requests), which needs PostgreSQL. With `docker compose up -d postgres` running,
+create a separate test database once:
+
+```powershell
+docker exec cyberarena-postgres createdb -U cyberarena cyberarena_test
+```
+
+Then, in `backend` (use your own password if you changed it in `.env`):
+
+```powershell
+$env:TEST_DATABASE_URL = "postgresql+psycopg://cyberarena:cyberarena_local_dev_password@localhost:5432/cyberarena_test"
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+```powershell
+Remove-Item Env:TEST_DATABASE_URL
+```
+
+The tests delete every table in that database, so they refuse to start unless its
+name contains `test`.
+
 ## 7. Database migrations
 
 After changing a model:

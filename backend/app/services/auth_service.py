@@ -26,6 +26,7 @@ USED BY:
     api/auth/routes.py, tests/test_auth_*.py.
 """
 from flask import current_app
+from sqlalchemy.exc import IntegrityError
 
 from app.errors import ApiError
 from app.extensions import db
@@ -68,8 +69,9 @@ def _issue_one_time_token(model, user: User, ttl) -> str:
 
 
 def _consume_one_time_token(model, raw: str):
+    # The row lock keeps the token single use when two requests arrive together.
     record = db.session.execute(
-        db.select(model).filter_by(token_hash=hash_token(raw or ""))
+        db.select(model).filter_by(token_hash=hash_token(raw or "")).with_for_update()
     ).scalar_one_or_none()
     if record is None or record.used_at is not None or as_utc(record.expires_at) <= utcnow():
         raise ApiError(400, "invalid_or_expired_token", "This link is invalid or has expired.")
@@ -90,7 +92,11 @@ def register(full_name: str, email: str, password: str) -> User:
     if not current_app.config["REQUIRE_EMAIL_VERIFICATION"]:
         user.email_verified_at = utcnow()
     db.session.add(user)
-    db.session.flush()
+    try:
+        db.session.flush()
+    except IntegrityError:  # the same address was registered a moment ago
+        db.session.rollback()
+        raise ApiError(409, "email_taken", "An account with this e-mail already exists.")
 
     raw = None
     if not user.is_email_verified:

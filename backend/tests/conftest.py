@@ -4,6 +4,7 @@ FILE: tests/conftest.py
 PURPOSE:
     Shared pytest fixtures and helpers. Each test gets a brand-new app with
     an empty in-memory SQLite database, so tests never affect each other.
+    Set TEST_DATABASE_URL to run them on PostgreSQL instead.
 
 HELPERS:
     make_user(...)   insert a user directly (fast setup for RBAC tests)
@@ -12,7 +13,10 @@ HELPERS:
     csrf(client)     X-CSRF-Token header copied from the csrf cookie
     outbox(app)      e-mails captured by the "memory" mail backend
 """
+import os
+
 import pytest
+from sqlalchemy.engine import make_url
 
 from app import create_app
 from app.extensions import db
@@ -21,6 +25,11 @@ from app.security.passwords import hash_password
 from app.utils.time import utcnow
 
 PASSWORD = "Str0ngPassw0rd"
+
+# Every test drops all tables at the end. Never let that happen to real data.
+_url = make_url(os.getenv("TEST_DATABASE_URL") or "sqlite:///:memory:")
+if _url.get_backend_name() != "sqlite" and "test" not in (_url.database or ""):
+    raise RuntimeError("TEST_DATABASE_URL must point to a database with 'test' in its name: the tests delete all tables.")
 
 
 @pytest.fixture()

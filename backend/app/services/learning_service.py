@@ -20,7 +20,7 @@ USED BY:
 from app.errors import ApiError
 from app.extensions import db
 from app.models import ContentStatus, Course, Enrollment, LessonProgress, PathEnrollment, RoleName
-from app.models import NotificationType
+from app.models import NotificationType, User
 from app.services import audit_service, notification_service
 from app.services import lms_serializers as S
 from app.services.catalog_service import get_published_course, path_courses_of, path_detail
@@ -39,6 +39,18 @@ def is_course_staff(user, course: Course) -> bool:
     return user.has_any_role(RoleName.ADMIN.value) or (
         course.instructor_id == user.id and user.has_any_role(RoleName.INSTRUCTOR.value)
     )
+
+
+def lock_learner(user_id: int) -> None:
+    """Handle one learning change per user at a time (until commit or rollback).
+
+    Enrolling, completing a lesson and submitting a quiz all check first and
+    insert afterwards. Without the lock, a double click could pass the check
+    twice: a duplicate-key error, or more quiz attempts than allowed.
+    Other users are not affected. SQLite ignores row locks; PostgreSQL is the
+    supported database (tests/test_concurrency.py).
+    """
+    db.session.execute(db.select(User.id).where(User.id == user_id).with_for_update(key_share=True))
 
 
 def get_enrollment(user_id: int, course_id: int) -> Enrollment | None:
@@ -62,6 +74,7 @@ def _require_course_access(user, course: Course | None) -> Enrollment | None:
 
 # --------------------------------------------------------------------------- enrolment
 def enroll(user, slug: str) -> dict:
+    lock_learner(user.id)
     course = get_published_course(slug)
     enrollment = get_enrollment(user.id, course.id)
     created = enrollment is None
@@ -91,6 +104,7 @@ def my_enrollments(user) -> list[dict]:
 
 
 def enroll_path(user, slug: str) -> dict:
+    lock_learner(user.id)
     detail = path_detail(slug)  # raises 404 if not published
     path = db.session.get(LearningPath, detail["id"])
     if db.session.execute(db.select(PathEnrollment).filter_by(user_id=user.id, path_id=path.id)).scalar_one_or_none() is None:
@@ -193,6 +207,7 @@ def record_lesson_completion(user_id: int, lesson, course, enrollment) -> None:
 
 
 def complete_lesson(user, lesson_id: int) -> dict:
+    lock_learner(user.id)
     lesson, course = course_of_lesson(lesson_id)
     enrollment = _require_course_access(user, course)
     if enrollment is None:

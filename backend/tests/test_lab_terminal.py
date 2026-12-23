@@ -3,10 +3,11 @@ FILE: tests/test_lab_terminal.py
 
 PURPOSE:
     The terminal gateway over real WebSockets (a live server on a random
-    localhost port, SQLite file, fake runtime): tickets, origin, ownership
+    localhost port, SQLite file or TEST_DATABASE_URL, fake runtime): tickets, origin, ownership
     and disconnection.
 """
 import json
+import os
 import socket
 import threading
 import time
@@ -30,7 +31,7 @@ ORIGIN = "http://localhost:5173"
 @pytest.fixture()
 def live(tmp_path):
     app = create_app("testing", {
-        "SQLALCHEMY_DATABASE_URI": f"sqlite:///{(tmp_path / 't.db').as_posix()}",
+        "SQLALCHEMY_DATABASE_URI": os.getenv("TEST_DATABASE_URL") or f"sqlite:///{(tmp_path / 't.db').as_posix()}",
         "UPLOAD_FOLDER": str(tmp_path / "u"), "LAB_TERMINAL_CHECK_SECONDS": 0.2,
     })
     with app.app_context():
@@ -45,6 +46,7 @@ def live(tmp_path):
                "url": f"ws://127.0.0.1:{server.server_port}{API}/terminal"}
         server.shutdown()
         db.session.remove()
+        db.drop_all()
         db.engine.dispose()
 
 

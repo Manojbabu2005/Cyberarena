@@ -96,12 +96,14 @@ def revoke_all_for_user(user_id: int, reason: str) -> None:
     )
 
 
-def find_by_raw(raw: str | None) -> RefreshToken | None:
+def find_by_raw(raw: str | None, lock: bool = False) -> RefreshToken | None:
+    """``lock=True`` holds the row until commit, so parallel requests queue up."""
     if not raw:
         return None
-    return db.session.execute(
-        db.select(RefreshToken).filter_by(token_hash=hash_token(raw))
-    ).scalar_one_or_none()
+    query = db.select(RefreshToken).filter_by(token_hash=hash_token(raw))
+    if lock:
+        query = query.with_for_update().execution_options(populate_existing=True)
+    return db.session.execute(query).scalar_one_or_none()
 
 
 def rotate_refresh_token(raw: str | None):
@@ -109,7 +111,8 @@ def rotate_refresh_token(raw: str | None):
 
     Returns (user, new_raw_token, new_record). Raises ApiError(401) otherwise.
     """
-    record = find_by_raw(raw)
+    # Locked: otherwise simultaneous requests could each turn one token into a new session.
+    record = find_by_raw(raw, lock=True)
     if record is None:
         raise ApiError(401, "invalid_refresh_token", "Session is invalid. Please log in again.")
 

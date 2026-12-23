@@ -59,12 +59,12 @@
 
 | Phase | Status | Notes |
 | ----- | ------ | ----- |
-| 1 Foundation | IMPLEMENTED | Builds and runs. Gaps 1–3 fixed in this session; gap 4 (extra UI components) carried into later phases as needed. PostgreSQL connection not verified (Docker daemon off). |
-| 2 Auth & RBAC | TESTING | See section 3. |
-| 3 Learning management | TESTING | See section 3b. Automated + manual E2E pass on SQLite; PostgreSQL run pending. Authoring UI deferred to Phase 7 (API done). |
-| 4 Student dashboard | TESTING | See section 3c. Automated + browser checks on SQLite; PostgreSQL run pending. |
-| 5 CTF system | TESTING | See section 3d. Automated + browser checks on SQLite; PostgreSQL run and admin review in the browser pending. |
-| 6 Virtual labs | TESTING | See section 3e. Acceptance tests (ownership, isolation) pass against real Docker containers and in the browser; PostgreSQL run pending. |
+| 1 Foundation | IMPLEMENTED | Builds and runs. Gaps 1–3 fixed; gap 4 (extra UI components) carried into later phases as needed. PostgreSQL connection verified 2026-12-23. |
+| 2 Auth & RBAC | VERIFIED | See section 3. Tests, migration and API flows pass on PostgreSQL 16. Real e-mail (SMTP) still blocked. |
+| 3 Learning management | VERIFIED | See section 3b. PostgreSQL run done. Authoring UI deferred to Phase 7 (API done). |
+| 4 Student dashboard | VERIFIED | See section 3c. PostgreSQL run done. |
+| 5 CTF system | VERIFIED | See section 3d. PostgreSQL run done, including admin review through the API; the admin review screen has automated tests but was not clicked through. |
+| 6 Virtual labs | VERIFIED | See section 3e. Acceptance tests (ownership, isolation) pass against real Docker containers, in the browser and on PostgreSQL. No load test. |
 | 7 Instructor & admin | NOT STARTED | Admin user management API started in Phase 2. |
 | 8 Gamification | NOT STARTED | |
 | 9 Testing & hardening | NOT STARTED | |
@@ -95,11 +95,10 @@
 | Frontend: ProtectedRoute + role guards, workspace switcher limited to real roles | VERIFIED | ProtectedRoute.test.jsx, navConfig.test.js |
 | Admin User Management page (real API) | IMPLEMENTED | Checked manually in browser; no automated UI test yet |
 | Settings: change password + sessions UI | IMPLEMENTED | Backend verified; UI not covered by automated tests |
-| PostgreSQL verification of migrations and flows | BLOCKED | Docker Desktop daemon not running on this machine |
+| PostgreSQL verification of migrations and flows | VERIFIED | Section 4, PostgreSQL report |
 | Real e-mail delivery (SMTP) | BLOCKED | Needs SMTP credentials and your approval |
 
-**Phase 2 overall: TESTING** — every automated acceptance test passes; it
-becomes VERIFIED once the migration and an E2E login run against PostgreSQL.
+**Phase 2 overall: VERIFIED** (2026-12-23), except real e-mail delivery.
 
 ### Files created
 `backend/app/{cli.py, utils/*, security/*, schemas/*, api/auth/*, api/admin/*,
@@ -253,7 +252,28 @@ Runtime decision (approved 2026-12-23): local Docker, no cloud.
 * Last terminal column was cut off.
 * `run.py` listened on all network interfaces with the debugger on (since Phase 1). It now listens on `127.0.0.1`; `BACKEND_HOST` changes that.
 
-## 4. Test report (2026-12-23, Phase 6)
+## 4. Test report: PostgreSQL 16 (2026-12-23, Phases 1–6)
+
+The feature tables above show the status at the end of each phase; this run
+completes the "PostgreSQL pending" items.
+
+| Check | Result |
+| ----- | ------ |
+| Migrations: up, drift check, down to empty, up again | success, no drift |
+| Backend suite on PostgreSQL | **208 passed** (201 + 7 new in `test_concurrency.py`) |
+| Real server on the migrated database, over HTTP: register, verify, login, refresh, enrol, lessons, quizzes, flags, hints, leaderboard, dashboard, admin review, Docker lab | all passed, no server errors |
+| The same request sent 4–6 times at once | failed at first, passes after the fixes below |
+
+Fixed (none of these were visible on SQLite):
+
+* **Security:** simultaneous refreshes with one refresh token each got a new session, so reuse of a stolen token could go unnoticed. The token row is now locked: exactly one succeeds. One-time e-mail links are locked the same way.
+* Double clicks on enrol, path enrol, lesson complete and quiz submit could return a 500 error.
+* Parallel quiz submissions were not checked against each other, so the attempt limit could be exceeded.
+* Registering one address twice at the same moment returned 500; now 409.
+
+Not covered: the browser screens were checked on SQLite only (same API), and there was no load test.
+
+### Phase 6 report (2026-12-23)
 
 | Suite | Result |
 | ----- | ------ |
@@ -262,7 +282,7 @@ Runtime decision (approved 2026-12-23): local Docker, no cloud.
 | Frontend build | success (chunk-size warning only) |
 | Browser with real Docker | student: catalogue → start → terminal commands → reset → wrong and right answers (+50 points) → network view → finish (100 %) → results and dashboard; backend restarted during a lab → reconnect works; no containers or networks left; 375 px width; admin: list, unpublish, publish, save |
 
-Not tested: PostgreSQL, many simultaneous users, creating a lab in the browser as an instructor (covered by automated tests).
+Not tested: many simultaneous users, creating a lab in the browser as an instructor (covered by automated tests).
 
 ### Phase 5 report (2026-12-22)
 
@@ -311,11 +331,6 @@ settings UI automated tests.
 
 ## 5. Next recommended task
 
-1. Start Docker Desktop, run `docker compose up -d postgres`, `flask --app run db upgrade`,
-   `seed-sample-content`, and repeat the Phase 2 and Phase 3 E2E flows against
-   PostgreSQL → mark Phases 2 and 3 VERIFIED.
-   Do the same for Phases 4, 5 and 6 (migrations `0839539a1e38`, `f05585e7c568`, `88c14b46c8ae`;
-   check the ledger's unique constraint and leaderboard queries on PostgreSQL).
-2. Create an admin locally (`flask --app run create-admin`) and run the admin
-   review flow for challenges in the browser.
-3. Phase 7 — Instructor and admin: dashboards, course authoring screens, analytics, reports.
+1. Phase 7 — Instructor and admin: dashboards, course authoring screens, analytics, reports.
+2. Review the React Router advisory reported by `npm audit` (the fix is a major version).
+3. Click through the admin review of a challenge in the browser.

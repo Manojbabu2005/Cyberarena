@@ -23,7 +23,7 @@ from app.extensions import db
 from app.models import NotificationType, Quiz, QuizAttempt
 from app.services import notification_service
 from app.services import lms_serializers as S
-from app.services.learning_service import _require_course_access, record_lesson_completion
+from app.services.learning_service import _require_course_access, lock_learner, record_lesson_completion
 from app.services.progress import course_of_lesson
 from app.utils.time import iso
 
@@ -113,6 +113,7 @@ def _normalise_answers(quiz, raw: dict) -> dict[int, set[int]]:
 
 
 def submit_attempt(user, quiz_id: int, raw_answers: dict) -> dict:
+    lock_learner(user.id)
     quiz, lesson, course, enrollment = _load(user, quiz_id)
     if enrollment is None:
         raise ApiError(400, "preview_only", "Previews cannot submit quizzes. Enrol to take the quiz.")
