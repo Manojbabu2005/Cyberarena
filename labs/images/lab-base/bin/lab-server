@@ -1,0 +1,7 @@
+#!/bin/bash
+# FILE: labs/images/lab-base/bin/lab-server
+# PURPOSE: Target server for the network lab: a web page on 8080 and a
+#   text banner on 9099. Files are written afterwards by "lab-setup recon-server".
+mkdir -p /srv/lab/www
+busybox-extras httpd -f -p 8080 -h /srv/lab/www &
+exec busybox nc -lk -p 9099 -e /bin/cat /srv/lab/banner

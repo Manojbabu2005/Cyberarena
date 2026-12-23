@@ -21,7 +21,7 @@ from flask import Flask
 
 from app.config import CONFIG_BY_NAME, validate_config
 from app.errors import register_error_handlers
-from app.extensions import cors, db, jwt, limiter, migrate
+from app.extensions import cors, db, jwt, limiter, migrate, sock
 
 
 def create_app(config_name: str | None = None, overrides: dict | None = None) -> Flask:
@@ -43,6 +43,9 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     migrate.init_app(app, db)
     jwt.init_app(app)
     limiter.init_app(app)
+    # WebSockets are not covered by CORS, so the same allow-list is applied here.
+    app.config["SOCK_SERVER_OPTIONS"] = {**app.config["SOCK_SERVER_OPTIONS"], "cors_allowed_origins": app.config["CORS_ORIGINS"]}
+    sock.init_app(app)
     cors.init_app(
         app,
         resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}},

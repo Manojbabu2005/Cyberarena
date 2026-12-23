@@ -2,7 +2,7 @@
 
 > Statuses: NOT STARTED · IN PROGRESS · IMPLEMENTED · TESTING · VERIFIED · BLOCKED
 > A feature is only marked **VERIFIED** after its tests were actually run and passed.
-> Last updated: 2026-12-21 (branch `phase-2-auth-rbac`).
+> Last updated: 2026-12-23 (branch `phase-6-labs`).
 
 ---
 
@@ -64,7 +64,7 @@
 | 3 Learning management | TESTING | See section 3b. Automated + manual E2E pass on SQLite; PostgreSQL run pending. Authoring UI deferred to Phase 7 (API done). |
 | 4 Student dashboard | TESTING | See section 3c. Automated + browser checks on SQLite; PostgreSQL run pending. |
 | 5 CTF system | TESTING | See section 3d. Automated + browser checks on SQLite; PostgreSQL run and admin review in the browser pending. |
-| 6 Virtual labs | NOT STARTED | |
+| 6 Virtual labs | TESTING | See section 3e. Acceptance tests (ownership, isolation) pass against real Docker containers and in the browser; PostgreSQL run pending. |
 | 7 Instructor & admin | NOT STARTED | Admin user management API started in Phase 2. |
 | 8 Gamification | NOT STARTED | |
 | 9 Testing & hardening | NOT STARTED | |
@@ -227,7 +227,44 @@ No new dependencies in Phase 5 (flags use werkzeug's hashing, already used for p
 * 375 px layout: the challenge page overflowed (grid column `1fr` → `minmax(0, 1fr)`), and the instructor header was 9 px too wide.
 * **Pre-existing since Phase 1:** on screens ≤ 900 px the app sidebar never hid and covered every page; the menu button had nothing to open. It is now an off-canvas drawer (`Sidebar.css`). Earlier "no horizontal overflow" checks did not catch it because the sidebar is fixed-position.
 
-## 4. Test report (2026-12-22, Phase 5)
+## 3e. Phase 6 — Virtual labs
+
+Guide: `docs/VIRTUAL_LAB_ARCHITECTURE.md`. API: `docs/API_DOCUMENTATION.md` ("Virtual labs", "Lab management").
+Runtime decision (approved 2026-12-23): local Docker, no cloud.
+
+| Feature | Status | Evidence |
+| ------- | ------ | -------- |
+| Migration `88c14b46c8ae` (7 tables) | TESTING | upgrade / `db check` / downgrade on SQLite |
+| Container isolation, limits, cleanup | TESTING | `test_lab_docker.py` (12 tests on real containers) |
+| Session lifecycle, ownership, one lab per user, cap, expiry, sweeper | TESTING | `test_labs.py`, browser |
+| Terminal gateway: one-time tickets, origin check, disconnection | TESTING | `test_lab_terminal.py` (real WebSockets), `LabTerminal.test.jsx`, browser |
+| Tasks: fixed answers, per-session flags, hints, points once | TESTING | `test_labs.py`, browser |
+| Pages 15, 21–24 and 28, dashboard card | TESTING | `Labs.test.jsx`, `LabManagement.test.jsx`, browser |
+| Lab management API and review workflow | TESTING | `test_lab_manage.py`, browser (admin side) |
+| Sample labs: Linux files, SSH logs, private network | TESTING | seeded; the network lab was solved in the browser |
+| Labs for the other categories of spec 7.1 | NOT STARTED | categories exist; content can be added step by step |
+| CTF challenges linked to labs | NOT STARTED | |
+| Stronger isolation (VMs), load test | NOT STARTED | needed before any public use |
+
+### Fixed during Phase 6 testing
+
+* The WebSocket library allows only same-host origins by default, which would refuse browsers behind the Vite proxy; it now uses `CORS_ORIGINS`.
+* After closing a terminal the web server wrote an HTTP response into the WebSocket ("Invalid frame header" in the browser console).
+* Last terminal column was cut off.
+* `run.py` listened on all network interfaces with the debugger on (since Phase 1). It now listens on `127.0.0.1`; `BACKEND_HOST` changes that.
+
+## 4. Test report (2026-12-23, Phase 6)
+
+| Suite | Result |
+| ----- | ------ |
+| Backend (pytest; SQLite, 12 tests with real Docker containers) | **201 passed** (142 earlier + 59 Phase 6) |
+| Frontend (Vitest) | **66 passed** (18 files) |
+| Frontend build | success (chunk-size warning only) |
+| Browser with real Docker | student: catalogue → start → terminal commands → reset → wrong and right answers (+50 points) → network view → finish (100 %) → results and dashboard; backend restarted during a lab → reconnect works; no containers or networks left; 375 px width; admin: list, unpublish, publish, save |
+
+Not tested: PostgreSQL, many simultaneous users, creating a lab in the browser as an instructor (covered by automated tests).
+
+### Phase 5 report (2026-12-22)
 
 | Suite | Command | Result |
 | ----- | ------- | ------ |
@@ -277,11 +314,8 @@ settings UI automated tests.
 1. Start Docker Desktop, run `docker compose up -d postgres`, `flask --app run db upgrade`,
    `seed-sample-content`, and repeat the Phase 2 and Phase 3 E2E flows against
    PostgreSQL → mark Phases 2 and 3 VERIFIED.
-   Do the same for Phases 4 and 5 (migrations `0839539a1e38` and `f05585e7c568`;
+   Do the same for Phases 4, 5 and 6 (migrations `0839539a1e38`, `f05585e7c568`, `88c14b46c8ae`;
    check the ledger's unique constraint and leaderboard queries on PostgreSQL).
 2. Create an admin locally (`flask --app run create-admin`) and run the admin
    review flow for challenges in the browser.
-3. Phase 6 — Virtual labs: lab templates, isolated sessions with ownership and
-   time limits, lab-linked challenges (dynamic flags).
-   Lab isolation decisions (Docker on the developer machine vs. any cloud) need
-   your approval before work starts.
+3. Phase 7 — Instructor and admin: dashboards, course authoring screens, analytics, reports.

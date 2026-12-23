@@ -53,6 +53,13 @@ Phase 5:
 21. `backend/tests/test_ctf.py` — what "never expose the flag" looks like as a test.
 22. `frontend/src/pages/student/ChallengeDetail.jsx` and `pages/shared/ChallengeManagement.jsx`.
 
+Phase 6:
+
+23. `docs/VIRTUAL_LAB_ARCHITECTURE.md` §1 and §3 — the whole flow and every isolation layer.
+24. `backend/app/labs/docker_runtime.py` — `container_options`, then the matching tests in `tests/test_lab_docker.py`.
+25. `backend/app/services/lab_service.py` — `start_session`, `_transition`, `end_session`.
+26. `backend/app/services/lab_terminal.py` and `frontend/src/components/labs/LabTerminal.jsx` — both ends of one WebSocket.
+
 ## Exercises
 
 | Exercise | Status |
@@ -62,6 +69,8 @@ Phase 5:
 | Exercises 1–4 in `LEARNING_MANAGEMENT.md` §6 | NOT STARTED |
 | Exercises 1–4 in `STUDENT_DASHBOARD.md` §6 | NOT STARTED |
 | Exercises 1–5 in `CTF_SYSTEM_GUIDE.md` §8 | NOT STARTED |
+| Exercises 1–5 in `VIRTUAL_LAB_ARCHITECTURE.md` §8 | NOT STARTED |
+| Complete the three sample labs without hints | NOT STARTED |
 | Solve the six sample challenges without hints | NOT STARTED |
 
 ## Knowledge gaps / topics to revise

@@ -86,6 +86,18 @@ class BaseConfig:
     UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", "")
     AVATAR_MAX_BYTES = 512 * 1024
 
+    # --- Virtual labs (Phase 6). docker | disabled ("fake" exists for tests only)
+    LAB_RUNTIME = os.getenv("LAB_RUNTIME", "docker")
+    # Marks the containers owned by this installation. Two backends that share
+    # one Docker engine but not one database MUST use different values,
+    # otherwise each removes the other's containers as orphans.
+    LAB_INSTANCE_ID = os.getenv("LAB_INSTANCE_ID", "cyberarena-dev")
+    LAB_MAX_CONCURRENT_SESSIONS = int(os.getenv("LAB_MAX_CONCURRENT_SESSIONS", "4"))
+    LAB_IDLE_TIMEOUT_MINUTES = int(os.getenv("LAB_IDLE_TIMEOUT_MINUTES", "20"))
+    LAB_SWEEP_SECONDS = int(os.getenv("LAB_SWEEP_SECONDS", "30"))
+    LAB_TERMINAL_CHECK_SECONDS = 5
+    SOCK_SERVER_OPTIONS = {"ping_interval": 25, "max_message_size": 65536}
+
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
@@ -113,6 +125,8 @@ class TestingConfig(BaseConfig):
     ENV_NAME = "testing"
     SQLALCHEMY_DATABASE_URI = os.getenv("TEST_DATABASE_URL", "sqlite:///:memory:")
     MAIL_BACKEND = "memory"
+    LAB_RUNTIME = "fake"
+    LAB_INSTANCE_ID = "cyberarena-test"
     RATELIMIT_ENABLED = False
 
 
@@ -123,6 +137,8 @@ class ProductionConfig(BaseConfig):
     ENV_NAME = "production"
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "")
     COOKIE_SECURE = True
+    # Labs start containers, so production has to opt in explicitly.
+    LAB_RUNTIME = os.getenv("LAB_RUNTIME", "disabled")
 
 
 CONFIG_BY_NAME = {

@@ -1,0 +1,51 @@
+#!/bin/bash
+# FILE: labs/images/lab-base/bin/lab-setup
+#
+# PURPOSE:
+#   Prepares one container for one session. The backend runs it once (docker
+#   exec) after start/reset:   lab-setup <scenario>
+#   Per-session flags arrive as TOKEN_* environment variables of this short
+#   process only, so they do not appear in the student's own environment.
+set -euo pipefail
+umask 077
+H=/home/student
+
+case "${1:-}" in
+  linux-files)
+    mkdir -p "$H/documents/reports" "$H/documents/old" "$H/projects"
+    for m in jan feb mar apr; do echo "Monthly report: $m" > "$H/documents/reports/$m.txt"; done
+    echo "Buy network cables" > "$H/documents/todo.txt"
+    echo "Archived notes"     > "$H/documents/old/notes-2024.txt"
+    echo "Draft only"         > "$H/documents/old/draft.md"
+    echo "#!/bin/sh"          > "$H/projects/build.sh"
+    printf 'Hidden files start with a dot.\nFlag: %s\n' "$TOKEN_HIDDEN" > "$H/documents/.hidden-note"
+    printf 'You fixed the permissions.\nFlag: %s\n' "$TOKEN_LOCKED" > "$H/projects/locked.txt"
+    chmod 000 "$H/projects/locked.txt"
+    ;;
+  ssh-logs)
+    mkdir -p "$H/logs"
+    # Deterministic log: one noisy attacker, background noise, one breach.
+    {
+      for i in $(seq 1 47); do
+        printf 'Dec 20 02:%02d:%02d web01 sshd[%d]: Failed password for root from 203.0.113.77 port %d ssh2\n' $((10+i/4)) $((i%60)) $((900+i)) $((40000+i))
+        if (( i % 6 == 0 )); then
+          printf 'Dec 20 02:%02d:%02d web01 sshd[%d]: Failed password for invalid user test from 198.51.100.23 port %d ssh2\n' $((10+i/4)) $((i%60)) $((1200+i)) $((50000+i))
+        fi
+        if (( i % 9 == 0 )); then
+          printf 'Dec 20 02:%02d:%02d web01 sshd[%d]: Accepted publickey for deploy from 192.0.2.15 port %d ssh2\n' $((10+i/4)) $((i%60)) $((1500+i)) $((60000+i))
+        fi
+      done
+      echo 'Dec 20 02:24:10 web01 sshd[1800]: Accepted password for backup from 203.0.113.77 port 41999 ssh2'
+      echo 'Dec 20 02:24:55 web01 sudo:   backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/tar -czf /tmp/etc.tgz /etc'
+    } > "$H/logs/auth.log"
+    ;;
+  recon-client)
+    printf 'Your target is the server web01 on this private lab network.\nTry:  getent hosts web01\n' > "$H/README.txt"
+    ;;
+  recon-server)
+    mkdir -p /srv/lab/www
+    printf '<html><head><title>web01 intranet</title></head>\n<body><h1>web01 intranet</h1>\n<!-- maintenance note, flag: %s -->\n</body></html>\n' "$TOKEN_HTTP" > /srv/lab/www/index.html
+    printf 'web01 maintenance service v1.2\nflag: %s\n' "$TOKEN_BANNER" > /srv/lab/banner
+    ;;
+  *) echo "unknown scenario" >&2; exit 2 ;;
+esac

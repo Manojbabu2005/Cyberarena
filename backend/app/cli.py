@@ -7,6 +7,8 @@ PURPOSE:
         flask --app run seed-roles
         flask --app run create-admin --email admin@example.com --name "Site Admin"
         flask --app run seed-sample-content --instructor-email admin@example.com
+        flask --app run labs-build-image        build the image lab containers use
+        flask --app run labs-sweep [--loop]     clean up expired / orphaned labs
 
 WHY create-admin EXISTS:
     Public registration only ever creates Students, and only an Admin can
@@ -69,3 +71,28 @@ def register_cli(app: Flask) -> None:
             raise click.ClickException("That user does not exist or is not an instructor/admin.")
         created = seed(user)
         click.echo("Created: " + ", ".join(created) if created else "Sample content already present; nothing to do.")
+
+    @app.cli.command("labs-build-image")
+    def labs_build_image():
+        """Build the lab image from labs/images/lab-base (needs Docker)."""
+        import docker
+
+        from app.config import ROOT_DIR
+        from app.labs.templates import IMAGE
+
+        try:
+            image, _logs = docker.from_env().images.build(
+                path=str(ROOT_DIR / "labs" / "images" / "lab-base"), tag=IMAGE, rm=True)
+        except docker.errors.DockerException as exc:
+            raise click.ClickException(f"Is Docker Desktop running? {exc}") from exc
+        click.echo(f"Built {IMAGE} ({image.short_id})")
+
+    @app.cli.command("labs-sweep")
+    @click.option("--loop", is_flag=True, help="Keep running (for production, next to the web server).")
+    def labs_sweep(loop):
+        """End expired lab sessions and remove orphaned containers."""
+        from app.services import lab_maintenance
+
+        click.echo(lab_maintenance.sweep(app.logger))
+        if loop:
+            lab_maintenance.run_loop(app)

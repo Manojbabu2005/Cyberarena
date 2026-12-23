@@ -30,6 +30,7 @@ export default defineConfig(({ mode }) => {
         "/api": {
           target: proxyTarget,
           changeOrigin: true,
+          ws: true, // the lab terminal is a WebSocket
         },
       },
     },

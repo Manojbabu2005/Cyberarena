@@ -1,19 +1,10 @@
-import { Placeholder } from "../Placeholder";
+/**
+ * FILE: src/pages/instructor/LabManagement.jsx
+ * PURPOSE: Instructor view of lab management (own labs, submit for review).
+ * CONNECTIONS: pages/shared/LabManagement.jsx; route /app/instructor/labs.
+ */
+import { LabManagement as SharedLabManagement } from "../shared/LabManagement";
 
 export function LabManagement() {
-  return (
-    <Placeholder
-      title="Lab Management"
-      roleLabel="Instructor"
-      modulePhase="Virtual Labs module"
-      description="Define lab objectives, tasks and grading for the labs you author."
-      plannedCapabilities={[
-        "Lab editor with objectives",
-        "Task and hint authoring",
-        "Auto-grade rules configuration",
-        "Resource requirement preview",
-        "Submit for admin approval",
-      ]}
-    />
-  );
+  return <SharedLabManagement role="instructor" />;
 }

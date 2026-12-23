@@ -187,3 +187,37 @@ while `draft` or `rejected` (else 409). The flag is write-only: responses carry 
 | PATCH / DELETE | `/manage/challenge-hints/<id>` | Edit or delete a hint |
 | POST | `/manage/challenges/<id>/review` | **Admin.** `{decision: approve\|reject, note}` (note required to reject) |
 | POST | `/manage/challenges/<id>/unpublish` | **Admin.** `{note}` → draft |
+
+## Virtual labs — `/labs` (any signed-in user; Phase 6, see `docs/VIRTUAL_LAB_ARCHITECTURE.md`)
+
+Sessions of other users always return 404. Action bodies reject unknown fields (422).
+
+| Method | Path | Notes |
+| ------ | ---- | ----- |
+| GET | `/labs/catalog?category=&difficulty=&status=&search=` | `{labs, categories, active_session}`. `status`: not_started, in_progress, attempted, completed. |
+| GET | `/labs/catalog/<slug>` | Definition, limits, access. Drafts: author and admin only. |
+| POST | `/labs/catalog/<slug>/start` | 201 `{session}`. 403 `enrollment_required`; 409 `session_active`, `lab_incomplete`; 503 `labs_busy`, `lab_unavailable`. 6/min. |
+| GET | `/labs/sessions?lab=<slug>` | Your sessions and results |
+| GET | `/labs/sessions/<id>` | Status, `server_time`, `expires_at`, tasks, events |
+| POST | `/labs/sessions/<id>/stop` | Removes the machines, saves the result. Safe to repeat. |
+| POST | `/labs/sessions/<id>/reset` | Fresh machines; time left and solved tasks stay. 6/min. |
+| GET | `/labs/sessions/<id>/network` | Machines, addresses, links of this session |
+| POST | `/labs/sessions/<id>/tasks/<task_id>/answer` | `{answer}` → `{result: {correct, already_solved, points_awarded, message}}`. 20/min, 200/hour. |
+| POST | `/labs/sessions/<id>/tasks/<task_id>/hint` | Reveals the hint (free) |
+| POST | `/labs/sessions/<id>/terminal-ticket` | `{ticket, expires_in: 30}`; single use |
+| WS | `/labs/terminal` | First message `{type: "auth", ticket, cols, rows}`; then `{type: "input", data}` / `{type: "resize", cols, rows}`. Server sends binary output and `{type: "ready"}` / `{type: "closed", reason}`. |
+
+## Lab management — `/manage` (instructor or admin; Phase 6)
+
+Same ownership and lock rules as challenges. Answers are write-only (`has_answer`).
+
+| Method | Path | Notes |
+| ------ | ---- | ----- |
+| GET | `/manage/labs/options` | Templates, categories, your courses, maximum limits |
+| GET / POST | `/manage/labs` | List (`?status=`) / create a draft. Each task needs `answer` or `token_key`, not both. |
+| GET / PATCH / DELETE | `/manage/labs/<id>` | `tasks` replaces the list; keep `id` to update a task in place. DELETE archives. |
+| POST | `/manage/labs/<id>/submit` | `{note}` → `pending_review` |
+| GET | `/manage/labs/<id>/sessions` | Usage |
+| POST | `/manage/labs/<id>/review`, `/unpublish` | **Admin.** |
+| GET | `/manage/lab-sessions` | **Admin.** Running now |
+| POST | `/manage/lab-sessions/<id>/stop` | **Admin.** |

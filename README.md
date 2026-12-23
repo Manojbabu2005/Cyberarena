@@ -5,15 +5,16 @@ TryHackMe — with its own design, features and architecture. Learners practise
 real security and networking skills inside controlled, isolated virtual labs
 from their browser.
 
-> **Status: Phase 5 (CTF system) implemented and tested; Phases 2–4 before it.**
+> **Status: Phase 6 (virtual labs) implemented and tested; Phases 2–5 before it.**
 > Real registration, e-mail verification, login, refresh-token rotation,
 > password reset, backend RBAC and admin user management are in place, plus
 > the course catalogue, learning paths, enrolment, lessons, quizzes,
 > progress tracking, a student dashboard built from real data, profiles with
 > pictures, in-app notifications and preferences, and a CTF system (challenges,
 > hints, server-side flag validation, points ledger, leaderboards, challenge
-> management). Course authoring screens (API done), labs and analytics screens
-> are still UI placeholders.
+> management), and virtual labs in isolated Docker containers with a browser
+> terminal. Course authoring screens (API done) and analytics screens are still
+> UI placeholders.
 > Nothing is deployed — all development is local.
 > See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for exact status and test results,
 > and [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.md) to run it.
@@ -96,7 +97,7 @@ CyberArena/
   `BackendStatus` indicator calls the health endpoint via Axios and the Redux
   `systemSlice` to show live backend/database connectivity.
 - **Mock vs. real:** remaining UI preview data lives only in
-  `src/data/mockPreviewData.js` (practice labs, pricing).
+  `src/data/mockPreviewData.js` (pricing and staff previews).
   It never pretends to be a live API. Courses and learning paths already use
   real endpoints; the rest will follow as their modules are implemented.
 ## Design System

@@ -35,6 +35,17 @@ from app.models.ctf import (
     HintUnlock,
     PointsTransaction,
 )
+from app.models.lab import (
+    Lab,
+    LabCategory,
+    LabMachine,
+    LabSession,
+    LabSessionEvent,
+    LabSessionStatus,
+    LabTask,
+    LabTaskAttempt,
+    LabTerminalTicket,
+)
 from app.models.notification import Notification, NotificationType
 from app.models.tokens import EmailVerificationToken, PasswordResetToken, RefreshToken
 from app.models.user import Profile, Role, RoleName, User, user_roles
@@ -45,6 +56,8 @@ __all__ = [
     "Question", "QuestionType", "Quiz", "QuizAttempt", "QuizOption", "path_courses",
     "AuditLog",
     "Challenge", "ChallengeHint", "ChallengeSubmission", "CtfCategory", "HintUnlock", "PointsTransaction",
+    "Lab", "LabCategory", "LabMachine", "LabSession", "LabSessionEvent", "LabSessionStatus",
+    "LabTask", "LabTaskAttempt", "LabTerminalTicket",
     "Notification",
     "NotificationType",
     "EmailVerificationToken",

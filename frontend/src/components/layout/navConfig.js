@@ -45,17 +45,15 @@ export const NAV_SECTIONS = {
         { to: "/app/student/learning-paths", label: "My Learning Paths", icon: GraduationCap },
         { to: "/app/student/courses", label: "Courses", icon: BookOpen },
         { to: "/app/student/workspace", label: "Learning Workspace", icon: TerminalSquare },
-        { to: "/app/student/practice-labs", label: "Practice Labs", icon: Boxes },
         { to: "/app/student/ctf", label: "CTF Challenges", icon: Flag },
       ],
     },
     {
       label: "Virtual Labs",
       items: [
-        { to: "/app/labs/lab-net-01", label: "Lab Details", icon: Boxes, end: true },
-        { to: "/app/labs/lab-net-01/workspace", label: "Lab Workspace", icon: TerminalSquare },
-        { to: "/app/labs/lab-net-01/network", label: "Network View", icon: Network },
-        { to: "/app/labs/lab-net-01/results", label: "Lab Results", icon: Award },
+        { to: "/app/student/practice-labs", label: "Practice Labs", icon: Boxes },
+        { to: "/app/labs/current", label: "Current Lab", icon: TerminalSquare },
+        { to: "/app/labs/results", label: "Lab Results", icon: Award },
       ],
     },
     {

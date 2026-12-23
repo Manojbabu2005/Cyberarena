@@ -1,7 +1,7 @@
 # Development setup (Windows / PowerShell)
 
 Requirements: Python 3.12+ (tested on 3.14), Node.js 20+ (tested on 24),
-Docker Desktop (for PostgreSQL).
+Docker Desktop (for PostgreSQL and the virtual labs).
 
 ## 1. Environment file
 
@@ -47,6 +47,17 @@ flask --app run seed-sample-content --instructor-email you@example.com
 ```
 The API runs at http://localhost:5000/api/v1 — check `/health/db`.
 
+### Virtual labs
+
+With Docker Desktop running, build the lab image once (and after changes in `labs/images`):
+
+```powershell
+flask --app run labs-build-image
+```
+
+The backend listens on `127.0.0.1` only. Without Docker, set `LAB_RUNTIME=disabled`;
+everything except starting a lab still works. Details: `docs/VIRTUAL_LAB_ARCHITECTURE.md`.
+
 ### Without Docker (quick local trial only)
 
 ```powershell
@@ -90,6 +101,10 @@ cd backend
 cd frontend
 npm test
 ```
+
+The isolation tests in `tests/test_lab_docker.py` start real containers. They are
+skipped (shown as `s`) when Docker or the lab image is missing, so a run with
+skips has not checked isolation.
 
 ## 7. Database migrations
 

@@ -56,7 +56,7 @@ import { MyProfile } from "./pages/student/MyProfile";
 import { Notifications } from "./pages/student/Notifications";
 import { Settings } from "./pages/student/Settings";
 import { LabDetails } from "./pages/student/LabDetails";
-import { LabWorkspace } from "./pages/student/LabWorkspace";
+import { CurrentLab, LabWorkspace } from "./pages/student/LabWorkspace";
 import { NetworkView } from "./pages/student/NetworkView";
 import { LabResults } from "./pages/student/LabResults";
 
@@ -141,6 +141,8 @@ export default function App() {
         <Route path="student/settings" element={<Settings />} />
 
         {/* Virtual labs */}
+        <Route path="labs/current" element={<CurrentLab />} />
+        <Route path="labs/results" element={<LabResults />} />
         <Route path="labs/:id" element={<LabDetails />} />
         <Route path="labs/:id/workspace" element={<LabWorkspace />} />
         <Route path="labs/:id/network" element={<NetworkView />} />

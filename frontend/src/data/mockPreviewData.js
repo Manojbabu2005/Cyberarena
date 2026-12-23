@@ -120,25 +120,6 @@ export const PREVIEW_PRICING_TIERS = [
   },
 ];
 
-export const PREVIEW_PRACTICE_LABS = [
-  {
-    id: "lab-net-01",
-    title: "Segmented Subnet & Port Inspection",
-    category: "Network Defence",
-    difficulty: "Beginner",
-    estimatedMinutes: 35,
-    summary: "Inspect isolated subnet hosts, verify open services, and review firewall rules.",
-  },
-  {
-    id: "lab-lin-02",
-    title: "Linux Service & SSH Hardening",
-    category: "System Security",
-    difficulty: "Intermediate",
-    estimatedMinutes: 45,
-    summary: "Audit running daemons, disable weak SSH configurations, and verify log trails.",
-  },
-];
-
 export const PREVIEW_STUDENT_ACTIVITY = [
   { title: "Completed lab: Port scanning fundamentals", course: "TCP/IP & Packet Analysis", time: "2h ago" },
   { title: "Passed quiz: TCP handshake", course: "TCP/IP & Packet Analysis", time: "1d ago" },

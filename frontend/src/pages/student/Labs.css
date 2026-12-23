@@ -1,0 +1,43 @@
+/* FILE: src/pages/student/Labs.css — lab details, workspace, terminal and network view (Phase 6). */
+.ca-lab-h3 { font-size: 0.95rem; margin: var(--ca-space-4) 0 var(--ca-space-2); }
+.ca-lab-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ca-space-3); margin: 0; }
+.ca-lab-facts dt { font-size: 0.75rem; color: var(--ca-text-muted); }
+.ca-lab-facts dd { margin: 2px 0 0; font-weight: 700; }
+.ca-lab-start { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ca-space-3); margin: var(--ca-space-4) 0; }
+.ca-lab-tasklist { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+
+.ca-lab-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--ca-space-3); }
+.ca-lab-bar__title { margin: 4px 0 0; font-size: 1.35rem; }
+.ca-lab-bar__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-2); }
+.ca-lab-timer { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ca-lab-timer--low { color: var(--ca-danger-text, #b91c1c); }
+.ca-lab-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--ca-space-4); align-items: start; }
+.ca-lab-instructions { margin: var(--ca-space-3) 0; font-size: 0.9rem; }
+.ca-lab-instructions summary { cursor: pointer; font-weight: 600; }
+.ca-lab-tasks { list-style: none; margin: var(--ca-space-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--ca-space-3); }
+.ca-lab-task { border: 1px solid var(--ca-border); border-radius: var(--ca-radius-md, 8px); padding: var(--ca-space-3); display: flex; flex-direction: column; gap: var(--ca-space-2); font-size: 0.9rem; overflow-wrap: anywhere; }
+.ca-lab-task--solved { border-color: var(--ca-success-border); background: var(--ca-success-bg); }
+.ca-lab-task__head { display: flex; justify-content: space-between; align-items: center; gap: var(--ca-space-2); }
+.ca-lab-task__head > :last-child { flex-shrink: 0; white-space: nowrap; }
+.ca-lab-task__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ca-space-2); }
+.ca-lab-task p, .ca-lab-hint p { margin: 0; }
+.ca-lab-hint { display: flex; gap: 6px; color: var(--ca-text-secondary); }
+.ca-lab-hint > svg { flex-shrink: 0; margin-top: 4px; }
+.ca-lab-terminal { position: sticky; top: calc(var(--ca-header-height, 64px) + 12px); min-width: 0; }
+
+.ca-term { position: relative; border: 1px solid var(--ca-terminal-border); border-radius: var(--ca-radius-md, 8px); overflow: hidden; background: var(--ca-terminal-bg); }
+.ca-term__bar { display: flex; justify-content: space-between; padding: 8px 12px; background: var(--ca-terminal-header); color: var(--ca-terminal-text); font-family: var(--ca-font-mono, monospace); font-size: 0.75rem; }
+.ca-term__screen { height: min(60vh, 520px); }
+/* On .xterm itself, because the fit add-on subtracts only that element's padding. */
+.ca-term__screen .xterm { padding: 8px; }
+.ca-term__screen .xterm .xterm-viewport { background-color: var(--ca-terminal-bg); }
+.ca-term__closed { position: absolute; inset: auto 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ca-space-2); padding: 10px 12px; background: var(--ca-terminal-header); color: var(--ca-terminal-text); font-size: 0.85rem; }
+
+.ca-topo { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ca-space-6, 48px); margin: 0; padding: var(--ca-space-5) 0; position: relative; }
+.ca-topo--linked::before { content: ""; position: absolute; left: 25%; right: 25%; top: 50%; border-top: 2px dashed var(--ca-border-strong); }
+.ca-topo__node { position: relative; min-width: 150px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: var(--ca-space-4); border: 1px solid var(--ca-border); border-radius: var(--ca-radius-md, 8px); background: var(--ca-bg-surface); }
+
+@media (max-width: 1000px) {
+  .ca-lab-layout { grid-template-columns: minmax(0, 1fr); }
+  .ca-lab-terminal { position: static; }
+}

@@ -282,7 +282,7 @@ class ContentApproval(db.Model):
     __tablename__ = "content_approvals"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    content_type: Mapped[str] = mapped_column(String(32), nullable=False)  # course | learning_path | challenge
+    content_type: Mapped[str] = mapped_column(String(32), nullable=False)  # course | learning_path | challenge | lab
     content_id: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
     action: Mapped[str] = mapped_column(String(20), nullable=False)  # submitted | approved | rejected | unpublished
     actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))

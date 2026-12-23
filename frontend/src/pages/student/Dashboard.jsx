@@ -7,13 +7,14 @@
  *     welcome · statistics · learning activity (14 days) · streak ·
  *     continue learning · course progress · recent activity ·
  *     recommended courses · recent notifications ·
- *     CTF points, rank and recent challenges (Phase 5).
- *   Labs and achievements belong to later phases; the "Coming next" card
+ *     CTF points, rank and recent challenges (Phase 5) ·
+ *     open lab and recent lab results (Phase 6).
+ *   Achievements belong to a later phase; the "Coming next" card
  *   lists them instead of showing invented numbers.
  */
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { ArrowRight, Bell, BookOpen, CheckCircle2, Clock, Flag, Flame, GraduationCap, HelpCircle, Sparkles, Trophy } from "lucide-react";
+import { ArrowRight, Bell, BookOpen, Boxes, CheckCircle2, Clock, Flag, Flame, GraduationCap, HelpCircle, Sparkles, Trophy } from "lucide-react";
 
 import { PageHeader } from "../../components/PageHeader";
 import { Alert, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProgressBar, Spinner, StatCard } from "../../components/ui";
@@ -27,6 +28,7 @@ import "./Dashboard.css";
 const ACTIVITY_ICON = {
   lesson_completed: CheckCircle2,
   challenge_solved: Flag,
+  lab_completed: Boxes,
   quiz_passed: HelpCircle,
   quiz_attempted: HelpCircle,
   enrolled: BookOpen,
@@ -236,6 +238,7 @@ function DashboardBody({ dash }) {
       </div>
 
       <CtfCard ctf={dash.ctf} />
+      <LabsCard labs={dash.labs} />
 
       <Card>
         <CardHeader>
@@ -278,6 +281,41 @@ function DashboardBody({ dash }) {
         </CardContent>
       </Card>
     </>
+  );
+}
+
+function LabsCard({ labs }) {
+  if (!labs) return null;
+  const open = labs.active_session;
+  return (
+    <Card>
+      <CardHeader>
+        <div>
+          <CardTitle><Boxes size={16} aria-hidden="true" /> Virtual labs</CardTitle>
+          <CardDescription>{labs.completed} of {labs.total_labs} completed</CardDescription>
+        </div>
+        <Link className="ca-text-link" to="/app/student/practice-labs">Open labs <ArrowRight size={14} aria-hidden="true" /></Link>
+      </CardHeader>
+      <CardContent>
+        {open && <Alert variant="info" title="Lab in progress"><Link to={`/app/labs/${open.lab.slug}/workspace`}>{open.lab.title}</Link></Alert>}
+        {labs.recent.length === 0 ? (
+          !open && <p className="ca-dash-muted">{labs.total_labs ? "You have not finished a lab yet." : "No labs have been published yet."}</p>
+        ) : (
+          <ul className="ca-dash-list">
+            {labs.recent.map((s) => (
+              <li key={s.id} className="ca-dash-list__item">
+                <Boxes size={16} className="ca-dash-list__icon" aria-hidden="true" />
+                <div>
+                  <Link className="ca-dash-list__title" to={`/app/labs/${s.lab.slug}/results`}>{s.lab.title}</Link>
+                  <div className="ca-dash-list__meta">{s.score_percent == null ? s.status : `${s.status} · ${s.score_percent}%`}</div>
+                </div>
+                <span className="ca-dash-list__time">{timeAgo(s.ended_at)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

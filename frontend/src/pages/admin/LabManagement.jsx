@@ -1,19 +1,10 @@
-import { Placeholder } from "../Placeholder";
+/**
+ * FILE: src/pages/admin/LabManagement.jsx
+ * PURPOSE: Admin view of lab management (all labs, review, publish, running sessions).
+ * CONNECTIONS: pages/shared/LabManagement.jsx; route /app/admin/labs.
+ */
+import { LabManagement as SharedLabManagement } from "../shared/LabManagement";
 
 export function LabManagement() {
-  return (
-    <Placeholder
-      title="Lab Management"
-      roleLabel="Admin"
-      modulePhase="Virtual Labs module"
-      description="Approve and manage the virtual lab catalogue and its resource usage."
-      plannedCapabilities={[
-        "Lab catalogue and status",
-        "Approval workflow for new labs",
-        "Resource quota and limits",
-        "Container image management",
-        "Usage and cost reporting",
-      ]}
-    />
-  );
+  return <SharedLabManagement role="admin" />;
 }

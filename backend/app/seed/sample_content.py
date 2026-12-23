@@ -338,5 +338,9 @@ def seed(instructor) -> list[str]:
     from app.seed.sample_challenges import seed_challenges
 
     created += seed_challenges(instructor)
+
+    from app.seed.sample_labs import seed_labs
+
+    created += seed_labs(instructor)
     db.session.commit()
     return created

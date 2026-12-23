@@ -13,8 +13,10 @@ PURPOSE:
       challenge_submissions + points_transactions -> CTF card, recent
                                         challenges, points and rank (Phase 5)
 
-    Labs (Phase 6) and achievements (Phase 8) do not exist yet. The response says so in `upcoming` instead of
-    inventing numbers.
+      lab_sessions                   -> labs card and recent labs (Phase 6)
+
+    Achievements (Phase 8) do not exist yet. The response says so in
+    `upcoming` instead of inventing numbers.
 
 KEY CONCEPTS:
     * "Activity" = completing a lesson or submitting a quiz attempt.
@@ -37,6 +39,8 @@ from app.models import (
     ContentStatus,
     Course,
     Enrollment,
+    LabSession,
+    LabSessionStatus,
     Lesson,
     LessonProgress,
     Module,
@@ -45,13 +49,12 @@ from app.models import (
     path_courses,
 )
 from app.services import lms_serializers as S
-from app.services import ctf_service, notification_service
+from app.services import ctf_service, lab_service, notification_service
 from app.services.learning_service import my_enrollments, resume
 from app.utils.time import as_utc, iso, utcnow
 
 ACTIVITY_DAYS = 14
 UPCOMING = [
-    {"key": "labs", "label": "Virtual labs", "phase": 6},
     {"key": "achievements", "label": "Achievements and certificates", "phase": 8},
 ]
 
@@ -169,6 +172,12 @@ def _recent_activity(user_id: int, completions, attempts, limit: int = 8) -> lis
         events.append({"type": "challenge_solved", "title": f"Solved the challenge “{challenge.title}”",
                        "course": f"CTF · +{sub.points_awarded} points" if sub.points_awarded else "CTF",
                        "link": f"/app/student/ctf/{challenge.slug}", "at": sub.created_at})
+    for s in db.session.execute(
+        db.select(LabSession).where(LabSession.user_id == user_id, LabSession.status == LabSessionStatus.COMPLETED)
+        .order_by(LabSession.ended_at.desc()).limit(limit)
+    ).scalars():
+        events.append({"type": "lab_completed", "title": f"Completed the lab “{s.lab.title}”", "course": "Virtual lab",
+                       "link": f"/app/labs/{s.lab.slug}/results", "at": s.ended_at})
     events.sort(key=lambda e: as_utc(e["at"]), reverse=True)
     return [{**e, "at": iso(e["at"])} for e in events[:limit]]
 
@@ -254,5 +263,6 @@ def dashboard(user, utc_offset_minutes: int = 0) -> dict:
         "recommendations": recommendations(user, {c["id"] for c in courses}),
         "notifications": {"recent": notification_service.recent(user), "unread_count": notification_service.unread_count(user)},
         "ctf": ctf_card(user),
+        "labs": lab_service.dashboard_card(user),
         "upcoming": UPCOMING,
     }
