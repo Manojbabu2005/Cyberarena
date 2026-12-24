@@ -5,7 +5,7 @@ import pytest
 
 from app.extensions import db
 from app.models import AuditLog, Challenge, ChallengeSubmission, Course, Enrollment, LabSession, User
-from app.services import authoring_service
+from app.services import achievement_service, authoring_service
 from app.services.analytics_service import REPORTS, _csv_cell
 from app.utils.time import utcnow
 from tests.conftest import bearer, get_course, login, make_user
@@ -130,6 +130,7 @@ def test_days_follow_the_viewers_clock(client, world):
 
 
 def test_reports(client, world):
+    achievement_service.seed_defaults()
     lab = make_lab(slug="report-lab")
     now = utcnow()
     db.session.add(LabSession(user_id=world["amy"], lab_id=lab.id, status="completed", started_at=now - timedelta(minutes=30), ended_at=now,

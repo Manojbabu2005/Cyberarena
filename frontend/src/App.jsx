@@ -32,6 +32,7 @@ import { LearningPaths } from "./pages/public/LearningPaths";
 import { Courses as PublicCourses } from "./pages/public/Courses";
 import { Pricing } from "./pages/public/Pricing";
 import { Contact } from "./pages/public/Contact";
+import { CertificatePage } from "./pages/public/CertificatePage";
 import { PathDetails } from "./pages/public/PathDetails";
 
 // Auth pages
@@ -52,6 +53,9 @@ import { CtfChallenges } from "./pages/student/CtfChallenges";
 import { ChallengeDetail } from "./pages/student/ChallengeDetail";
 import { Leaderboard } from "./pages/student/Leaderboard";
 import { Achievements } from "./pages/student/Achievements";
+import { Announcements } from "./pages/student/Announcements";
+import { LearnerProfile } from "./pages/student/LearnerProfile";
+import { MyAnalytics } from "./pages/student/MyAnalytics";
 import { MyProfile } from "./pages/student/MyProfile";
 import { Notifications } from "./pages/student/Notifications";
 import { Settings } from "./pages/student/Settings";
@@ -60,7 +64,10 @@ import { CurrentLab, LabWorkspace } from "./pages/student/LabWorkspace";
 import { NetworkView } from "./pages/student/NetworkView";
 import { LabResults } from "./pages/student/LabResults";
 
+import { AnnouncementManagement } from "./pages/shared/AnnouncementManagement";
+
 // Admin pages
+import { AchievementAdmin } from "./pages/admin/AchievementAdmin";
 import { AdminDashboard } from "./pages/admin/Dashboard";
 import { UserManagement } from "./pages/admin/UserManagement";
 import { CourseManagement as AdminCourseManagement } from "./pages/admin/CourseManagement";
@@ -101,6 +108,8 @@ export default function App() {
         <Route path="/learning-paths/:slug" element={<PathDetails area="public" />} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/certificates" element={<CertificatePage />} />
+        <Route path="/certificates/:code" element={<CertificatePage />} />
       </Route>
 
       {/* Auth */}
@@ -136,6 +145,9 @@ export default function App() {
         <Route path="student/ctf/:slug" element={<ChallengeDetail />} />
         <Route path="student/leaderboard" element={<Leaderboard />} />
         <Route path="student/achievements" element={<Achievements />} />
+        <Route path="student/announcements" element={<Announcements />} />
+        <Route path="student/analytics" element={<MyAnalytics />} />
+        <Route path="student/learners/:id" element={<LearnerProfile />} />
         <Route path="student/profile" element={<MyProfile />} />
         <Route path="student/notifications" element={<Notifications />} />
         <Route path="student/settings" element={<Settings />} />
@@ -156,6 +168,8 @@ export default function App() {
           <Route path="labs" element={<AdminLabManagement />} />
           <Route path="challenges" element={<AdminChallengeManagement />} />
           <Route path="reports" element={<ReportsAnalytics />} />
+          <Route path="achievements" element={<AchievementAdmin />} />
+          <Route path="announcements" element={<AnnouncementManagement role="admin" />} />
         </Route>
 
         {/* Instructor — instructor or admin */}
@@ -166,6 +180,7 @@ export default function App() {
           <Route path="labs" element={<InstructorLabManagement />} />
           <Route path="challenges" element={<InstructorChallengeManagement />} />
           <Route path="progress" element={<StudentProgress />} />
+          <Route path="announcements" element={<AnnouncementManagement role="instructor" />} />
         </Route>
       </Route>
 

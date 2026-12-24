@@ -45,6 +45,15 @@ an instructor or admin account:
 ```powershell
 flask --app run seed-sample-content --instructor-email you@example.com
 ```
+
+Create the standard badges, and give existing learners the ones they already earned
+(both safe to repeat):
+
+```powershell
+flask --app run seed-achievements
+flask --app run award-achievements
+```
+
 The API runs at http://localhost:5000/api/v1 — check `/health/db`.
 
 ### Virtual labs

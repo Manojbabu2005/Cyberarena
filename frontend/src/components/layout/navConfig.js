@@ -19,6 +19,7 @@ import {
   Flag,
   GraduationCap,
   LayoutDashboard,
+  Megaphone,
   Network,
   Settings,
   Shield,
@@ -46,6 +47,7 @@ export const NAV_SECTIONS = {
         { to: "/app/student/courses", label: "Courses", icon: BookOpen },
         { to: "/app/student/workspace", label: "Learning Workspace", icon: TerminalSquare },
         { to: "/app/student/ctf", label: "CTF Challenges", icon: Flag },
+        { to: "/app/student/analytics", label: "My Analytics", icon: ChartColumn },
       ],
     },
     {
@@ -61,6 +63,7 @@ export const NAV_SECTIONS = {
       items: [
         { to: "/app/student/leaderboard", label: "Leaderboard", icon: Trophy },
         { to: "/app/student/achievements", label: "Achievements", icon: Award },
+        { to: "/app/student/announcements", label: "Announcements", icon: Megaphone },
       ],
     },
     {
@@ -87,6 +90,7 @@ export const NAV_SECTIONS = {
         { to: "/app/instructor/lessons", label: "Lessons", icon: FileText },
         { to: "/app/instructor/labs", label: "Labs", icon: Boxes },
         { to: "/app/instructor/challenges", label: "Challenges", icon: Flag },
+        { to: "/app/instructor/announcements", label: "Announcements", icon: Megaphone },
       ],
     },
   ],
@@ -105,6 +109,8 @@ export const NAV_SECTIONS = {
         { to: "/app/admin/courses", label: "Courses", icon: BookOpen },
         { to: "/app/admin/labs", label: "Labs", icon: Boxes },
         { to: "/app/admin/challenges", label: "Challenges", icon: Flag },
+        { to: "/app/admin/achievements", label: "Achievements", icon: Award },
+        { to: "/app/admin/announcements", label: "Announcements", icon: Megaphone },
       ],
     },
   ],

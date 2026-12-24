@@ -19,10 +19,7 @@ profile pictures are handled safely. Code: `backend/app/services/dashboard_servi
 | Notifications | `notifications` table |
 | CTF card: points, solved, rank, recent solves (Phase 5) | `points_transactions` + `challenge_submissions` (see `CTF_SYSTEM_GUIDE.md`) |
 | Labs card: open lab, completed labs, recent results (Phase 6) | `lab_sessions` |
-
-Achievements (Phase 8) do not exist yet; the API returns
-them under `upcoming` and the page labels them "Coming next" instead of
-showing invented numbers.
+| Level, badges, announcements (Phase 8) | points ledger, `user_achievements`, `announcements` (see `GAMIFICATION_GUIDE.md`) |
 
 ## 2. Days and time zones
 
@@ -70,8 +67,7 @@ production setup should re-encode with an image library and use object storage.
 ## 5. Privacy
 
 `profiles.is_public` (default **false**) and `show_on_leaderboard` (default
-true) are stored now; public profile pages and the leaderboard that honour
-them arrive in Phase 8. The e-mail address is never part of a public profile.
+true) decide what other learners see (`GAMIFICATION_GUIDE.md` §6). The e-mail address is never part of a public profile.
 
 ## 6. Exercises
 
@@ -79,5 +75,5 @@ them arrive in Phase 8. The e-mail address is never part of a public profile.
    and predict the dashboard streak before loading it.
 2. Why does `notify()` not call `db.session.commit()`? Describe the bug it would cause.
 3. Rename a text file to `.png` and try to upload it. Which line rejects it?
-4. Add a new notification category "course announcement" (label, default,
+4. Add a new notification category "new course published" (label, default,
    one `notify()` call, one test).

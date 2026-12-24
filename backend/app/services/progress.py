@@ -13,9 +13,38 @@ KEY FUNCTIONS:
     refresh_course_completion(user, course) -> sets/clears
         enrollments.completed_at when all lessons are done.
 """
+from datetime import date, timedelta
+
 from app.extensions import db
-from app.models import Enrollment, Lesson, LessonProgress, Module
+from app.models import Enrollment, Lesson, LessonProgress, Module, User
 from app.utils.time import iso, utcnow
+
+
+def lock_learner(user_id: int) -> None:
+    """Handle one learning change per user at a time (until commit or rollback).
+
+    Enrolling, completing a lesson and submitting a quiz all check first and
+    insert afterwards. Without the lock, a double click could pass the check
+    twice: a duplicate-key error, or more quiz attempts than allowed.
+    Other users are not affected. SQLite ignores row locks; PostgreSQL is the
+    supported database (tests/test_concurrency.py).
+    """
+    db.session.execute(db.select(User.id).where(User.id == user_id).with_for_update(key_share=True))
+
+
+def streaks(active_days: set[date], today: date) -> dict:
+    current = 0
+    day = today if today in active_days else today - timedelta(days=1)
+    while day in active_days:
+        current += 1
+        day -= timedelta(days=1)
+    longest = run = 0
+    previous = None
+    for d in sorted(active_days):
+        run = run + 1 if previous is not None and d - previous == timedelta(days=1) else 1
+        longest = max(longest, run)
+        previous = d
+    return {"current_days": current, "longest_days": longest, "active_today": today in active_days}
 
 
 def _lesson_ids(course) -> list[int]:

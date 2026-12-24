@@ -14,7 +14,6 @@ export { Modal } from "./Modal";
 export { Alert } from "./Alert";
 export { ToastContainer } from "./ToastContainer";
 export { StatCard } from "./StatCard";
-export { PlaceholderSection } from "./PlaceholderSection";
 export { Spinner } from "./Spinner";
 export { ProgressBar } from "./ProgressBar";
 export { EmptyState } from "./EmptyState";

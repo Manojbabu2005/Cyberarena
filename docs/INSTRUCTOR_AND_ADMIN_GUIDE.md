@@ -94,7 +94,7 @@ server answers 409, so an old browser tab cannot undo newer work.
 
 ## 5. Not included
 
-* Platform settings, announcements, achievements and certificates (later phases).
+* Platform settings. (Announcements, badges and certificates: `GAMIFICATION_GUIDE.md`.)
 * PDF reports; the browser can print the page.
 * A warning when leaving through the sidebar with unsaved text.
 

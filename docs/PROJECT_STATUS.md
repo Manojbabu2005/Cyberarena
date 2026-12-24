@@ -2,7 +2,7 @@
 
 > Statuses: NOT STARTED · IN PROGRESS · IMPLEMENTED · TESTING · VERIFIED · BLOCKED
 > A feature is only marked **VERIFIED** after its tests were actually run and passed.
-> Last updated: 2026-12-24 (branch `phase-7-instructor-admin`).
+> Last updated: 2026-12-24 (branch `phase-8-gamification`).
 
 ---
 
@@ -66,7 +66,7 @@
 | 5 CTF system | VERIFIED | See section 3d. PostgreSQL run done, including admin review through the API; the admin review screen has automated tests but was not clicked through. |
 | 6 Virtual labs | VERIFIED | See section 3e. Acceptance tests (ownership, isolation) pass against real Docker containers, in the browser and on PostgreSQL. No load test. |
 | 7 Instructor & admin | VERIFIED | See section 3f. Role permissions and the content workflow tested by automated tests and in the browser. |
-| 8 Gamification | NOT STARTED | |
+| 8 Gamification | VERIFIED | See section 3g. Awards and statistics come from saved events only; tested on SQLite, PostgreSQL and in the browser. |
 | 9 Testing & hardening | NOT STARTED | |
 | 10 Final delivery | NOT STARTED | |
 
@@ -174,8 +174,8 @@ Guide: `docs/STUDENT_DASHBOARD.md`. API: `docs/API_DOCUMENTATION.md` ("Me").
 | My Profile: name, bio, skills, statistics, completed courses | TESTING | `test_profile.py`, `MyProfile.test.jsx`, browser |
 | Profile picture upload (content-type sniffing, size limit, random names, safe serving) | TESTING | `test_profile.py`, browser upload |
 | Settings: notification preferences, privacy flags (session management from Phase 2) | TESTING | `test_notifications.py`, `test_profile.py`, browser |
-| Labs / challenges / points / achievements on the dashboard | NOT STARTED | Phases 5, 6, 8 — shown as "Coming next" |
-| Public profile pages, leaderboard honouring privacy flags | NOT STARTED | Phase 8 (flags already stored) |
+| Labs / challenges / points / achievements on the dashboard | VERIFIED | added in Phases 5, 6 and 8 |
+| Public profile pages, leaderboard honouring privacy flags | VERIFIED | Phases 5 and 8 |
 | E-mail or real-time delivery of notifications | NOT STARTED | in-app polling only |
 
 No new dependencies in Phase 4.
@@ -205,7 +205,7 @@ Guide: `docs/CTF_SYSTEM_GUIDE.md`. API: `docs/API_DOCUMENTATION.md` ("CTF", "Cha
 | Challenge management UI + API: create/edit, write-only flag, hints, submit → review → publish / reject / unpublish, archive, stats, recent submissions | TESTING | `test_ctf_manage.py`, `ChallengeManagement.test.jsx`, browser (instructor side) |
 | Dashboard CTF card and "challenge solved" activity / notification | TESTING | `test_ctf.py`, `Dashboard.test.jsx`, browser |
 | Sample challenges (`seed-sample-content`) | TESTING | seeded into the E2E database and solved in the browser |
-| Levels, badges, achievements, certificates | NOT STARTED | Phase 8 |
+| Levels, badges, achievements, certificates | VERIFIED | Phase 8, section 3g |
 | Dynamic / lab-generated flags, team events | NOT STARTED | Phase 6+ |
 
 No new dependencies in Phase 5 (flags use werkzeug's hashing, already used for passwords).
@@ -267,7 +267,7 @@ No new dependencies and no database migration.
 | Admin dashboard with review queue | VERIFIED | `test_analytics.py`, `Admin.test.jsx`, browser |
 | Seven reports, CSV download, audit log | VERIFIED | `test_analytics.py`, `Admin.test.jsx`, browser (the download itself was not clicked) |
 | Two admins cannot remove each other; simultaneous approvals and quiz saves count once | VERIFIED (PostgreSQL) | `test_concurrency.py` (the same lock also covers edit-while-submitting, which has no test of its own) |
-| Platform settings, announcements, PDF reports | NOT STARTED | not part of this phase |
+| Platform settings, PDF reports | NOT STARTED | not part of this phase (announcements: Phase 8) |
 
 Lab and challenge authoring were finished in Phases 5 and 6. All preview data
 except the example price plans was removed.
@@ -283,6 +283,41 @@ except the example price plans was removed.
 | Browser | instructor: course → module → lessons → reorder → text, image, quiz → preview → submit → locked. Admin: notification, queue, refusal without a note, request changes. Then dashboards, reports, audit log, student progress; 375 px without overflow; no console errors |
 
 In the browser run the approval and the learners' activity were sent through the API.
+
+## 3g. Phase 8 — Gamification
+
+Guide: `docs/GAMIFICATION_GUIDE.md`. API: `docs/API_DOCUMENTATION.md` ("Achievements, certificates, announcements").
+Migration `00dacf0aeb7b`. No new dependencies.
+
+| Feature | Status | Evidence |
+| ------- | ------ | -------- |
+| 16 standard badges, bonus points in the ledger, pop-up | VERIFIED | `test_gamification.py`, `Gamification.test.jsx`, browser |
+| Levels, streaks in the learner's time zone, dashboard card | VERIFIED | `test_gamification.py`, `test_dashboard.py`, browser |
+| Certificates: automatic, public check, print | VERIFIED | `test_gamification.py`, browser, printed to PDF with Chrome (one A4 page) |
+| Badge and certificate administration | VERIFIED | `GamificationAdmin.test.jsx`, `test_gamification.py`; browser: lists only |
+| Announcements for everyone, a role or a course | VERIFIED | `test_announcements.py`, `GamificationAdmin.test.jsx`; browser: admin publishes to everyone |
+| Notification preferences for the new categories | VERIFIED | `test_announcements.py` |
+| Public learner profiles | VERIFIED | `test_gamification.py`, browser |
+| My analytics, retention and achievements report | VERIFIED | `test_gamification.py`, `test_analytics.py`, browser (retention, my analytics) |
+| Parallel requests award each badge, certificate and announcement once | VERIFIED (PostgreSQL) | `test_concurrency.py` |
+| E-mail delivery of announcements; correcting a name on a certificate | NOT STARTED | |
+
+### Phase 8 report (2026-12-24)
+
+| Suite | Result |
+| ----- | ------ |
+| Backend, all tests on SQLite | **224 passed**, 21 skipped (need Docker or PostgreSQL) |
+| PostgreSQL 16 | 10 race tests and the 21 new Phase 8 tests **passed**; the rest of the suite was not repeated there |
+| Migration on PostgreSQL 16 | up, drift check, down, up again: success, no drift |
+| Lab tests with real containers | **25 passed** when run alone. While other suites ran at the same time, `test_container_ends_by_itself` failed because its container lives only 4 seconds; it now gets 10 and passed again |
+| Frontend | **102 passed** (24 files), build successful |
+| Browser | learner: enrol → lesson → badge pop-up → achievements → leaderboard → public profile → analytics. Admin: publish an announcement, badges, certificates, retention. Certificate check. 15 pages at 375 px without overflow |
+
+Fixed during testing: the printed certificate ran onto a second page.
+
+Not clicked in the browser: creating a badge, revoking a certificate, publishing as an instructor (covered by automated tests).
+
+Removed: `Placeholder.jsx` and `PlaceholderSection`, because no page is a placeholder any more.
 
 ## 4. Test report: PostgreSQL 16 (2026-12-23, Phases 1–6)
 
@@ -363,6 +398,6 @@ settings UI automated tests.
 
 ## 5. Next recommended task
 
-1. Phase 8 — Gamification: achievements, badges, levels, certificates, announcements.
+1. Phase 9 — Testing and hardening.
 2. Review the React Router advisory reported by `npm audit` (the fix is a major version).
 3. Click through the admin review of a challenge in the browser.

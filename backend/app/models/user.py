@@ -141,10 +141,12 @@ class Profile(db.Model):
     bio: Mapped[str | None] = mapped_column(Text)
     avatar_url: Mapped[str | None] = mapped_column(String(500))
     skills = mapped_column(JSON, nullable=False, default=list)
-    # Privacy (Phase 4). Profiles are private by default; the leaderboard
-    # (Phase 8) will only list users who opted in.
+    # Privacy (Phase 4). Profiles are private by default (services/community_service.py);
+    # the leaderboard hides users who opted out.
     is_public: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=sa_false())
     show_on_leaderboard: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=sa_true())
+    # Last UTC offset the browser reported, so streak badges use the learner's own days.
+    utc_offset_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
     # {notification_type: bool}; missing keys fall back to NotificationType defaults.
     notification_prefs = mapped_column(JSON, nullable=False, default=dict, server_default=text("'{}'"))
     created_at = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)

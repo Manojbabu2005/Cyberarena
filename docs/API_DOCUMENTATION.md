@@ -155,14 +155,15 @@ another instructor's content returns `404`. Uploaded files are served at
 | GET | `/analytics/courses/<id>/learners?search=&status=&page=&per_page=` | owner or admin — `status`: `needs_attention`, `not_started`, `in_progress`, `completed` |
 | GET | `/analytics/courses/<id>/learners/<user_id>` | owner or admin — lesson by lesson |
 | GET | `/analytics/admin/overview?days=` | admin |
-| GET | `/analytics/admin/reports/<name>` | admin — `courses`, `challenges`, `labs`, `students`, `instructors`, `growth`, `activity`; first 200 rows |
+| GET | `/analytics/admin/reports/<name>` | admin — `courses`, `challenges`, `labs`, `students`, `instructors`, `achievements`, `growth`, `activity`; first 200 rows |
+| GET | `/analytics/admin/retention` | admin — weekly registration groups and the share active in later weeks |
 | GET | `/analytics/admin/reports/<name>/csv` | admin — all rows; recorded in the audit log |
 
 ## Me — `/me` (any signed-in user; Phase 4, see `docs/STUDENT_DASHBOARD.md`)
 
 | Method | Path | Notes |
 | ------ | ---- | ----- |
-| GET | `/me/dashboard?utc_offset_minutes=330` | `{stats, streak, activity[14], recent_activity, courses, resume, recommendations, notifications, upcoming}`. Offset −720…840. |
+| GET | `/me/dashboard?utc_offset_minutes=330` | `{stats, streak, activity[14], recent_activity, courses, resume, recommendations, notifications, achievements, announcements}`. Offset −720…840. |
 | GET | `/me/profile` | `{user, bio, skills, avatar_url, is_public, show_on_leaderboard, member_since, stats, completed_courses}` |
 | PATCH | `/me/profile` | Any of `full_name` (2–120), `bio` (≤1000), `skills` (≤20 × ≤40 chars), `is_public`, `show_on_leaderboard`. Other fields (e.g. `email`, `roles`) → 422. |
 | PUT | `/me/profile/avatar` | `multipart/form-data`, field `avatar`: PNG/JPEG/WebP by content, ≤512 kB. 413 if larger, 422 otherwise invalid. |
@@ -239,3 +240,23 @@ Same ownership and lock rules as challenges. Answers are write-only (`has_answer
 | POST | `/manage/labs/<id>/review`, `/unpublish` | **Admin.** |
 | GET | `/manage/lab-sessions` | **Admin.** Running now |
 | POST | `/manage/lab-sessions/<id>/stop` | **Admin.** |
+
+## Achievements, certificates, announcements (Phase 8, see `docs/GAMIFICATION_GUIDE.md`)
+
+Completing a lesson, quiz, challenge or lab task also returns `new_achievements: [{title, description, points}]`.
+
+| Method | Path | Access and notes |
+| ------ | ---- | ---------------- |
+| GET | `/me/achievements` | signed in — all badges with progress, level; awards anything missed |
+| GET | `/me/certificates` | signed in |
+| GET | `/me/announcements` | signed in — published, not expired, meant for you |
+| GET | `/me/analytics?days=` | signed in — own data only |
+| GET | `/learners/<id>` | signed in — 404 if private, deleted or unknown. 60/min |
+| GET | `/certificates/<code>` | **public** — 404 if unknown. 30/min |
+| GET / POST | `/manage/achievements` | **Admin.** List / create |
+| PATCH / DELETE | `/manage/achievements/<id>` | **Admin.** 409 `already_earned` when the rule, points or badge can no longer change |
+| GET | `/manage/certificates?search=&page=&per_page=` | **Admin.** |
+| POST | `/manage/certificates/<id>/revoke`, `/restore` | **Admin.** Revoke needs a `reason` |
+| GET / POST | `/manage/announcements` | staff — list / create a draft; instructors: own courses only |
+| PATCH / DELETE | `/manage/announcements/<id>` | staff — audience fixed after publishing; only drafts can be deleted |
+| POST | `/manage/announcements/<id>/publish`, `/withdraw` | staff — publishing returns the number of notifications sent |

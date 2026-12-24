@@ -72,6 +72,27 @@ def register_cli(app: Flask) -> None:
         created = seed(user)
         click.echo("Created: " + ", ".join(created) if created else "Sample content already present; nothing to do.")
 
+    @app.cli.command("seed-achievements")
+    def seed_achievements():
+        """Create the default badges (idempotent; edited ones are left alone)."""
+        from app.services import achievement_service
+
+        click.echo(f"Created {achievement_service.seed_defaults()} achievement(s).")
+
+    @app.cli.command("award-achievements")
+    def award_achievements():
+        """Give all learners the badges and certificates they have already earned (safe to repeat)."""
+        from app.services import achievement_service, certificate_service
+        from app.services.progress import lock_learner
+
+        badges = certificates = 0
+        for user_id in db.session.execute(db.select(User.id).where(User.deleted_at.is_(None))).scalars().all():
+            lock_learner(user_id)
+            certificates += len(certificate_service.issue_missing(user_id))
+            db.session.commit()
+            badges += len(achievement_service.award(user_id))
+        click.echo(f"Awarded {badges} achievement(s) and {certificates} certificate(s).")
+
     @app.cli.command("labs-build-image")
     def labs_build_image():
         """Build the lab image from labs/images/lab-base (needs Docker)."""

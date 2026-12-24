@@ -13,7 +13,8 @@ import { renderWithProviders, studentUser } from "../../test/utils";
 
 const PROFILE = {
   user: { ...studentUser }, bio: "", skills: [], avatar_url: null, is_public: false, show_on_leaderboard: true,
-  member_since: "2026-12-01T00:00:00+00:00", completed_courses: [],
+  member_since: "2026-12-01T00:00:00+00:00", completed_courses: [], achievements: [{ id: 1, title: "First Steps" }],
+  level: { level: 1, name: "Newcomer", points: 0, level_start: 0, next_level_at: 100, progress_percent: 0 },
   stats: { enrolled_courses: 1, completed_courses: 0, completed_lessons: 2, learning_minutes: 16,
     quiz: { attempts: 1, quizzes_passed: 1, average_best_score: 100 } },
 };
@@ -29,7 +30,7 @@ describe("MyProfile", () => {
     expect(screen.getByText("s@example.com")).toBeInTheDocument();
     expect(screen.getByText("Private profile")).toBeInTheDocument();
     expect(screen.getByText("100%")).toBeInTheDocument();
-    expect(screen.getByText(/Phase 8/)).toBeInTheDocument();
+    expect(screen.getByText("First Steps")).toBeInTheDocument();
   });
 
   it("edits name, bio and skills and updates the header user", async () => {

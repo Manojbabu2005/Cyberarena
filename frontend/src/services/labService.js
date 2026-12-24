@@ -17,6 +17,7 @@
  *   pages/shared/LabManagement. Endpoints: docs/API_DOCUMENTATION.md ("Virtual labs").
  */
 import apiClient from "./apiClient";
+import { announceResult } from "./events";
 
 const data = (response) => response.data.data;
 const enc = encodeURIComponent;
@@ -26,22 +27,17 @@ const lab = (response) => data(response).lab;
 // Starting containers takes longer than an ordinary request.
 const SLOW = { timeout: 90000 };
 
-const notifyBell = (result) => {
-  window.dispatchEvent(new Event("ca:notifications-changed"));
-  return result;
-};
-
 export const labs = {
   list: (params) => apiClient.get("/labs/catalog", { params }).then(data),
   get: (slug) => apiClient.get(`/labs/catalog/${enc(slug)}`).then(lab),
   start: (slug) => apiClient.post(`/labs/catalog/${enc(slug)}/start`, {}, SLOW).then(session),
   sessions: (slug) => apiClient.get("/labs/sessions", { params: slug ? { lab: slug } : {} }).then((r) => data(r).sessions),
   session: (id) => apiClient.get(`/labs/sessions/${enc(id)}`).then(session),
-  stop: (id) => apiClient.post(`/labs/sessions/${enc(id)}/stop`, {}, SLOW).then(session).then(notifyBell),
+  stop: (id) => apiClient.post(`/labs/sessions/${enc(id)}/stop`, {}, SLOW).then(session).then(announceResult),
   reset: (id) => apiClient.post(`/labs/sessions/${enc(id)}/reset`, {}, SLOW).then(session),
   network: (id) => apiClient.get(`/labs/sessions/${enc(id)}/network`).then((r) => data(r).network),
   answer: (id, taskId, answer) =>
-    apiClient.post(`/labs/sessions/${enc(id)}/tasks/${taskId}/answer`, { answer }).then((r) => data(r).result),
+    apiClient.post(`/labs/sessions/${enc(id)}/tasks/${taskId}/answer`, { answer }).then((r) => data(r).result).then(announceResult),
   hint: (id, taskId) => apiClient.post(`/labs/sessions/${enc(id)}/tasks/${taskId}/hint`, {}).then((r) => data(r).hint),
   terminalTicket: (id) => apiClient.post(`/labs/sessions/${enc(id)}/terminal-ticket`, {}).then((r) => data(r).ticket),
 };

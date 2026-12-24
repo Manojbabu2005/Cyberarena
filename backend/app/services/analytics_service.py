@@ -33,6 +33,7 @@ from sqlalchemy import func
 from app.errors import ApiError
 from app.extensions import db
 from app.models import (
+    Achievement,
     AuditLog,
     Challenge,
     ChallengeSubmission,
@@ -46,12 +47,14 @@ from app.models import (
     Lesson,
     LessonProgress,
     Module,
+    Metric,
     PointsTransaction,
     Quiz,
     QuizAttempt,
     Role,
     RoleName,
     User,
+    UserAchievement,
     user_roles,
 )
 from app.services import audit_service, ctf_authoring_service, lab_authoring_service
@@ -229,6 +232,38 @@ def admin_overview(days: int, offset_minutes: int = 0) -> dict:
         "recent_activity": audit_rows(logs),
         "review_queue": _content_items([ContentStatus.PENDING_REVIEW.value], "admin"),
     }
+
+
+RETENTION_WEEKS = 8
+
+
+def retention() -> dict:
+    """Of the students who registered in a week, how many learned something 0, 1, 2 ... weeks after joining.
+
+    Week 0 is each student's own first seven days. A cell is null until that
+    week is over for the whole group, so young groups do not look worse.
+    """
+    now = utcnow()
+    monday = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    start = monday - timedelta(weeks=RETENTION_WEEKS - 1)
+    joined = {i: as_utc(at) for i, at in _rows(db.select(User.id, User.created_at).where(
+        User.deleted_at.is_(None), User.created_at >= start, User.roles.any(Role.name == RoleName.STUDENT.value)))}
+    active: dict[int, set] = defaultdict(set)
+    for rows in _activity_events(start).values():
+        for user_id, at in rows:
+            if user_id in joined:
+                active[user_id].add((as_utc(at) - joined[user_id]).days // 7)
+    cohorts = []
+    for n in range(RETENTION_WEEKS):
+        begin = start + timedelta(weeks=n)
+        members = [i for i, at in joined.items() if begin <= at < begin + timedelta(weeks=1)]
+        weeks = []
+        for k in range(RETENTION_WEEKS - n):
+            over = begin + timedelta(weeks=k + 2) <= now
+            count = sum(k in active[i] for i in members)
+            weeks.append({"active": count, "percent": percent(count, len(members))} if over and members else None)
+        cohorts.append({"week_start": begin.date().isoformat(), "students": len(members), "weeks": weeks})
+    return {"cohorts": cohorts, "weeks": RETENTION_WEEKS}
 
 
 # --------------------------------------------------------------------------- instructor dashboard
@@ -460,6 +495,14 @@ def _report_activity():
     return [{"date": d, "active": len(active[d]), **{kind: daily[kind][i]["count"] for kind in daily}} for i, d in enumerate(days)][::-1]
 
 
+def _report_achievements():
+    learners = _count(_users_with_role(RoleName.STUDENT.value))
+    counts = dict(_rows(db.select(UserAchievement.achievement_id, func.count()).group_by(UserAchievement.achievement_id)))
+    rows = db.session.execute(db.select(Achievement)).scalars()
+    return sorted(({"title": a.title, "rule": f"{Metric.LABELS.get(a.metric, a.metric)}: {a.threshold}", "active": "yes" if a.is_active else "no", "points": a.points,
+                    "earned": counts.get(a.id, 0), "earned_rate": percent(counts.get(a.id, 0), learners)} for a in rows), key=lambda r: (-r["earned"], r["title"]))
+
+
 # name -> (title, [(key, column label)], function). Rates and scores end in "%" in the label.
 REPORTS = {
     "courses": ("Course usage and completion", [
@@ -477,6 +520,9 @@ REPORTS = {
     "instructors": ("Instructor performance", [
         ("name", "Instructor"), ("courses", "Courses"), ("published", "Published"), ("learners", "Learners"), ("enrollments", "Enrolments"),
         ("completions", "Completions"), ("completion_rate", "Completion %"), ("challenges", "Challenges"), ("labs", "Labs")], _report_instructors),
+    "achievements": ("Achievements", [
+        ("title", "Achievement"), ("rule", "Rule"), ("active", "Active"), ("points", "Bonus points"), ("earned", "Earned by"),
+        ("earned_rate", "Share of students %")], _report_achievements),
     "growth": ("User growth by month", [("month", "Month (UTC)"), ("new_users", "New users"), ("total", "Total users")], _report_growth),
     "activity": ("Platform activity, last 90 days", [
         ("date", "Date (UTC)"), ("active", "Active learners"), ("lessons", "Lessons completed"), ("quizzes", "Quiz attempts"),

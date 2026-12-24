@@ -9,13 +9,13 @@
  *     recommended courses · recent notifications ·
  *     CTF points, rank and recent challenges (Phase 5) ·
  *     open lab and recent lab results (Phase 6).
- *   Achievements belong to a later phase; the "Coming next" card
- *   lists them instead of showing invented numbers.
+ *   Announcements, level and badges come from Phase 8.
  */
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { ArrowRight, Bell, BookOpen, Boxes, CheckCircle2, Clock, Flag, Flame, GraduationCap, HelpCircle, Sparkles, Trophy } from "lucide-react";
+import { ArrowRight, Award, Bell, BookOpen, Boxes, CheckCircle2, Clock, Flag, Flame, GraduationCap, HelpCircle, Megaphone, Trophy } from "lucide-react";
 
+import { LevelCard } from "../../components/gamification/Badges";
 import { PageHeader } from "../../components/PageHeader";
 import { Alert, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProgressBar, Spinner, StatCard } from "../../components/ui";
 import { DifficultyBadge } from "../../components/learning/CourseCard";
@@ -111,6 +111,7 @@ function DashboardBody({ dash }) {
 
   return (
     <>
+      <NewsCard items={dash.announcements} />
       <div className="ca-grid ca-grid-4">
         <StatCard
           label="Course progress"
@@ -237,6 +238,7 @@ function DashboardBody({ dash }) {
         </Card>
       </div>
 
+      <AchievementsCard card={dash.achievements} />
       <CtfCard ctf={dash.ctf} />
       <LabsCard labs={dash.labs} />
 
@@ -264,23 +266,62 @@ function DashboardBody({ dash }) {
           )}
         </CardContent>
       </Card>
+    </>
+  );
+}
 
-      <Card>
-        <CardHeader>
-          <div>
-            <CardTitle><Sparkles size={16} aria-hidden="true" /> Coming next</CardTitle>
-            <CardDescription>These parts of CyberArena are not built yet, so the dashboard does not show numbers for them.</CardDescription>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <ul className="ca-dash-upcoming">
-            {dash.upcoming.map((u) => (
-              <li key={u.key}><span>{u.label}</span><Badge variant="neutral">Phase {u.phase}</Badge></li>
+function NewsCard({ items }) {
+  if (!items?.length) return null;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle><Megaphone size={16} aria-hidden="true" /> Announcements</CardTitle>
+        <Link className="ca-text-link" to="/app/student/announcements">Read all</Link>
+      </CardHeader>
+      <CardContent>
+        <ul className="ca-dash-list">
+          {items.map((a) => (
+            <li key={a.id} className="ca-dash-list__item">
+              <Megaphone size={16} className="ca-dash-list__icon" aria-hidden="true" />
+              <div>
+                <Link className="ca-dash-list__title" to="/app/student/announcements">{a.title}</Link>
+                <div className="ca-dash-list__meta">{a.course ? a.course.title : "CyberArena"}</div>
+              </div>
+              <span className="ca-dash-list__time">{timeAgo(a.published_at)}</span>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+  );
+}
+
+function AchievementsCard({ card }) {
+  if (!card) return null;
+  return (
+    <Card>
+      <CardHeader>
+        <div>
+          <CardTitle><Award size={16} aria-hidden="true" /> Level and badges</CardTitle>
+          <CardDescription>{card.earned_count} of {card.total} badges earned</CardDescription>
+        </div>
+        <Link className="ca-text-link" to="/app/student/achievements">All achievements</Link>
+      </CardHeader>
+      <CardContent>
+        <LevelCard level={card.level} />
+        {card.recent.length > 0 && (
+          <ul className="ca-dash-list">
+            {card.recent.map((b) => (
+              <li key={b.id} className="ca-dash-list__item">
+                <Award size={16} className="ca-dash-list__icon" aria-hidden="true" />
+                <div><div className="ca-dash-list__title">{b.title}</div><div className="ca-dash-list__meta">{b.description}</div></div>
+                <span className="ca-dash-list__time">{timeAgo(b.earned_at)}</span>
+              </li>
             ))}
           </ul>
-        </CardContent>
-      </Card>
-    </>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

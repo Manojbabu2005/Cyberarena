@@ -5,7 +5,7 @@ TryHackMe — with its own design, features and architecture. Learners practise
 real security and networking skills inside controlled, isolated virtual labs
 from their browser.
 
-> **Status: Phase 7 (instructor and admin) implemented and tested; Phases 2–6 before it.**
+> **Status: Phase 8 (gamification) implemented and tested; Phases 2–7 before it.**
 > Real registration, e-mail verification, login, refresh-token rotation,
 > password reset, backend RBAC and admin user management are in place, plus
 > the course catalogue, learning paths, enrolment, lessons, quizzes,
@@ -14,7 +14,8 @@ from their browser.
 > hints, server-side flag validation, points ledger, leaderboards, challenge
 > management), and virtual labs in isolated Docker containers with a browser
 > terminal, course authoring with review workflow, and dashboards, analytics
-> and CSV reports for instructors and admins. Achievements are still a placeholder.
+> and CSV reports for instructors and admins, and badges, levels, verifiable
+> certificates, announcements and public learner profiles.
 > Nothing is deployed — all development is local.
 > See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for exact status and test results,
 > and [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.md) to run it.
@@ -107,7 +108,7 @@ Inter typography, consistent spacing, modern cards, accessible buttons/forms,
 and a scoped dark terminal surface for virtual labs only.
 
 Reusable primitives: `Button`, `Card`, `Badge`, `FormElements`, `Table`,
-`Modal`, `Alert`, `ToastContainer`, `StatCard`, `PlaceholderSection`, `Logo`.
+`Modal`, `Alert`, `ToastContainer`, `StatCard`, `Logo`.
 
 ## Getting Started
 

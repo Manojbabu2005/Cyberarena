@@ -64,7 +64,7 @@ def _standings(period: str = "all", viewer_id=None) -> list[dict]:
     solves = solves.group_by(ChallengeSubmission.user_id).subquery()
 
     rows = db.session.execute(
-        db.select(User, points.c.points, points.c.last_award, solves.c.solved, Profile.show_on_leaderboard)
+        db.select(User, points.c.points, points.c.last_award, solves.c.solved, Profile.show_on_leaderboard, Profile.is_public)
         .join(points, points.c.user_id == User.id)
         .outerjoin(solves, solves.c.user_id == User.id)
         .outerjoin(Profile, Profile.user_id == User.id)
@@ -73,7 +73,7 @@ def _standings(period: str = "all", viewer_id=None) -> list[dict]:
 
     ordered = sorted(rows, key=lambda r: (-int(r.points), r.last_award, r[0].id))
     result, rank = [], 0
-    for user, pts, _last, solved, visible in ordered:
+    for user, pts, _last, solved, visible, public in ordered:
         visible = True if visible is None else bool(visible)
         if not visible and user.id != viewer_id:
             continue
@@ -92,6 +92,7 @@ def _standings(period: str = "all", viewer_id=None) -> list[dict]:
                 "solved": int(solved or 0),
                 "is_me": user.id == viewer_id,
                 "hidden": not visible,
+                "has_profile": bool(public),
             }
         )
     return result

@@ -3,8 +3,7 @@
  *
  * PURPOSE:
  *   "My Profile" (spec page 19): picture, name, e-mail, biography, skills,
- *   learning statistics, completed courses. Achievements and certificates
- *   arrive in Phase 8 and are labelled as such.
+ *   learning statistics, completed courses, level and badges (Phase 8).
  *
  * FLOW:
  *   GET /me/profile -> view; "Edit profile" -> PATCH /me/profile;
@@ -17,6 +16,7 @@ import { useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 import { Award, Camera, GraduationCap, Mail, Trash2, X } from "lucide-react";
 
+import { LevelCard } from "../../components/gamification/Badges";
 import { PageHeader } from "../../components/PageHeader";
 import { Alert, Avatar, Badge, Button, Card, CardContent, FormField, Input, Spinner, StatCard, Textarea } from "../../components/ui";
 import { account } from "../../services/accountService";
@@ -194,6 +194,7 @@ export function MyProfile() {
                   <div className="ca-profile-form__actions">
                     <Button variant="outline" onClick={() => { setSaved(""); setEditing(true); }}>Edit profile</Button>
                     <Link className="ca-text-link" to="/app/student/settings">Privacy settings</Link>
+                    <Link className="ca-text-link" to={`/app/student/learners/${profile.user.id}`}>What others see</Link>
                   </div>
                 </>
               )}
@@ -230,7 +231,9 @@ export function MyProfile() {
         <Card>
           <CardContent>
             <h2 className="ca-settings__title"><Award size={16} aria-hidden="true" /> Achievements</h2>
-            <p className="ca-profile-meta">Badges, milestones and certificates arrive with gamification (Phase 8).</p>
+            <LevelCard level={profile.level} />
+            {profile.achievements.length > 0 && <ul className="ca-skills">{profile.achievements.map((a) => <li key={a.id} className="ca-skill">{a.title}</li>)}</ul>}
+            <p className="ca-profile-meta"><Link className="ca-text-link" to="/app/student/achievements">All badges and certificates</Link></p>
           </CardContent>
         </Card>
       </div>

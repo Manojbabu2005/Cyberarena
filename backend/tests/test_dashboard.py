@@ -42,7 +42,7 @@ def test_new_student_dashboard_is_empty_but_honest(client, seeded):
     # Recommends real published courses, beginner first
     assert {c["slug"] for c in dash["recommendations"]} == {LINUX, NET}
     # Features of later phases are announced, not faked
-    assert {u["key"] for u in dash["upcoming"]} == {"achievements"}
+    assert dash["achievements"]["level"]["level"] == 1 and dash["achievements"]["earned_count"] == 0 and dash["announcements"] == []
 
 
 def test_dashboard_reflects_learning(client, seeded):

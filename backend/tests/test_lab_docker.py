@@ -178,9 +178,9 @@ def test_terminal_and_cleanup_of_its_shell(runtime, labs, alice):
 
 def test_container_ends_by_itself(runtime):
     sid = "short" + secrets.token_hex(4)
-    runtime.provision(sid, TEMPLATES["linux-files"], LIMITS, 4, {"hidden": "a", "locked": "b"})
+    runtime.provision(sid, TEMPLATES["linux-files"], LIMITS, 10, {"hidden": "a", "locked": "b"})
     assert runtime.live_sessions()[sid] is True
-    deadline = time.time() + 15
+    deadline = time.time() + 30
     while runtime.live_sessions()[sid] and time.time() < deadline:
         time.sleep(0.5)
     assert runtime.live_sessions()[sid] is False

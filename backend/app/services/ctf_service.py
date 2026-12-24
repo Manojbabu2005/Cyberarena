@@ -44,7 +44,7 @@ from app.models import (
     PointsTransaction,
 )
 from app.models.user import RoleName
-from app.services import notification_service
+from app.services import achievement_service, notification_service
 from app.utils.time import iso
 
 SOLVE_REASON = "challenge_solved"
@@ -297,6 +297,7 @@ def submit_flag(user, slug: str, flag: str) -> dict:
         db.session.add(ChallengeSubmission(user_id=user.id, challenge_id=challenge.id, is_correct=True))
         db.session.commit()
         awarded, already = 0, True
+    new = achievement_service.award(user.id) if correct else []
 
     if not correct:
         message = "Incorrect flag. Check the format and try again."
@@ -311,6 +312,7 @@ def submit_flag(user, slug: str, flag: str) -> dict:
         "already_solved": bool(correct and already),
         "points_awarded": awarded,
         "message": message,
+        "new_achievements": new,
         "total_points": total_points(user.id),
     }
 

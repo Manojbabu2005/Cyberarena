@@ -16,7 +16,8 @@ class DashboardQuerySchema(Schema):
         unknown = EXCLUDE
 
     # Minutes east of UTC (India = 330). Real offsets range from -12:00 to +14:00.
-    utc_offset_minutes = fields.Integer(load_default=0, validate=validate.Range(min=-720, max=840))
+    # Left out: the last one the learner's browser reported is used.
+    utc_offset_minutes = fields.Integer(load_default=None, validate=validate.Range(min=-720, max=840))
 
 
 class ProfileUpdateSchema(Schema):

@@ -1,0 +1,45 @@
+/* FILE: src/components/gamification/Gamification.css — levels, badges, certificates, announcements (Phase 8). */
+.ca-level { display: flex; align-items: center; gap: var(--ca-space-4); }
+.ca-level__number { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--ca-primary-600); color: #fff; font-size: 1.4rem; font-weight: 700; }
+.ca-level__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ca-level__meta, .ca-badge-card__meta { font-size: 0.8rem; color: var(--ca-text-muted); }
+
+.ca-badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--ca-space-4); }
+.ca-badge-card { display: flex; gap: var(--ca-space-3); padding: var(--ca-space-4); border: 1px dashed var(--ca-border-strong); border-radius: 12px; }
+.ca-badge-card.is-earned { border: 1px solid var(--ca-primary-200); background: var(--ca-primary-50); }
+.ca-badge-card__icon { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--ca-bg-subtle); color: var(--ca-text-muted); }
+.is-earned .ca-badge-card__icon { background: var(--ca-primary-600); color: #fff; }
+.ca-badge-card__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; color: var(--ca-text-secondary); overflow-wrap: anywhere; }
+.ca-badge-card__body strong { color: var(--ca-text-primary); }
+.ca-game-group { display: flex; flex-direction: column; gap: var(--ca-space-3); }
+.ca-game-group h2 { margin: 0; font-size: 1.05rem; }
+
+.ca-news { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ca-space-4); }
+.ca-news__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-2); margin-bottom: var(--ca-space-2); }
+.ca-news__head h2 { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+.ca-news__meta { margin: var(--ca-space-3) 0 0; font-size: 0.8rem; color: var(--ca-text-muted); }
+
+/* certificate: one A4 landscape page when printed */
+.ca-cert-page { padding-top: var(--ca-space-8); padding-bottom: var(--ca-space-8); }
+.ca-cert { border: 3px double var(--ca-primary-600); border-radius: 12px; background: var(--ca-bg-surface); padding: clamp(24px, 6vw, 64px); text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--ca-space-3); overflow-wrap: anywhere; }
+.ca-cert__kind { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.16em; color: var(--ca-primary-700); font-weight: 600; }
+.ca-cert__name { margin: 0; font-size: clamp(1.6rem, 5vw, 2.6rem); max-width: 100%; }
+.ca-cert__course { margin: 0; font-size: clamp(1.15rem, 3vw, 1.6rem); font-weight: 600; max-width: 100%; }
+.ca-cert p { margin: 0; color: var(--ca-text-secondary); }
+.ca-cert__facts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ca-space-3) var(--ca-space-8); margin: var(--ca-space-5) 0 0; }
+.ca-cert__facts dt { font-size: 0.75rem; color: var(--ca-text-muted); }
+.ca-cert__facts dd { margin: 2px 0 0; font-weight: 600; }
+.ca-cert-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ca-space-3); }
+.ca-cert-form .ca-field { flex: 1 1 260px; }
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  .ca-public__header, .ca-public__footer, .ca-no-print { display: none !important; }
+  html, body, #root, .ca-public, .ca-public__main { min-height: 0 !important; padding: 0 !important; background: #fff !important; }
+  .ca-container.ca-cert-page { padding: 0; margin: 0; max-width: none; gap: 0; }
+  /* 186 mm fit on the page; the rest is slack so it never spills to a second one */
+  .ca-cert { box-sizing: border-box; min-height: 176mm; break-inside: avoid; justify-content: center; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
+/* retention table: one hue, darker = more; the number is always in the cell */
+.ca-retention td, .ca-retention th { text-align: center; white-space: nowrap; }
+.ca-retention td:first-child, .ca-retention th:first-child { text-align: left; }

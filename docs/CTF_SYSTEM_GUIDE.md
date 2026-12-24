@@ -93,7 +93,7 @@ Real assessment challenges must be created through the management UI.
 * Static flags only — no per-user dynamic flags or lab-generated flags yet
   (labs arrive in Phase 6).
 * No team play, time-limited events or first-blood bonuses.
-* Levels, badges, achievements and certificates are Phase 8.
+* Badges can add bonus points to the same ledger (`GAMIFICATION_GUIDE.md`).
 * Rate limits use in-memory storage in development; production needs Redis
   (`RATELIMIT_STORAGE_URI`) so limits are shared between server processes.
 

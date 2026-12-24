@@ -15,8 +15,7 @@ PURPOSE:
 
       lab_sessions                   -> labs card and recent labs (Phase 6)
 
-    Achievements (Phase 8) do not exist yet. The response says so in
-    `upcoming` instead of inventing numbers.
+      points_transactions, user_achievements, announcements -> level, badges, news (Phase 8)
 
 KEY CONCEPTS:
     * "Activity" = completing a lesson or submitting a quiz attempt.
@@ -49,14 +48,12 @@ from app.models import (
     path_courses,
 )
 from app.services import lms_serializers as S
-from app.services import ctf_service, lab_service, notification_service
+from app.services import achievement_service, announcement_service, ctf_service, lab_service, notification_service
+from app.services.progress import streaks
 from app.services.learning_service import my_enrollments, resume
 from app.utils.time import as_utc, iso, utcnow
 
 ACTIVITY_DAYS = 14
-UPCOMING = [
-    {"key": "achievements", "label": "Achievements and certificates", "phase": 8},
-]
 
 
 def _local_date(ts, offset: timedelta) -> date:
@@ -85,21 +82,6 @@ def _attempts(user_id: int):
         .where(QuizAttempt.user_id == user_id, Course.deleted_at.is_(None))
         .order_by(QuizAttempt.submitted_at.desc())
     ).all()
-
-
-def streaks(active_days: set[date], today: date) -> dict:
-    current = 0
-    day = today if today in active_days else today - timedelta(days=1)
-    while day in active_days:
-        current += 1
-        day -= timedelta(days=1)
-    longest = run = 0
-    previous = None
-    for d in sorted(active_days):
-        run = run + 1 if previous is not None and d - previous == timedelta(days=1) else 1
-        longest = max(longest, run)
-        previous = d
-    return {"current_days": current, "longest_days": longest, "active_today": today in active_days}
 
 
 def quiz_performance(attempts) -> dict:
@@ -245,7 +227,18 @@ def recommendations(user, enrolled_ids: set[int], limit: int = 3) -> list[dict]:
     return [{**S.course_card(c), "reason": reason} for c, reason in picked.values()]
 
 
-def dashboard(user, utc_offset_minutes: int = 0) -> dict:
+def remember_offset(user, minutes: int) -> None:
+    """Streak badges are also checked when no browser is involved, so keep the learner's last known offset."""
+    if user.profile is not None and user.profile.utc_offset_minutes != minutes:
+        user.profile.utc_offset_minutes = minutes
+        db.session.commit()
+
+
+def dashboard(user, utc_offset_minutes: int | None = None) -> dict:
+    if utc_offset_minutes is None:
+        utc_offset_minutes = user.profile.utc_offset_minutes if user.profile else 0
+    else:
+        remember_offset(user, utc_offset_minutes)
     offset = timedelta(minutes=utc_offset_minutes)
     today = (utcnow() + offset).date()
     courses = my_enrollments(user)
@@ -264,5 +257,6 @@ def dashboard(user, utc_offset_minutes: int = 0) -> dict:
         "notifications": {"recent": notification_service.recent(user), "unread_count": notification_service.unread_count(user)},
         "ctf": ctf_card(user),
         "labs": lab_service.dashboard_card(user),
-        "upcoming": UPCOMING,
+        "achievements": achievement_service.dashboard_card(user),
+        "announcements": announcement_service.visible(user, 3),
     }

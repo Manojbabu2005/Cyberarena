@@ -34,6 +34,9 @@ class NotificationType:
     CONTENT_REVIEW = "content_review"
     CHALLENGE_SOLVED = "challenge_solved"
     LAB_COMPLETED = "lab_completed"
+    ACHIEVEMENT = "achievement"
+    ANNOUNCEMENT = "announcement"
+    COURSE_ANNOUNCEMENT = "course_announcement"
 
     # type -> (label, enabled by default)
     TYPES = {
@@ -44,6 +47,9 @@ class NotificationType:
         QUIZ_RESULT: ("Quiz results", True),
         CHALLENGE_SOLVED: ("CTF challenges solved", True),
         LAB_COMPLETED: ("Virtual labs completed", True),
+        ACHIEVEMENT: ("Badges and certificates earned", True),
+        ANNOUNCEMENT: ("Platform announcements", True),
+        COURSE_ANNOUNCEMENT: ("Announcements from your courses", True),
         CONTENT_REVIEW: ("Course and challenge review decisions (instructors and admins)", True),
     }
     # Account notifications cannot be switched off: they may be security relevant.

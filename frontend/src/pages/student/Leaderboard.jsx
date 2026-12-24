@@ -3,7 +3,7 @@
  *
  * PURPOSE:
  *   Page 17 — Leaderboard (Phase 5). All-time and weekly (last 7 days)
- *   rankings by CTF points, with completed-challenge counts and the
+ *   rankings by points, with completed-challenge counts and the
  *   viewer's own rank. Data: GET /api/v1/ctf/leaderboard, built from the
  *   points_transactions ledger. Users who switched off "Show me on
  *   leaderboards" in Settings are not listed for others.
@@ -36,7 +36,7 @@ export function Leaderboard() {
       render: (e) => (
         <span className="ca-lb-name">
           <Avatar name={e.name} src={e.avatar_url} size={28} />
-          {e.name}
+          {e.has_profile || e.is_me ? <Link className="ca-text-link" to={`/app/student/learners/${e.user_id}`}>{e.name}</Link> : e.name}
           {e.is_me && <Badge variant="blue">You</Badge>}
         </span>
       ),
@@ -50,7 +50,7 @@ export function Leaderboard() {
       <PageHeader
         eyebrow="Community"
         title="Leaderboard"
-        description="Ranked by CTF points. Ties go to whoever reached the score first. “This week” counts the last 7 days."
+        description="Ranked by points from challenges, labs and badges. Ties go to whoever reached the score first. “This week” counts the last 7 days."
       />
       <div className="ca-pill-tabs" role="tablist" aria-label="Leaderboard period">
         {PERIODS.map(([value, label]) => (

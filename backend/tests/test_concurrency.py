@@ -20,6 +20,7 @@ from sqlalchemy import func
 from app.extensions import db
 from app.models import Enrollment, LessonProgress, PasswordResetToken, QuizAttempt, RefreshToken, User
 from app.services import auth_service
+from app.utils.time import utcnow
 from tests.conftest import PASSWORD, bearer, csrf, get_course, login, make_user, refresh_cookie
 from tests.test_quizzes import LINUX, _correct_answers, _quiz_lesson, _wrong_answers
 
@@ -153,3 +154,24 @@ def test_two_admins_cannot_remove_each_other(app):
     db.session.expire_all()
     assert codes[0] == 200 and codes[1] in (401, 403)
     assert count(User, is_active=True) == 1
+
+
+@postgres_only
+def test_badges_certificates_and_announcements_happen_once(app, client, seeded):
+    from app.models import Announcement, Certificate, Notification, PointsTransaction, UserAchievement
+    from app.services import achievement_service
+
+    achievement_service.seed_defaults()
+    user_id = make_user().id
+    make_user(email="admin@example.com", roles=("admin",))
+    headers, admin = bearer(login(client)), bearer(login(client, email="admin@example.com"))
+    db.session.add(Enrollment(user_id=user_id, course_id=get_course(LINUX).id, completed_at=utcnow()))
+    db.session.commit()
+    assert together(app, "/api/v1/me/achievements", headers, method="get") == {200: N}
+    assert count(Certificate, user_id=user_id) == 1
+    assert count(UserAchievement, user_id=user_id) == 1 and count(PointsTransaction, user_id=user_id) == 1
+
+    client.post("/api/v1/manage/announcements", json={"title": "Hello", "body": "Hi", "audience": "students"}, headers=admin)
+    announcement_id = db.session.execute(db.select(Announcement.id)).scalar_one()
+    assert together(app, f"/api/v1/manage/announcements/{announcement_id}/publish", admin) == {200: 1, 409: N - 1}
+    assert count(Notification, user_id=user_id, type="announcement") == 1

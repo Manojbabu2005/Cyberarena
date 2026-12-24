@@ -35,6 +35,16 @@ from app.models.ctf import (
     HintUnlock,
     PointsTransaction,
 )
+from app.models.gamification import (
+    Achievement,
+    Announcement,
+    AnnouncementStatus,
+    Audience,
+    BadgeCategory,
+    Certificate,
+    Metric,
+    UserAchievement,
+)
 from app.models.lab import (
     Lab,
     LabCategory,
@@ -58,6 +68,7 @@ __all__ = [
     "Challenge", "ChallengeHint", "ChallengeSubmission", "CtfCategory", "HintUnlock", "PointsTransaction",
     "Lab", "LabCategory", "LabMachine", "LabSession", "LabSessionEvent", "LabSessionStatus",
     "LabTask", "LabTaskAttempt", "LabTerminalTicket",
+    "Achievement", "Announcement", "AnnouncementStatus", "Audience", "BadgeCategory", "Certificate", "Metric", "UserAchievement",
     "Notification",
     "NotificationType",
     "EmailVerificationToken",

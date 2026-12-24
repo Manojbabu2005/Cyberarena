@@ -30,7 +30,7 @@ from flask import current_app
 from app.errors import ApiError
 from app.extensions import db
 from app.models import Profile
-from app.services import audit_service
+from app.services import achievement_service, audit_service
 from app.services.dashboard_service import learning_stats
 from app.services.learning_service import my_enrollments
 from app.utils.time import iso
@@ -69,6 +69,8 @@ def profile_dict(user) -> dict:
         "member_since": iso(user.created_at),
         "stats": learning_stats(user, courses),
         "completed_courses": completed,
+        "achievements": achievement_service.earned(user.id),
+        "level": achievement_service.level_for(achievement_service.total_points(user.id)),
     }
 
 

@@ -64,6 +64,12 @@ def admin_overview():
     return success({"overview": A.admin_overview(*_period())})
 
 
+@analytics_bp.get("/admin/retention")
+@roles_required("admin")
+def retention():
+    return success({"retention": A.retention()})
+
+
 @analytics_bp.get("/admin/reports/<string:name>")
 @roles_required("admin")
 def report(name):

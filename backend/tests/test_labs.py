@@ -172,7 +172,7 @@ def test_staff_do_not_earn_points(client):
     headers = bearer(login(client, "t@example.com"))
     session = start(client, headers)
     r = client.post(f"{API}/sessions/{session['id']}/tasks/{lab.tasks[0].id}/answer", headers=headers, json={"answer": "forty two"})
-    assert r.get_json()["data"]["result"] == {"correct": True, "already_solved": False, "points_awarded": 0, "message": "Correct!"}
+    assert r.get_json()["data"]["result"] == {"correct": True, "already_solved": False, "points_awarded": 0, "message": "Correct!", "new_achievements": []}
 
 
 def test_reset_keeps_time_and_progress_and_stop_is_idempotent(client, student):

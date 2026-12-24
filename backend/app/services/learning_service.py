@@ -21,13 +21,14 @@ from app.errors import ApiError
 from app.extensions import db
 from app.models import ContentStatus, Course, Enrollment, LessonProgress, PathEnrollment, RoleName
 from app.models import NotificationType, User
-from app.services import audit_service, notification_service
+from app.services import achievement_service, audit_service, certificate_service, notification_service
 from app.services import lms_serializers as S
 from app.services.catalog_service import get_published_course, path_courses_of, path_detail
 from app.services.progress import (
     completed_lesson_ids,
     course_of_lesson,
     course_progress_map,
+    lock_learner,
     progress_dict,
     refresh_course_completion,
 )
@@ -39,18 +40,6 @@ def is_course_staff(user, course: Course) -> bool:
     return user.has_any_role(RoleName.ADMIN.value) or (
         course.instructor_id == user.id and user.has_any_role(RoleName.INSTRUCTOR.value)
     )
-
-
-def lock_learner(user_id: int) -> None:
-    """Handle one learning change per user at a time (until commit or rollback).
-
-    Enrolling, completing a lesson and submitting a quiz all check first and
-    insert afterwards. Without the lock, a double click could pass the check
-    twice: a duplicate-key error, or more quiz attempts than allowed.
-    Other users are not affected. SQLite ignores row locks; PostgreSQL is the
-    supported database (tests/test_concurrency.py).
-    """
-    db.session.execute(db.select(User.id).where(User.id == user_id).with_for_update(key_share=True))
 
 
 def get_enrollment(user_id: int, course_id: int) -> Enrollment | None:
@@ -204,6 +193,8 @@ def record_lesson_completion(user_id: int, lesson, course, enrollment) -> None:
             user_id, NotificationType.COURSE_COMPLETED, f"Course completed: {course.title}",
             "Congratulations on finishing every lesson!", f"/app/student/courses/{course.slug}",
         )
+        db.session.flush()
+        certificate_service.issue_missing(user_id)
 
 
 def complete_lesson(user, lesson_id: int) -> dict:
@@ -219,8 +210,9 @@ def complete_lesson(user, lesson_id: int) -> dict:
             raise ApiError(409, "quiz_required", "Pass this lesson's quiz to complete it.")
     record_lesson_completion(user.id, lesson, course, enrollment)
     db.session.commit()
+    new = achievement_service.award(user.id)
     completed = completed_lesson_ids(user.id, [l.id for l in S.course_lessons(course)])
-    return progress_dict(course, enrollment, completed)
+    return {**progress_dict(course, enrollment, completed), "new_achievements": new}
 
 
 def resume(user) -> dict | None:

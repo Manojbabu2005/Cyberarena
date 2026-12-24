@@ -68,7 +68,7 @@ export function TrendChart({ series, label, unit }) {
   return (
     <div className="ca-chart">
       <div className="ca-chart__readout" aria-live="polite">
-        {current ? <><strong>{current.count.toLocaleString()}</strong> {current.label}</> : <><strong>{total.toLocaleString()}</strong> {unit} in total</>}
+        {current ? <><strong>{current.count.toLocaleString()}</strong> {current.label}</> : <><strong>{total.toLocaleString()}</strong> {total === 1 ? unit.replace(/s$/, "") : unit} in total</>}
       </div>
       <div className="ca-chart__frame">
         <div className="ca-chart__axis" aria-hidden="true"><span>{max.toLocaleString()}</span><span>0</span></div>

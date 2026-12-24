@@ -25,7 +25,8 @@ const EMPTY = {
     estimated_minutes: 36, lesson_count: 4, reason: "A good place to start" }],
   notifications: { recent: [], unread_count: 0 },
   ctf: { points: 0, solved: 0, total_challenges: 6, rank: null, can_score: true, recent: [] },
-  upcoming: [{ key: "labs", label: "Virtual labs", phase: 6 }, { key: "achievements", label: "Achievements and certificates", phase: 8 }],
+  achievements: { level: { level: 1, name: "Newcomer", points: 0, level_start: 0, next_level_at: 100, progress_percent: 0 }, earned_count: 0, total: 16, recent: [] },
+  announcements: [{ id: 1, title: "Maintenance tonight", published_at: "2026-12-22T10:00:00+00:00", course: null }],
 };
 
 const state = { auth: { user: studentUser, status: "authenticated", error: null } };
@@ -41,9 +42,9 @@ describe("StudentDashboard", () => {
     expect(screen.getByText("No quizzes taken yet")).toBeInTheDocument();
     expect(screen.getAllByText("No courses yet")).toHaveLength(2); // stat caption + empty card
     expect(screen.getByText("A good place to start")).toBeInTheDocument();
-    // later phases are labelled, not given fake numbers
-    expect(screen.getByText("Virtual labs")).toBeInTheDocument();
-    expect(screen.getByText("Phase 6")).toBeInTheDocument();
+    expect(screen.getByText("Level 1 · Newcomer")).toBeInTheDocument();
+    expect(screen.getByText("0 of 16 badges earned")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Maintenance tonight" })).toBeInTheDocument();
     expect(screen.queryByText(/preview data/i)).not.toBeInTheDocument();
     expect(screen.getByText("0 of 6 solved · 0 points")).toBeInTheDocument();
     expect(screen.getByText(/not solved a challenge yet/)).toBeInTheDocument();

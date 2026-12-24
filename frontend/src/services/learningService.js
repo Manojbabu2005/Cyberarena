@@ -17,14 +17,9 @@
  *   docs/API_DOCUMENTATION.md ("Catalogue" and "Learning").
  */
 import apiClient from "./apiClient";
+import { announceResult } from "./events";
 
 const data = (response) => response.data.data;
-
-/** These actions can create notifications: tell the header bell to refresh its count now. */
-const notifyBell = (result) => {
-  window.dispatchEvent(new Event("ca:notifications-changed"));
-  return result;
-};
 
 export const catalog = {
   categories: () => apiClient.get("/catalog/categories").then((r) => data(r).categories),
@@ -35,17 +30,17 @@ export const catalog = {
 };
 
 export const learning = {
-  enroll: (slug) => apiClient.post(`/learning/courses/${encodeURIComponent(slug)}/enroll`).then(data).then(notifyBell),
+  enroll: (slug) => apiClient.post(`/learning/courses/${encodeURIComponent(slug)}/enroll`).then(data).then(announceResult),
   enrollPath: (slug) =>
-    apiClient.post(`/learning/paths/${encodeURIComponent(slug)}/enroll`).then((r) => data(r).learning_path).then(notifyBell),
+    apiClient.post(`/learning/paths/${encodeURIComponent(slug)}/enroll`).then((r) => data(r).learning_path).then(announceResult),
   enrollments: () => apiClient.get("/learning/enrollments").then((r) => data(r).courses),
   paths: () => apiClient.get("/learning/paths").then((r) => data(r).learning_paths),
   resume: () => apiClient.get("/learning/resume").then((r) => data(r).resume),
   outline: (slug) => apiClient.get(`/learning/courses/${encodeURIComponent(slug)}`).then((r) => data(r).course),
   lesson: (id) => apiClient.get(`/learning/lessons/${id}`).then((r) => data(r).lesson),
-  completeLesson: (id) => apiClient.post(`/learning/lessons/${id}/complete`).then((r) => data(r).enrollment).then(notifyBell),
+  completeLesson: (id) => apiClient.post(`/learning/lessons/${id}/complete`).then((r) => data(r).enrollment).then(announceResult),
   quiz: (id) => apiClient.get(`/learning/quizzes/${id}`).then((r) => data(r).quiz),
-  submitQuiz: (id, answers) => apiClient.post(`/learning/quizzes/${id}/attempts`, { answers }).then(data).then(notifyBell),
+  submitQuiz: (id, answers) => apiClient.post(`/learning/quizzes/${id}/attempts`, { answers }).then(data).then(announceResult),
   attempts: (id) => apiClient.get(`/learning/quizzes/${id}/attempts`).then((r) => data(r).attempts),
 };
 

@@ -63,6 +63,17 @@ def notify(user_id: int, type_: str, title: str, body: str | None = None, link: 
     return notification
 
 
+def notify_many(user_ids, type_: str, title: str, body: str | None = None, link: str | None = None, exclude_id: int | None = None) -> int:
+    """Same as notify() for a query of user ids, with one query for all preferences. Returns how many were created."""
+    ids = set(db.session.execute(user_ids).scalars()) - {exclude_id}
+    subquery = user_ids.with_only_columns(User.id)
+    profiles = {p.user_id: p for p in db.session.execute(db.select(Profile).where(Profile.user_id.in_(subquery))).scalars()}
+    rows = [Notification(user_id=i, type=type_, title=title[:160], body=body, link=link)
+            for i in sorted(ids) if effective_prefs(profiles.get(i))[type_]]
+    db.session.add_all(rows)
+    return len(rows)
+
+
 def notify_admins(type_: str, title: str, body: str | None = None, link: str | None = None, exclude_id: int | None = None) -> None:
     admin_ids = db.session.execute(
         db.select(User.id)

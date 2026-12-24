@@ -203,10 +203,10 @@ function PrivacyCard() {
         {profile && (
           <>
             <Toggle id="privacy-public" label="Public profile" checked={profile.is_public} disabled={saving}
-              hint="Saved now; takes effect when public profile pages launch with the community features (Phase 8). Your e-mail is never shown."
+              hint="Signed-in users can open your profile from the leaderboard: name, picture, biography, skills, badges and completed courses. Your e-mail is never shown."
               onChange={(v) => change("is_public", v)} />
             <Toggle id="privacy-leaderboard" label="Show me on the leaderboard" checked={profile.show_on_leaderboard} disabled={saving}
-              hint="Used when the leaderboard launches (Phase 8)."
+              hint="When off, others do not see your rank, points or level."
               onChange={(v) => change("show_on_leaderboard", v)} />
           </>
         )}

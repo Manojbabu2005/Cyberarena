@@ -128,6 +128,7 @@ export function PublicLayout() {
             <Link to="/learning-paths">Learning Paths</Link>
             <Link to="/courses">Courses</Link>
             <Link to="/pricing">Pricing</Link>
+            <Link to="/certificates">Check a certificate</Link>
             <Link to="/app/student">Workspace Preview</Link>
           </div>
 

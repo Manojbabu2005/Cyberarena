@@ -14,6 +14,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Download } from "lucide-react";
 
+import { Retention } from "../../components/analytics/Retention";
 import { PageHeader } from "../../components/PageHeader";
 import { Alert, Button, Card, CardContent, CardHeader, CardTitle, Spinner, Table, Tabs } from "../../components/ui";
 import { useAsync } from "../../hooks/useAsync";
@@ -24,7 +25,7 @@ import "../../components/analytics/CourseInsights.css";
 
 const REPORTS = [
   ["courses", "Courses"], ["challenges", "Challenges"], ["labs", "Labs"], ["students", "Students"],
-  ["instructors", "Instructors"], ["growth", "User growth"], ["activity", "Activity"], ["audit", "Audit log"],
+  ["instructors", "Instructors"], ["achievements", "Achievements"], ["growth", "User growth"], ["retention", "Retention"], ["activity", "Activity"], ["audit", "Audit log"],
 ];
 
 function cell(key, value) {
@@ -105,7 +106,9 @@ export function ReportsAnalytics() {
     <div className="ca-page-stack">
       <PageHeader eyebrow="Administration" title="Reports and analytics" description="Live figures from the database. Download any report as a CSV file for Excel." />
       <Tabs label="Reports" items={REPORTS} value={name} onChange={(report) => setParams({ report })} />
-      {name === "audit" ? <AuditLog /> : <Report key={name} name={name} />}
+      {name === "audit" && <AuditLog />}
+      {name === "retention" && <Retention />}
+      {name !== "audit" && name !== "retention" && <Report key={name} name={name} />}
     </div>
   );
 }

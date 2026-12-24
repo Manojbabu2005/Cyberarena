@@ -57,7 +57,7 @@ from app.models import (
 )
 from app.models.user import RoleName
 from app.security.crypto import constant_time_equals
-from app.services import audit_service, notification_service
+from app.services import achievement_service, audit_service, notification_service
 from app.utils.time import as_utc, iso, utcnow
 
 S = LabSessionStatus
@@ -227,6 +227,8 @@ def finish_stopping(session: LabSession, actor_id=None) -> bool:
             f"You solved all {total} tasks.", f"/app/labs/{session.lab.slug}/results",
         )
     db.session.commit()
+    if final == S.COMPLETED:
+        achievement_service.award(session.user_id)
     return True
 
 
@@ -383,11 +385,12 @@ def submit_answer(user, public_id: str, task_id: int, answer: str) -> dict:
         log_event(session, "task_solved", task.title)
     db.session.commit()
     awarded = _award(user, session.lab, task) if correct else 0
+    new = achievement_service.award(user.id) if correct else []
     if not correct:
         message = "Not correct yet. Check your work and try again."
     else:
         message = f"Correct! +{awarded} points." if awarded else "Correct!"
-    return {"correct": correct, "already_solved": False, "points_awarded": awarded, "message": message}
+    return {"correct": correct, "already_solved": False, "points_awarded": awarded, "message": message, "new_achievements": new}
 
 
 def _award(user, lab: Lab, task: LabTask) -> int:

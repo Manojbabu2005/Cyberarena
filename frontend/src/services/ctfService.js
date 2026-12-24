@@ -17,15 +17,10 @@
  *   pages/shared/ChallengeManagement. Endpoints: docs/API_DOCUMENTATION.md ("CTF").
  */
 import apiClient from "./apiClient";
+import { announceResult } from "./events";
 
 const data = (response) => response.data.data;
 const enc = encodeURIComponent;
-
-/** A solve can create a notification: refresh the header bell immediately. */
-const notifyBell = (result) => {
-  window.dispatchEvent(new Event("ca:notifications-changed"));
-  return result;
-};
 
 export const ctf = {
   challenges: (params) => apiClient.get("/ctf/challenges", { params }).then(data),
@@ -33,7 +28,7 @@ export const ctf = {
   unlockHint: (slug, hintId) =>
     apiClient.post(`/ctf/challenges/${enc(slug)}/hints/${hintId}/unlock`).then((r) => data(r).hint),
   submit: (slug, flag) =>
-    apiClient.post(`/ctf/challenges/${enc(slug)}/submit`, { flag }).then((r) => data(r).result).then(notifyBell),
+    apiClient.post(`/ctf/challenges/${enc(slug)}/submit`, { flag }).then((r) => data(r).result).then(announceResult),
   submissions: (params) => apiClient.get("/ctf/submissions", { params }).then(data),
   points: () => apiClient.get("/ctf/points").then(data),
   leaderboard: (period = "all") => apiClient.get("/ctf/leaderboard", { params: { period } }).then(data),

@@ -21,7 +21,7 @@ GRADING:
 from app.errors import ApiError
 from app.extensions import db
 from app.models import NotificationType, Quiz, QuizAttempt
-from app.services import notification_service
+from app.services import achievement_service, notification_service
 from app.services import lms_serializers as S
 from app.services.learning_service import _require_course_access, lock_learner, record_lesson_completion
 from app.services.progress import course_of_lesson
@@ -151,6 +151,7 @@ def submit_attempt(user, quiz_id: int, raw_answers: dict) -> dict:
     if passed:
         record_lesson_completion(user.id, lesson, course, enrollment)
     db.session.commit()
+    new = achievement_service.award(user.id)
 
     attempts = [attempt, *previous]
     summary = _summary(quiz, attempts)
@@ -161,4 +162,4 @@ def submit_attempt(user, quiz_id: int, raw_answers: dict) -> dict:
         if not (reveal or item["correct"]):
             item["explanation"] = None
     return {"attempt": attempt_dict(attempt), "results": results, "summary": summary, "answers_revealed": reveal,
-            "lesson_completed": passed}
+            "lesson_completed": passed, "new_achievements": new}

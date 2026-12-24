@@ -114,6 +114,7 @@ export function CourseDetails({ area = "app" }) {
               {enrollment ? (
                 <>
                   <p className="ca-catalog__instructor">{enrollment.completed ? "You completed this course." : "Your progress"}</p>
+                  {enrollment.completed && <Link className="ca-text-link" to="/app/student/achievements">See your certificate</Link>}
                   <ProgressBar value={enrollment.progress_percent} label="Course progress" />
                   <p className="ca-catalog__instructor">{enrollment.completed_lessons} of {enrollment.total_lessons} lessons complete</p>
                   <Button fullWidth onClick={() => navigate(`${workspacePath}/lessons/${enrollment.resume_lesson_id}`)}>

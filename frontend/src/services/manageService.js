@@ -72,6 +72,7 @@ export const analytics = {
   course: (id, days) => apiClient.get(`/analytics/courses/${id}`, period(days)).then((r) => data(r).analytics),
   learners: (id, params) => apiClient.get(`/analytics/courses/${id}/learners`, { params }).then(data),
   learner: (id, userId) => apiClient.get(`/analytics/courses/${id}/learners/${userId}`).then((r) => data(r).learner),
+  retention: () => apiClient.get("/analytics/admin/retention").then((r) => data(r).retention),
   report: (name) => apiClient.get(`/analytics/admin/reports/${name}`).then((r) => data(r).report),
   reportCsv: (name) => apiClient.get(`/analytics/admin/reports/${name}/csv`, { responseType: "blob", timeout: 60000 }).then((r) => r.data),
 };

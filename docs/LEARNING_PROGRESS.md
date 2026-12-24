@@ -70,6 +70,13 @@ Phase 7:
 29. `backend/app/services/file_service.py` — how an upload is checked.
 30. `frontend/src/pages/shared/course/structure.js` — ordering logic without any React.
 
+Phase 8:
+
+31. `docs/GAMIFICATION_GUIDE.md` §2 — from a saved lesson to a badge.
+32. `backend/app/services/achievement_service.py` — `METRICS`, `_award`, `level_for`.
+33. `backend/app/services/certificate_service.py` — why the name is copied and the code is random.
+34. `backend/tests/test_gamification.py` — the rules as executable examples.
+
 ## Exercises
 
 | Exercise | Status |
@@ -81,6 +88,7 @@ Phase 7:
 | Exercises 1–5 in `CTF_SYSTEM_GUIDE.md` §8 | NOT STARTED |
 | Exercises 1–5 in `VIRTUAL_LAB_ARCHITECTURE.md` §8 | NOT STARTED |
 | Exercises 1–5 in `INSTRUCTOR_AND_ADMIN_GUIDE.md` §6 | NOT STARTED |
+| Exercises 1–5 in `GAMIFICATION_GUIDE.md` §9 | NOT STARTED |
 | Complete the three sample labs without hints | NOT STARTED |
 | Solve the six sample challenges without hints | NOT STARTED |
 
