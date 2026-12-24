@@ -1,3 +1,8 @@
+/**
+ * FILE: src/components/ui/Alert.css
+ * PURPOSE: Styles of Alert. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: components/ui/Alert.jsx.
+ */
 .ca-alert {
   display: flex;
   align-items: flex-start;

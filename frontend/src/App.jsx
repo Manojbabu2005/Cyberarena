@@ -78,6 +78,7 @@ const AnnouncementManagement = page(() => import("./pages/shared/AnnouncementMan
 
 // Admin pages
 const AchievementAdmin = page(() => import("./pages/admin/AchievementAdmin"), "AchievementAdmin");
+const ContactMessages = page(() => import("./pages/admin/ContactMessages"), "ContactMessages");
 const AdminDashboard = page(() => import("./pages/admin/Dashboard"), "AdminDashboard");
 const UserManagement = page(() => import("./pages/admin/UserManagement"), "UserManagement");
 const AdminCourseManagement = page(() => import("./pages/admin/CourseManagement"), "CourseManagement");
@@ -184,6 +185,7 @@ export default function App() {
               <Route path="reports" element={<ReportsAnalytics />} />
               <Route path="achievements" element={<AchievementAdmin />} />
               <Route path="announcements" element={<AnnouncementManagement role="admin" />} />
+              <Route path="messages" element={<ContactMessages />} />
             </Route>
 
             {/* Instructor — instructor or admin */}

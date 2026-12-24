@@ -1,3 +1,7 @@
+/**
+ * FILE: src/components/layout/NotificationBell.test.jsx
+ * PURPOSE: Tests for the bell in the header: unread count, opening, marking as read.
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

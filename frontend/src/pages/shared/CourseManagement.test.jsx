@@ -1,3 +1,7 @@
+/**
+ * FILE: src/pages/shared/CourseManagement.test.jsx
+ * PURPOSE: Tests for the course editor used by instructors and admins.
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

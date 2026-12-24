@@ -1,3 +1,9 @@
+/**
+ * FILE: src/components/ui/Table.jsx
+ * PURPOSE: Table from `columns` [{key, header, render?}] and `rows`. It scrolls sideways on
+ * small screens and can be focused, so keyboard users can scroll it too.
+ * USED BY: every page, through components/ui/index.js.
+ */
 import "./Table.css";
 
 export function Table({ columns, rows, emptyMessage = "No records available yet." }) {

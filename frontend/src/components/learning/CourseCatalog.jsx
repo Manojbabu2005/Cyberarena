@@ -7,6 +7,7 @@
  *   Courses page (where cards link into the app instead of the public site).
  */
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
 
 import { Alert, Button, EmptyState, Input, Select, Spinner } from "../ui";
@@ -16,7 +17,8 @@ import { useAsync } from "../../hooks/useAsync";
 import "./Learning.css";
 
 export function CourseCatalog({ basePath = "/courses" }) {
-  const [filters, setFilters] = useState({ search: "", category: "", difficulty: "", sort: "newest", page: 1 });
+  const [query] = useSearchParams(); // "/courses?category=linux" opens with that filter
+  const [filters, setFilters] = useState({ search: "", category: query.get("category") || "", difficulty: "", sort: "newest", page: 1 });
   const [debounced, setDebounced] = useState(filters);
   const categories = useAsync(() => catalog.categories(), []);
 

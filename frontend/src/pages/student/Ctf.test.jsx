@@ -1,3 +1,7 @@
+/**
+ * FILE: src/pages/student/Ctf.test.jsx
+ * PURPOSE: Tests for challenges and leaderboard: hints, wrong and right flags.
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

@@ -32,3 +32,6 @@ Thumbs.db
 
 # Flask instance folder (local uploads such as avatars)
 backend/instance/
+
+# Database backups: personal data and password hashes
+backups/

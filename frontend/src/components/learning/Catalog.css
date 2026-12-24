@@ -1,3 +1,8 @@
+/**
+ * FILE: src/components/learning/Catalog.css
+ * PURPOSE: Styles of Catalog. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: every page with course or path cards, through CourseCard.jsx.
+ */
 .ca-catalog__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));

@@ -18,7 +18,7 @@ from sqlalchemy import func, or_
 
 from app.errors import ApiError
 from app.extensions import db
-from app.models import Category, ContentStatus, Course, Difficulty, LearningPath, PathEnrollment, path_courses
+from app.models import Category, Challenge, ContentStatus, Course, Difficulty, Lab, LearningPath, PathEnrollment, path_courses
 from app.services import lms_serializers as S
 from app.services.progress import course_progress_map
 from app.utils.time import iso
@@ -38,6 +38,16 @@ def _published_paths():
     return db.select(LearningPath).where(
         LearningPath.status == ContentStatus.PUBLISHED.value, LearningPath.deleted_at.is_(None)
     )
+
+
+def public_stats() -> dict:
+    """Published content, counted now. Never put estimates or wishes here."""
+    def count(model):
+        return db.session.execute(
+            db.select(func.count(model.id)).where(model.status == ContentStatus.PUBLISHED.value, model.deleted_at.is_(None))
+        ).scalar_one()
+
+    return {"courses": count(Course), "learning_paths": count(LearningPath), "labs": count(Lab), "challenges": count(Challenge)}
 
 
 def list_categories() -> list[dict]:

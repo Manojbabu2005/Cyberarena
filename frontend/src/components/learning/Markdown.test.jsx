@@ -1,3 +1,7 @@
+/**
+ * FILE: src/components/learning/Markdown.test.jsx
+ * PURPOSE: Tests that Markdown is shown and that HTML or script inside it stays harmless.
+ */
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { Markdown } from "./Markdown";

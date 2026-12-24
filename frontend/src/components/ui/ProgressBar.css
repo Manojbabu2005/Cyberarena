@@ -1,3 +1,8 @@
+/**
+ * FILE: src/components/ui/ProgressBar.css
+ * PURPOSE: Styles of ProgressBar. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: components/ui/ProgressBar.jsx.
+ */
 .ca-progress { display: flex; align-items: center; gap: var(--ca-space-2); width: 100%; }
 .ca-progress__track { flex: 1; height: 8px; background: var(--ca-bg-muted); border-radius: 999px; overflow: hidden; }
 .ca-progress--sm .ca-progress__track { height: 5px; }

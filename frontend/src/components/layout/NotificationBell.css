@@ -1,3 +1,8 @@
+/**
+ * FILE: src/components/layout/NotificationBell.css
+ * PURPOSE: Styles of NotificationBell. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: components/layout/NotificationBell.jsx.
+ */
 .ca-bell { position: relative; }
 .ca-bell__button { position: relative; display: inline-flex; }
 .ca-bell__badge { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--ca-danger-dot); color: #fff; font-size: 0.65rem; font-weight: 700; line-height: 18px; text-align: center; }

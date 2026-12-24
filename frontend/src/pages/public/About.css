@@ -1,3 +1,8 @@
+/**
+ * FILE: src/pages/public/About.css
+ * PURPOSE: Styles of About. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: pages/public/About.jsx.
+ */
 .ca-about__intro {
   max-width: 46rem;
 }
@@ -13,6 +18,17 @@
   font-size: var(--ca-text-lg);
   color: var(--ca-text-secondary);
   line-height: 1.6;
+}
+
+.ca-about__text {
+  margin: 0;
+  color: var(--ca-text-secondary);
+  line-height: 1.7;
+}
+
+ul.ca-about__text,
+ol.ca-about__text {
+  padding-left: 1.25rem;
 }
 
 .ca-about__icon {

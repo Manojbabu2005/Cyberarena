@@ -1,3 +1,7 @@
+/**
+ * FILE: src/pages/student/Dashboard.test.jsx
+ * PURPOSE: Tests for the student dashboard with data, without data and with an error.
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 

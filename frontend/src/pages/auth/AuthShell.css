@@ -1,3 +1,8 @@
+/**
+ * FILE: src/pages/auth/AuthShell.css
+ * PURPOSE: Styles of AuthShell. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: pages/auth/AuthShell.jsx.
+ */
 .ca-auth {
   min-height: 100vh;
   display: flex;

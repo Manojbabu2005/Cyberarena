@@ -1,3 +1,7 @@
+/**
+ * FILE: src/components/layout/navConfig.test.js
+ * PURPOSE: Tests which workspace a URL belongs to and which workspaces a role may open.
+ */
 import { describe, expect, it } from "vitest";
 import { areaFromPath, availableAreas } from "./navConfig";
 

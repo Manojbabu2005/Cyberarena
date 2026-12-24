@@ -21,6 +21,7 @@ import { useState } from "react";
 import { Alert, Badge, Button, Card, CardContent, Spinner } from "../ui";
 import { learning } from "../../services/learningService";
 import { useAsync } from "../../hooks/useAsync";
+import "./Catalog.css";
 
 const HINTS = { single: "Choose one answer.", true_false: "True or false?", multiple: "Choose all that apply." };
 

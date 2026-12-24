@@ -1,3 +1,9 @@
+/**
+ * FILE: src/components/ui/Alert.jsx
+ * PURPOSE: Coloured message box (info, success, warning, error). The icon and the text
+ * carry the meaning, not only the colour.
+ * USED BY: every page, through components/ui/index.js.
+ */
 import { AlertCircle, CheckCircle2, Info, AlertTriangle } from "lucide-react";
 import "./Alert.css";
 

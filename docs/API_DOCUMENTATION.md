@@ -82,6 +82,9 @@ decides which dashboard the SPA opens.
 | PUT | `/users/<id>/roles` | `{"roles": ["student","instructor"]}` | `{user}` |
 | PATCH | `/users/<id>/status` | `{"is_active": false}` | `{user}` |
 | GET | `/audit-logs` | `?action=&page=&per_page=` | `{items:[audit entry], pagination}` |
+| GET | `/admin/contact-messages?status=new\|handled&page=&per_page=` | – | `{items:[message], new_count, pagination}` |
+| PATCH | `/admin/contact-messages/<id>` | `{"status": "new"\|"handled"}` | `{message}` |
+| DELETE | `/admin/contact-messages/<id>` | – | 200; deleted for good, recorded in the audit log |
 
 Admin error codes: `cannot_demote_self`, `cannot_deactivate_self`,
 `last_admin` (400), `not_found` (404), `validation_error` (422).
@@ -98,6 +101,7 @@ Invoke-RestMethod -Uri 'http://localhost:5000/api/v1/admin/users?search=asha' -H
 | Method | Path | Notes |
 | ------ | ---- | ----- |
 | GET | `/catalog/categories` | |
+| GET | `/catalog/stats` | `{stats: {courses, learning_paths, labs, challenges}}`: published content, counted for this request. |
 | GET | `/catalog/courses` | `search`, `category` (slug), `difficulty` (beginner/intermediate/advanced), `sort` (newest/title/difficulty), `page`, `per_page` (≤50). Returns `{items, pagination}`. Published only. |
 | GET | `/catalog/courses/<slug>` | Details + syllabus (lesson titles only) + learning paths. `404` if not published. |
 | GET | `/catalog/learning-paths` | `search`, `category`, `difficulty` |
@@ -130,24 +134,33 @@ Each course/path includes `enrollment` / `progress` (`null` when anonymous or no
 | GET / PATCH / DELETE | `/manage/courses/<id>` | owner or admin (DELETE = archive) |
 | POST | `/manage/courses/<id>/submit` | owner or admin |
 | GET | `/manage/courses/<id>/approvals` | owner or admin |
-| POST | `/manage/courses/<id>/review` | admin — `{"decision": "approve"|"reject", "note"}` (note required to reject) |
+| POST | `/manage/courses/<id>/review` | admin — `{"decision": "approve\|reject", "note"}` (note required to reject) |
 | POST | `/manage/courses/<id>/unpublish` | admin |
-| POST | `/manage/courses/<id>/modules` · PATCH/DELETE `/manage/modules/<id>` | owner or admin |
-| POST | `/manage/modules/<id>/lessons` · PATCH/DELETE `/manage/lessons/<id>` | owner or admin |
-| POST | `/manage/lessons/<id>/resources` · DELETE `/manage/resources/<id>` | owner or admin |
+| POST | `/manage/courses/<id>/modules` | owner or admin |
+| PATCH / DELETE | `/manage/modules/<id>` | owner or admin |
+| POST | `/manage/modules/<id>/lessons` | owner or admin |
+| PATCH / DELETE | `/manage/lessons/<id>` | owner or admin |
+| POST | `/manage/lessons/<id>/resources` | owner or admin |
+| DELETE | `/manage/resources/<id>` | owner or admin |
 | PUT / DELETE | `/manage/lessons/<id>/quiz` | owner or admin — PUT replaces the whole quiz; blocked once attempts exist |
-| POST | `/manage/categories` · PATCH/DELETE `/manage/categories/<id>` | admin — DELETE answers `409 category_in_use` while it is used |
+| POST | `/manage/categories` | admin — DELETE answers `409 category_in_use` while it is used |
+| PATCH / DELETE | `/manage/categories/<id>` | admin — DELETE answers `409 category_in_use` while it is used |
 | GET | `/manage/courses/options` | staff — `{categories, instructors}` for the form (instructors: admin only) |
 | PUT | `/manage/courses/<id>/structure` | owner or admin — `{"modules": [{"id", "lesson_ids": [...]}]}`, all modules and lessons exactly once, else `409 structure_changed` |
 | POST | `/manage/lessons/<id>/files` | owner or admin — multipart `file`, optional `title`; 5 MB; `422` for other file types, `413` if too large |
 | GET / POST | `/manage/learning-paths` | admin |
 | PATCH / DELETE | `/manage/learning-paths/<id>` | admin |
 | PUT | `/manage/learning-paths/<id>/courses` | admin — `{"course_ids": [...]}` in order |
-| POST | `/manage/learning-paths/<id>/status` | admin — `{"publish": true|false}` |
+| POST | `/manage/learning-paths/<id>/status` | admin — `{"publish": true\|false}` |
 
 Instructors editing a course that is `pending_review` or `published` get `409 content_locked`;
-another instructor's content returns `404`. Uploaded files are served at
-`GET /media/content/<name>` (no login, random names).
+another instructor's content returns `404`.
+
+### Files
+
+| Method | Path | Access |
+| ------ | ---- | ------ |
+| GET | `/media/content/<name>` | **public** — uploaded lesson files; names are random |
 
 ## Analytics — `/analytics` (Phase 7, see `docs/INSTRUCTOR_AND_ADMIN_GUIDE.md` §3)
 
@@ -242,7 +255,8 @@ Same ownership and lock rules as challenges. Answers are write-only (`has_answer
 | GET / PATCH / DELETE | `/manage/labs/<id>` | `tasks` replaces the list; keep `id` to update a task in place. DELETE archives. |
 | POST | `/manage/labs/<id>/submit` | `{note}` → `pending_review` |
 | GET | `/manage/labs/<id>/sessions` | Usage |
-| POST | `/manage/labs/<id>/review`, `/unpublish` | **Admin.** |
+| POST | `/manage/labs/<id>/review` | **Admin.** |
+| POST | `/manage/labs/<id>/unpublish` | **Admin.** |
 | GET | `/manage/lab-sessions` | **Admin.** Running now |
 | POST | `/manage/lab-sessions/<id>/stop` | **Admin.** |
 
@@ -261,7 +275,17 @@ Completing a lesson, quiz, challenge or lab task also returns `new_achievements:
 | GET / POST | `/manage/achievements` | **Admin.** List / create |
 | PATCH / DELETE | `/manage/achievements/<id>` | **Admin.** 409 `already_earned` when the rule, points or badge can no longer change |
 | GET | `/manage/certificates?search=&page=&per_page=` | **Admin.** |
-| POST | `/manage/certificates/<id>/revoke`, `/restore` | **Admin.** Revoke needs a `reason` |
+| POST | `/manage/certificates/<id>/revoke` | **Admin.** Revoke needs a `reason` |
+| POST | `/manage/certificates/<id>/restore` | **Admin.** Revoke needs a `reason` |
 | GET / POST | `/manage/announcements` | staff — list / create a draft; instructors: own courses only |
 | PATCH / DELETE | `/manage/announcements/<id>` | staff — audience fixed after publishing; only drafts can be deleted |
-| POST | `/manage/announcements/<id>/publish`, `/withdraw` | staff — publishing returns the number of notifications sent |
+| POST | `/manage/announcements/<id>/publish` | staff — publishing returns the number of notifications sent |
+| POST | `/manage/announcements/<id>/withdraw` | staff — publishing returns the number of notifications sent |
+
+## Contact form (Phase 10)
+
+| Method | Path | Notes |
+| ------ | ---- | ----- |
+| POST | `/contact` | **public** — `{name (2–120), email, subject: general\|account\|content\|bug, message (10–4000)}` → 201. 5/min and 30/h per IP. Admins get an in-app notification; no e-mail is sent. |
+
+`backend/tests/test_documentation.py` fails when a route is missing in this file.

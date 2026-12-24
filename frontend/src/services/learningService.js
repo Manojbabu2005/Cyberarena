@@ -22,6 +22,7 @@ import { announceResult } from "./events";
 const data = (response) => response.data.data;
 
 export const catalog = {
+  stats: () => apiClient.get("/catalog/stats").then((r) => data(r).stats),
   categories: () => apiClient.get("/catalog/categories").then((r) => data(r).categories),
   courses: (params) => apiClient.get("/catalog/courses", { params }).then(data),
   course: (slug) => apiClient.get(`/catalog/courses/${encodeURIComponent(slug)}`).then((r) => data(r).course),

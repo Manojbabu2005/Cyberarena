@@ -1,15 +1,31 @@
+/**
+ * FILE: src/pages/public/Home.jsx
+ *
+ * PURPOSE:
+ *   Start page: what the platform is, how much is published, categories,
+ *   newest paths and courses, and reasons to use it.
+ *
+ * HONESTY RULE:
+ *   Every number and card comes from the API (GET /catalog/stats, /categories,
+ *   /courses, /learning-paths). A part whose request fails is left out. The
+ *   learner stories are invented and must stay labelled as sample content.
+ *
+ * USED BY: App.jsx (route "/").
+ */
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
   Brain,
+  Eye,
   Flag,
   Network,
+  Lock,
   ShieldCheck,
   TerminalSquare,
 } from "lucide-react";
 
 import { Button } from "../../components/ui";
-import { Badge, Card, CardDescription, CardFooter, CardHeader, CardTitle } from "../../components/ui";
+import { Badge, Card, CardDescription, CardHeader, CardTitle } from "../../components/ui";
 import { CourseCard } from "../../components/learning/CourseCard";
 import { PathCard } from "../../components/learning/PathCard";
 import { catalog } from "../../services/learningService";
@@ -40,15 +56,29 @@ const FEATURES = [
   },
 ];
 
-const STATS = [
-  { value: "120+", label: "Hands-on labs" },
-  { value: "15+", label: "Guided paths" },
-  { value: "30+", label: "Courses" },
-  { value: "1K+", label: "Community learners" },
+const STAT_LABELS = [
+  ["courses", "Courses"],
+  ["learning_paths", "Learning paths"],
+  ["labs", "Virtual labs"],
+  ["challenges", "CTF challenges"],
+];
+
+const REASONS = [
+  { icon: Lock, title: "Safe to experiment", text: "Every lab is a private container without internet access. It is removed when you finish." },
+  { icon: ShieldCheck, title: "Free, without a catch", text: "All courses, labs and challenges are included. There is no paid plan and no payment form." },
+  { icon: Eye, title: "Progress you can see", text: "Points, streaks, quiz results and certificates come from work you actually completed." },
+];
+
+const STORIES = [
+  { who: "Student, second year", text: "I start with the Linux course, then open the matching lab and try each command myself." },
+  { who: "Instructor", text: "I write a course with quizzes, send it for review and later see which questions were hard." },
+  { who: "Future SOC analyst", text: "I practise log analysis with challenges and use the hints only when I am stuck." },
 ];
 
 export function Home() {
   // Real catalogue data (empty until content is published). No mock data here.
+  const stats = useAsync(() => catalog.stats(), []);
+  const categories = useAsync(() => catalog.categories(), []);
   const paths = useAsync(() => catalog.paths(), []);
   const courses = useAsync(() => catalog.courses({ per_page: 4 }), []);
 
@@ -97,12 +127,11 @@ export function Home() {
               </div>
               <div className="ca-home__art-body">
                 <span className="ca-home__art-prompt">$</span>
-                <span className="ca-home__art-command">nmap -sV 10.10.0.24</span>
+                <span className="ca-home__art-command">grep "Failed" auth.log</span>
                 <div className="ca-home__art-output">
-                  <div>PORT   STATE SERVICE VERSION</div>
-                  <div>22/tcp open  ssh     OpenSSH 9.2</div>
-                  <div>80/tcp open  http    nginx 1.24</div>
-                  <div>443/tcp open ssl/http Apache</div>
+                  <div>Failed password for root</div>
+                  <div>Failed password for admin</div>
+                  <div>Failed password for root</div>
                 </div>
               </div>
             </div>
@@ -113,16 +142,18 @@ export function Home() {
         </div>
       </section>
       {/* Stats */}
-      <section className="ca-home__stats">
-        <div className="ca-container ca-home__stats-grid">
-          {STATS.map((s) => (
-            <div key={s.label} className="ca-home__stat">
-              <div className="ca-home__stat-value">{s.value}</div>
-              <div className="ca-home__stat-label">{s.label}</div>
-            </div>
-          ))}
-        </div>
-      </section>
+      {stats.data && (
+        <section className="ca-home__stats" aria-label="Published content">
+          <div className="ca-container ca-home__stats-grid">
+            {STAT_LABELS.map(([key, label]) => (
+              <div key={key} className="ca-home__stat">
+                <div className="ca-home__stat-value">{stats.data[key]}</div>
+                <div className="ca-home__stat-label">{label}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Features */}
       <section className="ca-home__section ca-container">
@@ -153,44 +184,99 @@ export function Home() {
         </div>
       </section>
 
+      {/* Categories */}
+      {categories.data?.length > 0 && (
+        <section className="ca-container" aria-labelledby="home-categories">
+          <h2 id="home-categories" className="ca-home__section-title">Explore by category</h2>
+          <ul className="ca-home__categories">
+            {categories.data.map((c) => (
+              <li key={c.slug}><Link to={`/courses?category=${encodeURIComponent(c.slug)}`}>{c.name}</Link></li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* Learning paths preview */}
-      <section className="ca-home__section ca-home__section--subtle">
-        <div className="ca-container">
+      {paths.data?.length > 0 && (
+        <section className="ca-home__section ca-home__section--subtle">
+          <div className="ca-container">
+            <div className="ca-home__section-head">
+              <div>
+                <div className="ca-home__eyebrow">Learning paths</div>
+                <h2 className="ca-home__section-title">Start with a clear direction</h2>
+              </div>
+              <Link to="/learning-paths">
+                <Button variant="ghost">
+                  View all paths <ArrowRight size={16} />
+                </Button>
+              </Link>
+            </div>
+            <div className="ca-grid ca-grid-3">
+              {paths.data.slice(0, 3).map((p) => (
+                <PathCard key={p.id} path={p} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Courses preview */}
+      {courses.data?.items.length > 0 && (
+        <section className="ca-home__section ca-container">
           <div className="ca-home__section-head">
             <div>
-              <div className="ca-home__eyebrow">Learning paths</div>
-              <h2 className="ca-home__section-title">Start with a clear direction</h2>
+              <div className="ca-home__eyebrow">Courses</div>
+              <h2 className="ca-home__section-title">Latest courses</h2>
             </div>
-            <Link to="/learning-paths">
+            <Link to="/courses">
               <Button variant="ghost">
-                View all paths <ArrowRight size={16} />
+                Browse all courses <ArrowRight size={16} />
               </Button>
             </Link>
           </div>
+          <div className="ca-grid ca-grid-4">
+            {courses.data.items.map((c) => (
+              <CourseCard key={c.id} course={c} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Why CyberArena */}
+      <section className="ca-home__section ca-home__section--subtle">
+        <div className="ca-container">
+          <div className="ca-home__section-head"><h2 className="ca-home__section-title">Why choose CyberArena</h2></div>
           <div className="ca-grid ca-grid-3">
-            {(paths.data || []).slice(0, 3).map((p) => (
-              <PathCard key={p.id} path={p} />
+            {REASONS.map(({ icon: Icon, title, text }) => (
+              <Card key={title}>
+                <CardHeader stack flushBottom>
+                  <span className="ca-home__feature-icon"><Icon size={22} /></span>
+                  <CardTitle>{title}</CardTitle>
+                  <CardDescription>{text}</CardDescription>
+                </CardHeader>
+              </Card>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Courses preview */}
+      {/* Sample stories */}
       <section className="ca-home__section ca-container">
         <div className="ca-home__section-head">
           <div>
-            <div className="ca-home__eyebrow">Courses</div>
-            <h2 className="ca-home__section-title">Latest courses</h2>
+            <h2 className="ca-home__section-title">How people could use it</h2>
+            <p className="ca-home__section-sub">Sample content: invented examples, not reviews by real users.</p>
           </div>
-          <Link to="/courses">
-            <Button variant="ghost">
-              Browse all courses <ArrowRight size={16} />
-            </Button>
-          </Link>
         </div>
-        <div className="ca-grid ca-grid-4">
-          {(courses.data?.items || []).slice(0, 4).map((c) => (
-            <CourseCard key={c.id} course={c} />
+        <div className="ca-grid ca-grid-3">
+          {STORIES.map((s) => (
+            <Card key={s.who}>
+              <CardHeader stack flushBottom>
+                <Badge>Sample</Badge>
+                <CardDescription>{s.text}</CardDescription>
+                <strong>{s.who}</strong>
+              </CardHeader>
+            </Card>
           ))}
         </div>
       </section>

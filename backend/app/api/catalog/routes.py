@@ -7,6 +7,7 @@ PURPOSE:
 
 ENDPOINTS (/api/v1/catalog):
     GET /categories
+    GET /stats                how much is published (home page)
     GET /courses              ?search=&category=&difficulty=&sort=newest|title|difficulty&page=&per_page=
     GET /courses/<slug>       course detail + syllabus (titles only)
     GET /learning-paths       ?search=&category=&difficulty=
@@ -25,6 +26,11 @@ catalog_bp = Blueprint("catalog", __name__, url_prefix="/catalog")
 @catalog_bp.get("/categories")
 def categories():
     return success({"categories": catalog_service.list_categories()})
+
+
+@catalog_bp.get("/stats")
+def stats():
+    return success({"stats": catalog_service.public_stats()})
 
 
 @catalog_bp.get("/courses")

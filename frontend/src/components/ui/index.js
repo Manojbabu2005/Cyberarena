@@ -1,3 +1,8 @@
+/**
+ * FILE: src/components/ui/index.js
+ * PURPOSE: One import place for all shared UI parts: import { Button, Card } from "../ui".
+ * Export a new part here.
+ */
 export { Button } from "./Button";
 export {
   Card,

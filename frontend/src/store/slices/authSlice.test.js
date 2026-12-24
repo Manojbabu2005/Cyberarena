@@ -1,3 +1,7 @@
+/**
+ * FILE: src/store/slices/authSlice.test.js
+ * PURPOSE: Tests for the login state: sign in, refresh, sign out.
+ */
 import { describe, expect, it } from "vitest";
 import reducer, { loginUser, logoutUser, restoreSession, sessionExpired, sessionRefreshed } from "./authSlice";
 

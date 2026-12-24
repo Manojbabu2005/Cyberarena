@@ -1,3 +1,8 @@
+/**
+ * FILE: src/components/ui/StatCard.jsx
+ * PURPOSE: One number with a label. Pass real values from the API, never examples.
+ * USED BY: every page, through components/ui/index.js.
+ */
 import "./StatCard.css";
 
 export function StatCard({ label, value, caption, icon: Icon, bars = [] }) {

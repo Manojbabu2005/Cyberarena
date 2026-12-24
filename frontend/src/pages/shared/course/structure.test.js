@@ -1,3 +1,7 @@
+/**
+ * FILE: src/pages/shared/course/structure.test.js
+ * PURPOSE: Tests for the functions that reorder modules and lessons.
+ */
 import { describe, expect, it } from "vitest";
 import { changeType, formToQuiz, moveLesson, moveModule, quizToForm } from "./structure";
 

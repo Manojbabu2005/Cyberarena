@@ -14,5 +14,8 @@ export const adminService = {
   getUser: (id) => apiClient.get(`/admin/users/${id}`).then(unwrap),
   setRoles: (id, roles) => apiClient.put(`/admin/users/${id}/roles`, { roles }).then((r) => unwrap(r).user),
   setActive: (id, isActive) => apiClient.patch(`/admin/users/${id}/status`, { is_active: isActive }).then((r) => unwrap(r).user),
+  listMessages: (params) => apiClient.get("/admin/contact-messages", { params }).then(unwrap),
+  setMessageStatus: (id, status) => apiClient.patch(`/admin/contact-messages/${id}`, { status }).then((r) => unwrap(r).message),
+  deleteMessage: (id) => apiClient.delete(`/admin/contact-messages/${id}`),
   listAuditLogs: (params) => apiClient.get("/admin/audit-logs", { params }).then(unwrap),
 };

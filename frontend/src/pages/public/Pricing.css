@@ -1,3 +1,8 @@
+/**
+ * FILE: src/pages/public/Pricing.css
+ * PURPOSE: Styles of Pricing. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: pages/public/Pricing.jsx.
+ */
 .ca-pricing__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -12,24 +17,6 @@
 
 .ca-pricing__name {
   font-size: var(--ca-text-lg);
-}
-
-.ca-pricing__price {
-  display: flex;
-  align-items: baseline;
-  gap: var(--ca-space-2);
-  margin-top: var(--ca-space-4);
-}
-
-.ca-pricing__amount {
-  font-size: var(--ca-text-4xl);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.ca-pricing__period {
-  font-size: var(--ca-text-sm);
-  color: var(--ca-text-muted);
 }
 
 .ca-pricing__desc {
@@ -60,7 +47,3 @@
   margin-top: 2px;
 }
 
-.ca-pricing__action {
-  width: 100%;
-  display: block;
-}

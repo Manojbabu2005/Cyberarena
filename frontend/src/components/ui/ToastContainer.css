@@ -1,3 +1,8 @@
+/**
+ * FILE: src/components/ui/ToastContainer.css
+ * PURPOSE: Styles of ToastContainer. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: components/ui/ToastContainer.jsx.
+ */
 .ca-toast-stack {
   position: fixed;
   right: var(--ca-space-5);

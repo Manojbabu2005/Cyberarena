@@ -5,22 +5,19 @@ TryHackMe — with its own design, features and architecture. Learners practise
 real security and networking skills inside controlled, isolated virtual labs
 from their browser.
 
-> **Status: Phases 1–9 implemented and tested. Next: Phase 10, final delivery.**
-> Real registration, e-mail verification, login, refresh-token rotation,
-> password reset, backend RBAC and admin user management are in place, plus
-> the course catalogue, learning paths, enrolment, lessons, quizzes,
-> progress tracking, a student dashboard built from real data, profiles with
-> pictures, in-app notifications and preferences, and a CTF system (challenges,
-> hints, server-side flag validation, points ledger, leaderboards, challenge
-> management), and virtual labs in isolated Docker containers with a browser
-> terminal, course authoring with review workflow, and dashboards, analytics
-> and CSV reports for instructors and admins, and badges, levels, verifiable
-> certificates, announcements and public learner profiles.
-> Nothing is deployed — all development is local. Test results and speed are in
-> [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md), the security review in
-> [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md).
-> See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for exact status and test results,
-> and [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.md) to run it.
+> **Status: all ten phases are implemented and tested on a local computer.**
+> Nothing is deployed, no e-mail is sent, and it is not ready for the public
+> internet. [PROJECT_STATUS](docs/PROJECT_STATUS.md) lists what is done, tested and
+> still open.
+
+**What it can do:** courses, learning paths and quizzes with progress · virtual Linux
+labs with a terminal in the browser · CTF challenges, points and leaderboards · badges
+and verifiable certificates · course, lab and challenge editors with a review workflow ·
+reports, user management and an audit log for admins.
+
+New here? Read [PROJECT_OVERVIEW](docs/PROJECT_OVERVIEW.md), then
+[DEVELOPMENT_SETUP](docs/DEVELOPMENT_SETUP.md). Want to learn from it? Start with
+[LEARNING_ROADMAP](docs/LEARNING_ROADMAP.md).
 
 ---
 
@@ -90,7 +87,6 @@ CyberArena/
         │   └── admin/          # Governance + analytics
         ├── store/              # Redux Toolkit slices (system, ui, auth)
         ├── services/           # Axios client + API services
-        ├── data/               # Example price plans for the Pricing page
         └── styles/             # tokens.css, global.css
 ```
 
@@ -107,8 +103,8 @@ CyberArena/
 - **Connectivity:** `vite.config.js` proxies `/api` to the Flask backend. The
   `BackendStatus` indicator calls the health endpoint via Axios and the Redux
   `systemSlice` to show live backend/database connectivity.
-- **Real data only:** every page uses the API. The one exception is the Pricing
-  page: its plans are examples and marked as such.
+- **Real data only:** every number comes from the API. The learner stories on the
+  home page are invented and labelled as sample content.
 
 ## Design System
 
@@ -121,68 +117,35 @@ Reusable primitives: `Button`, `Card`, `Badge`, `FormElements`, `Table`,
 
 ## Getting Started
 
-### 1. Backend
+You need Python 3.12+, Node.js 22.22+ or 24.15+ and Docker Desktop. The short version
+for PowerShell; explanations are in [DEVELOPMENT_SETUP](docs/DEVELOPMENT_SETUP.md):
 
-```bash
-cd backend
-python -m venv .venv
-.venv\Scripts\activate            # Windows (PowerShell)
-pip install -r requirements.txt
-```
+1. `Copy-Item .env.example .env`, then put your own random `SECRET_KEY` and `JWT_SECRET_KEY` in it
+2. `docker compose up -d postgres`
+3. In `backend`: create `.venv`, install `requirements.txt`, `flask --app run db upgrade`, `flask --app run create-admin …`, `python run.py`
+4. In `frontend`: `npm install`, `npm run dev`
+5. Open http://localhost:5173
 
-### 2. Database (Docker Compose)
-
-```bash
-cp .env.example .env
-docker compose up -d postgres
-```
-
-### 3. Run the backend
-
-```bash
-cd backend
-python run.py                     # http://localhost:5000
-```
-
-Check `/api/v1/health` and `/api/v1/health/db`.
-
-### 4. Run the frontend
-
-```bash
-cd frontend
-npm install
-npm run dev                       # http://localhost:5173
-```
-
-### Tests
-
-```bash
-cd backend
-pytest
-```
-
-```bash
-cd frontend
-npm test
-```
-
-PostgreSQL, container and speed tests: [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.md)
-section 6 and [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).
+Tests: `pytest` in `backend`, `npm test` in `frontend`. See [TESTING_GUIDE](docs/TESTING_GUIDE.md).
 
 ## Documentation
 
 | Read this | To learn about |
 | --------- | -------------- |
-| [DEVELOPMENT_SETUP](docs/DEVELOPMENT_SETUP.md) | Installing and running everything |
-| [PROJECT_STATUS](docs/PROJECT_STATUS.md) | What is done, tested and open |
+| [PROJECT_OVERVIEW](docs/PROJECT_OVERVIEW.md) | What it is, a five-minute demonstration |
+| [DEVELOPMENT_SETUP](docs/DEVELOPMENT_SETUP.md), [TROUBLESHOOTING](docs/TROUBLESHOOTING.md) | Installing, running, and what to do when it fails |
+| [PROJECT_STATUS](docs/PROJECT_STATUS.md) | What is done, tested and open; known limitations |
+| [COMPLETE_ARCHITECTURE](docs/COMPLETE_ARCHITECTURE.md), [FOLDER_STRUCTURE_GUIDE](docs/FOLDER_STRUCTURE_GUIDE.md) | How the parts work together, where things are |
+| [FRONTEND_GUIDE](docs/FRONTEND_GUIDE.md), [BACKEND_GUIDE](docs/BACKEND_GUIDE.md), [DATABASE_GUIDE](docs/DATABASE_GUIDE.md) | Each layer from the basics; backup and restore |
 | [API_DOCUMENTATION](docs/API_DOCUMENTATION.md) | Every endpoint |
 | [AUTHENTICATION_AND_RBAC](docs/AUTHENTICATION_AND_RBAC.md) | Login, tokens and roles |
 | [LEARNING_MANAGEMENT](docs/LEARNING_MANAGEMENT.md), [STUDENT_DASHBOARD](docs/STUDENT_DASHBOARD.md) | Courses, quizzes, progress |
 | [CTF_SYSTEM_GUIDE](docs/CTF_SYSTEM_GUIDE.md), [GAMIFICATION_GUIDE](docs/GAMIFICATION_GUIDE.md) | Challenges, points, badges, certificates |
 | [VIRTUAL_LAB_ARCHITECTURE](docs/VIRTUAL_LAB_ARCHITECTURE.md) | Lab containers and isolation |
 | [INSTRUCTOR_AND_ADMIN_GUIDE](docs/INSTRUCTOR_AND_ADMIN_GUIDE.md) | Authoring, review, reports |
-| [SECURITY_REVIEW](docs/SECURITY_REVIEW.md), [TESTING_REPORT](docs/TESTING_REPORT.md) | Security, tests and speed |
-| [LEARNING_PROGRESS](docs/LEARNING_PROGRESS.md) | Your study path |
+| [SECURITY_GUIDE](docs/SECURITY_GUIDE.md), [SECURITY_REVIEW](docs/SECURITY_REVIEW.md) | How it is protected; what was tested and is open |
+| [TESTING_GUIDE](docs/TESTING_GUIDE.md), [TESTING_REPORT](docs/TESTING_REPORT.md) | Writing tests; results and speed |
+| [LEARNING_ROADMAP](docs/LEARNING_ROADMAP.md), [LEARNING_PROGRESS](docs/LEARNING_PROGRESS.md) | The final learning guide and your progress |
 
 ## Security
 

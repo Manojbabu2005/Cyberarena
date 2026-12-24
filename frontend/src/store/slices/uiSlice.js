@@ -1,3 +1,9 @@
+/**
+ * FILE: src/store/slices/uiSlice.js
+ * PURPOSE: Redux state of the frame around the pages: sidebar open or collapsed, toasts.
+ * CONCEPT: `prepare` builds the payload (adds the id) so the reducer stays pure.
+ * USED BY: components/layout/AppHeader.jsx, components/layout/AppLayout.jsx, components/layout/Sidebar.jsx, components/ui/ToastContainer.jsx and 9 more.
+ */
 import { createSlice } from "@reduxjs/toolkit";
 
 let nextToastId = 1;

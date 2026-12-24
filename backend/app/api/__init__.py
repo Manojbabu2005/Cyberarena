@@ -18,6 +18,7 @@ from app.api.admin.routes import admin_bp
 from app.api.analytics.routes import analytics_bp
 from app.api.auth.routes import auth_bp
 from app.api.catalog.routes import catalog_bp
+from app.api.contact.routes import contact_bp
 from app.api.ctf.routes import ctf_bp
 from app.api.gamification.routes import gamification_bp
 from app.api.labs.routes import labs_bp
@@ -45,6 +46,7 @@ api_v1_bp.register_blueprint(manage_labs_bp)
 api_v1_bp.register_blueprint(analytics_bp)
 api_v1_bp.register_blueprint(gamification_bp)
 api_v1_bp.register_blueprint(manage_gamification_bp)
+api_v1_bp.register_blueprint(contact_bp)
 
 
 @api_v1_bp.get("")
@@ -54,7 +56,6 @@ def get_api_index():
         {
             "name": "CyberArena API",
             "version": "v1",
-            "phase": "gamification",
             "modules": {
                 "health": "/api/v1/health",
                 "auth": "/api/v1/auth",
@@ -68,8 +69,8 @@ def get_api_index():
                 "analytics": "/api/v1/analytics",
                 "learners": "/api/v1/learners",
                 "certificates": "/api/v1/certificates",
+                "contact": "/api/v1/contact",
             },
-            "planned_modules": [],
         },
         "CyberArena API v1",
     )

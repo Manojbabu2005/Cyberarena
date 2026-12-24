@@ -1,3 +1,7 @@
+/**
+ * FILE: src/components/analytics/Charts.test.jsx
+ * PURPOSE: Tests for the bar and line charts: values, empty data and the table view.
+ */
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { niceMax, toBuckets, TrendChart } from "./Charts";

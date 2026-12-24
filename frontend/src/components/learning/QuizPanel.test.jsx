@@ -1,3 +1,7 @@
+/**
+ * FILE: src/components/learning/QuizPanel.test.jsx
+ * PURPOSE: Tests taking a quiz: answering, submitting, and seeing the result.
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

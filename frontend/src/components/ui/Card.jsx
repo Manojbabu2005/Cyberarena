@@ -1,3 +1,9 @@
+/**
+ * FILE: src/components/ui/Card.jsx
+ * PURPOSE: White panel with optional header, title, description, content and footer parts.
+ * CardTitle is an <h2>, one level below the page title.
+ * USED BY: every page, through components/ui/index.js.
+ */
 import "./Card.css";
 
 export function Card({

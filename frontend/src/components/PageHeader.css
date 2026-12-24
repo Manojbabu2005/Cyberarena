@@ -1,3 +1,8 @@
+/**
+ * FILE: src/components/PageHeader.css
+ * PURPOSE: Styles of PageHeader. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: components/PageHeader.jsx, pages/student/ChallengeDetail.jsx, pages/student/LabDetails.jsx.
+ */
 .ca-page-header__eyebrow {
   font-size: var(--ca-text-xs);
   font-weight: 700;

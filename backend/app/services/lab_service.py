@@ -227,6 +227,12 @@ def finish_stopping(session: LabSession, actor_id=None) -> bool:
             session.user_id, NotificationType.LAB_COMPLETED, f"Lab completed: {session.lab.title}",
             f"You solved all {total} tasks.", f"/app/labs/{session.lab.slug}/results",
         )
+    elif final == S.EXPIRED:
+        why = "The time limit was reached." if session.end_reason == "time_limit" else "There was no activity for a while."
+        notification_service.notify(
+            session.user_id, NotificationType.LAB_EXPIRED, f"Lab ended: {session.lab.title}"[:160],
+            f"{why} You solved {solved} of {total} tasks. You can start it again.", f"/app/labs/{session.lab.slug}/results",
+        )
     db.session.commit()
     if final == S.COMPLETED:
         achievement_service.award(session.user_id)

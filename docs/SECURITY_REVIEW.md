@@ -1,4 +1,4 @@
-# Security review (Phase 9, 2026-12-24)
+# Security review (Phase 9, 2026-12-24; additions of Phase 10 at the end of section 2)
 
 What protects CyberArena, how each protection was tested, and what is still
 open. "Tested" means a test or a check was run and passed, not that the code
@@ -40,7 +40,12 @@ by an independent person.
 | Resource exhaustion | Limits per user and per platform for labs, terminals and requests | `test_labs.py`, `test_lab_terminal.py`, six real labs started at once |
 | Error messages | No internal details | `test_unexpected_errors_reveal_nothing` |
 
-Static analysis (Bandit): 0 high. 2 medium, both checked and harmless (a
+**Phase 10:** the new public contact form accepts only known fields, is limited to 5
+messages per minute and 30 per hour per IP address, and shows its text without HTML.
+Only admins can read messages (`test_contact.py`, browser). The notification to
+admins contains no personal data.
+
+Static analysis (Bandit, Phase 9): 0 high. 2 medium, both checked and harmless (a
 `/tmp` path *inside* the lab container and a quiz text). 9 low.
 
 ## 3. Rules when you add something
@@ -62,4 +67,6 @@ Static analysis (Bandit): 0 high. 2 medium, both checked and harmless (a
 | Uploaded lesson files open without login if you know the random address | A shared link keeps working | Signed links |
 | No second factor (MFA) | A stolen password is enough | MFA, at least for admins |
 | Expired refresh tokens stay in the database | Table grows; they cannot be used | A cleanup job |
+| The contact form has no spam filter | Somebody with many addresses can fill the inbox | Spam check, automatic deletion after some months |
+| A learner cannot export or delete their own account | Required by law in many countries for a public service | Both functions |
 | E-mail is only printed to the terminal | No real verification or reset | An SMTP account |

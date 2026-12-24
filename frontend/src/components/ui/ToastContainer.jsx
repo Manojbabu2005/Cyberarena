@@ -1,3 +1,9 @@
+/**
+ * FILE: src/components/ui/ToastContainer.jsx
+ * PURPOSE: Shows short messages from uiSlice and removes them after 4.5 seconds.
+ * CONCEPT: any component can dispatch pushToast(); only this one draws it.
+ * USED BY: every page, through components/ui/index.js.
+ */
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { X } from "lucide-react";

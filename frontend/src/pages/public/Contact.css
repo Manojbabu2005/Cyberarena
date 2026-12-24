@@ -1,3 +1,8 @@
+/**
+ * FILE: src/pages/public/Contact.css
+ * PURPOSE: Styles of Contact. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: pages/public/Contact.jsx.
+ */
 .ca-contact__grid {
   display: grid;
   grid-template-columns: 0.8fr 1.2fr;
@@ -11,35 +16,6 @@
   gap: var(--ca-space-4);
 }
 
-.ca-contact__info-item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--ca-space-3);
-}
-
-.ca-contact__info-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--ca-radius-md);
-  background: var(--ca-primary-50);
-  color: var(--ca-primary-600);
-  flex-shrink: 0;
-}
-
-.ca-contact__info-label {
-  font-size: var(--ca-text-xs);
-  color: var(--ca-text-muted);
-  font-weight: 600;
-}
-
-.ca-contact__info-value {
-  font-weight: 600;
-  color: var(--ca-text-primary);
-}
-
 .ca-contact__form {
   display: flex;
   flex-direction: column;
@@ -50,4 +26,7 @@
   .ca-contact__grid {
     grid-template-columns: 1fr;
   }
+}
+.ca-contact__info p {
+  margin: 0;
 }

@@ -1,3 +1,7 @@
+/**
+ * FILE: src/pages/student/MyProfile.test.jsx
+ * PURPOSE: Tests for editing the profile and its picture.
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

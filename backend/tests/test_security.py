@@ -27,6 +27,7 @@ PUBLIC = {
     "api_v1.auth.forgot_password", "api_v1.auth.reset_password",
     "api_v1.auth.refresh", "api_v1.auth.logout",  # cookie + CSRF header instead of a token
     "api_v1.catalog.categories", "api_v1.catalog.courses", "api_v1.catalog.course", "api_v1.catalog.paths", "api_v1.catalog.path",
+    "api_v1.catalog.stats", "api_v1.contact.send_message",
     "api_v1.gamification.verify_certificate", "api_v1.media.avatar", "api_v1.media.content_file",
     "api_v1.labs.terminal",  # WebSocket: authenticated by a single-use ticket (test_lab_terminal.py)
 }

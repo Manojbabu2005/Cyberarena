@@ -1,3 +1,8 @@
+/**
+ * FILE: src/pages/auth/AuthShell.jsx
+ * PURPOSE: Centred card around the login, register and password pages.
+ * USED BY: pages/auth/ForgotPassword.jsx, pages/auth/Login.jsx, pages/auth/Register.jsx, pages/auth/ResetPassword.jsx and 1 more.
+ */
 import { Link } from "react-router-dom";
 
 import { Logo } from "../../components/Logo";

@@ -1,3 +1,10 @@
+"""
+FILE: app/services/health_service.py
+
+PURPOSE:
+    Checks whether the database answers. api/health/routes.py uses it for
+    /health and /health/db; the pill in the web page header shows the result.
+"""
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 

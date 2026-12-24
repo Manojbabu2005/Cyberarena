@@ -27,6 +27,7 @@ from app.models.learning import (
     QuizOption,
     path_courses,
 )
+from app.models.contact import ContactMessage, ContactStatus, ContactSubject
 from app.models.ctf import (
     Challenge,
     ChallengeHint,
@@ -65,6 +66,7 @@ __all__ = [
     "LearningPath", "Lesson", "LessonProgress", "LessonResource", "Module", "PathEnrollment",
     "Question", "QuestionType", "Quiz", "QuizAttempt", "QuizOption", "path_courses",
     "AuditLog",
+    "ContactMessage", "ContactStatus", "ContactSubject",
     "Challenge", "ChallengeHint", "ChallengeSubmission", "CtfCategory", "HintUnlock", "PointsTransaction",
     "Lab", "LabCategory", "LabMachine", "LabSession", "LabSessionEvent", "LabSessionStatus",
     "LabTask", "LabTaskAttempt", "LabTerminalTicket",

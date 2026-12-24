@@ -1,3 +1,9 @@
+/**
+ * FILE: src/pages/public/About.jsx
+ * PURPOSE: Static page: mission, vision, learning philosophy, objectives and
+ * methodology. Describe only what the platform really does.
+ * USED BY: App.jsx (route "/about").
+ */
 import { Link } from "react-router-dom";
 import { ArrowRight, ShieldCheck, Target, Users } from "lucide-react";
 
@@ -22,6 +28,20 @@ const VALUES = [
     title: "Built for educators",
     text: "Instructors and admins get the tools to author content and understand how cohorts are learning.",
   },
+];
+
+const OBJECTIVES = [
+  "Understand how Linux, networks and web applications work before defending them.",
+  "Read logs and evidence, and explain what happened.",
+  "Practise in a lab until a task works without the hints.",
+  "Know the law: test only systems you are allowed to test.",
+];
+
+const METHOD = [
+  ["Learn", "Short lessons explain one idea at a time, with examples."],
+  ["Check", "A quiz shows what you understood and explains the answers afterwards."],
+  ["Practise", "A virtual lab or challenge asks you to use the idea yourself."],
+  ["Review", "Your progress, results and points show what to repeat."],
 ];
 
 export function About() {
@@ -60,10 +80,29 @@ export function About() {
         })}
       </div>
 
+      <div className="ca-grid ca-grid-2">
+        <section>
+          <h2 className="ca-about__h2">Our vision</h2>
+          <p className="ca-about__text">Anyone with a browser can learn to defend computer systems, without expensive equipment and without putting others at risk.</p>
+        </section>
+        <section>
+          <h2 className="ca-about__h2">Learning philosophy</h2>
+          <p className="ca-about__text">You learn security by doing. Mistakes are part of it, so a lab can be reset at any time, and a wrong answer costs nothing but another try.</p>
+        </section>
+        <section>
+          <h2 className="ca-about__h2">Learning objectives</h2>
+          <ul className="ca-about__text">{OBJECTIVES.map((o) => <li key={o}>{o}</li>)}</ul>
+        </section>
+        <section>
+          <h2 className="ca-about__h2">How we teach</h2>
+          <ol className="ca-about__text">{METHOD.map(([step, text]) => <li key={step}><strong>{step}.</strong> {text}</li>)}</ol>
+        </section>
+      </div>
+
       <div className="ca-about__cta">
         <div>
           <h2 className="ca-about__cta-title">Learn about our learning paths</h2>
-          <p className="ca-about__cta-sub">Explore the guided tracks designed to take you from beginner to specialist.</p>
+          <p className="ca-about__cta-sub">Explore the guided tracks designed to take you step by step from the basics.</p>
         </div>
         <Link to="/learning-paths">
           <Button size="lg">

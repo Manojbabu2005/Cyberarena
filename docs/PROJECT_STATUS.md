@@ -2,7 +2,7 @@
 
 > Statuses: NOT STARTED · IN PROGRESS · IMPLEMENTED · TESTING · VERIFIED · BLOCKED
 > A feature is only marked **VERIFIED** after its tests were actually run and passed.
-> Last updated: 2026-12-24 (branch `phase-9-hardening`).
+> Last updated: 2026-12-24 (branch `phase-10-final-delivery`).
 
 ---
 
@@ -68,7 +68,7 @@
 | 7 Instructor & admin | VERIFIED | See section 3f. Role permissions and the content workflow tested by automated tests and in the browser. |
 | 8 Gamification | VERIFIED | See section 3g. Awards and statistics come from saved events only; tested on SQLite, PostgreSQL and in the browser. |
 | 9 Testing & hardening | VERIFIED | See section 3h, `SECURITY_REVIEW.md` and `TESTING_REPORT.md`. For local use; not ready for the public internet. |
-| 10 Final delivery | NOT STARTED | |
+| 10 Final delivery | VERIFIED | See section 3i and "Known limitations" (section 5). Local use only; nothing deployed. |
 
 ---
 
@@ -353,6 +353,30 @@ Removed: `Placeholder.jsx` and `PlaceholderSection`, because no page is a placeh
 
 Speed, labs, accessibility and everything that was *not* tested: [TESTING_REPORT.md](TESTING_REPORT.md).
 
+## 3i. Phase 10 — Final delivery
+
+The comparison with the specification showed that some public pages only *looked* finished.
+
+| Feature | Status | Verified by |
+| ------- | ------ | ----------- |
+| Contact form that really stores messages; admin inbox | VERIFIED | `test_contact.py`, `PublicPages.test.jsx`, browser. Before, it said "received" and threw the message away |
+| Home page: counted numbers, categories, reasons, labelled sample stories | VERIFIED | same tests, browser. Before, the numbers were invented |
+| Pricing: free, no invented plans | VERIFIED | same tests, browser |
+| About: vision, philosophy, objectives, method; footer without placeholder links | VERIFIED | browser |
+| Notification when a lab ends because of time | VERIFIED | `test_contact.py`, browser session with a real container |
+| The frontend reads the `.env` in the project folder | VERIFIED | fresh installation on other ports |
+| Ten missing guides, headers in 61 files | VERIFIED | `test_documentation.py` checks headers, routes, settings, links |
+| Fresh installation; backup and restore | VERIFIED | [TESTING_REPORT](TESTING_REPORT.md) section 1 |
+| Deployment, monitoring | NOT STARTED | Plan only, in [COMPLETE_ARCHITECTURE](COMPLETE_ARCHITECTURE.md) section 6 |
+
+Migration `c4a1d7e20b95` (table `contact_messages`). No new dependencies.
+Removed: `mockPreviewData.js`, the last file with invented data.
+
+Test results: [TESTING_REPORT.md](TESTING_REPORT.md) section 1. No test failed in the final run.
+
+Not clicked in the browser: deleting a contact message (covered by automated tests).
+Not repeated in this phase: the load test and the accessibility check of unchanged pages.
+
 ## 4. Test report: PostgreSQL 16 (2026-12-23, Phases 1–6)
 
 The feature tables above show the status at the end of each phase; this run
@@ -430,7 +454,24 @@ settings UI automated tests.
 
 ---
 
-## 5. Next recommended task
+## 5. Known limitations
 
-1. Phase 10 — Final delivery.
-2. Before any public launch: the open points in `SECURITY_REVIEW.md` section 4.
+| Limitation | Meaning | Next step |
+| ---------- | ------- | --------- |
+| Not for the public internet | Development server, limits in memory, labs share the kernel | [SECURITY_REVIEW](SECURITY_REVIEW.md) section 4 |
+| No e-mail is sent | Verification and reset links appear in the backend terminal | An SMTP account and code for it |
+| Notifications appear with a delay | The page asks regularly; there is no push | WebSocket or server-sent events |
+| Admins cannot change platform settings on a page | The specification lists it. Settings are in `.env` and need a restart | A settings table; never for secrets |
+| No data export, no self-service account deletion | An admin can deactivate an account | Needed for a public service |
+| Little content | 2 sample courses, 6 challenges, 3 labs; 12 lab categories exist | Write more in the editors; new machines need code |
+| No PDF reports | CSV only | |
+| A name on a certificate cannot be corrected | It is a copy on purpose | Revoke it |
+| No second login factor | | Before a launch, at least for admins |
+| Tested in one browser type on one computer | No real phone, no screen reader | |
+| Limits of single areas | In their guides, for example [CTF_SYSTEM_GUIDE](CTF_SYSTEM_GUIDE.md) section 7 | |
+
+## 6. Next recommended task
+
+1. Study the project with [LEARNING_ROADMAP](LEARNING_ROADMAP.md) and practise the demonstration.
+2. Add your own courses and labs.
+3. Only if you decide to publish it: the list in [COMPLETE_ARCHITECTURE](COMPLETE_ARCHITECTURE.md) section 6.

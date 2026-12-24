@@ -1,3 +1,9 @@
+/**
+ * FILE: src/components/ui/Button.jsx
+ * PURPOSE: The one button of the app. type is "button" by default, so it never submits a
+ * form by accident; pass type="submit" for that. Other props go to <button>.
+ * USED BY: every page, through components/ui/index.js.
+ */
 import "./Button.css";
 
 export function Button({

@@ -1,3 +1,8 @@
+/**
+ * FILE: src/components/layout/Sidebar.css
+ * PURPOSE: Styles of Sidebar. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: components/layout/Sidebar.jsx.
+ */
 .ca-sidebar {
   position: fixed;
   top: 0;

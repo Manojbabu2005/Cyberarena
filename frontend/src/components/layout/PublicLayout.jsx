@@ -1,12 +1,20 @@
+/**
+ * FILE: src/components/layout/PublicLayout.jsx
+ * PURPOSE: Frame of every page that needs no login: header with navigation
+ * (and a drawer on small screens), the page itself, and the footer.
+ * USED BY: App.jsx. The page is rendered through RoutedPage (focus, errors).
+ */
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Github, Linkedin, Mail, Menu, X } from "lucide-react";
+import { Github, Mail, Menu, X } from "lucide-react";
 
 import { BackendStatus } from "../BackendStatus";
 import { Button } from "../ui";
 import { Logo } from "../Logo";
 import { RoutedPage, SkipLink } from "./RoutedPage";
 import "./PublicLayout.css";
+
+const SOURCE_URL = "https://github.com/Manojbabu2005/Cyberarena";
 
 const PUBLIC_NAV = [
   { to: "/", label: "Home", end: true },
@@ -90,7 +98,7 @@ export function PublicLayout() {
               <div className="ca-public__mobile-actions">
                 <Link to="/app/student" onClick={() => setMobileMenuOpen(false)}>
                   <Button variant="outline" size="sm" fullWidth>
-                    Workspace Preview
+                    My workspace
                   </Button>
                 </Link>
                 <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
@@ -129,11 +137,11 @@ export function PublicLayout() {
             <Link to="/courses">Courses</Link>
             <Link to="/pricing">Pricing</Link>
             <Link to="/certificates">Check a certificate</Link>
-            <Link to="/app/student">Workspace Preview</Link>
+            <Link to="/app/student">My workspace</Link>
           </div>
 
           <div className="ca-public__footer-col">
-            <h2 className="ca-public__footer-title">Company</h2>
+            <h2 className="ca-public__footer-title">Project</h2>
             <Link to="/about">About</Link>
             <Link to="/contact">Contact Us</Link>
             <Link to="/login">Log in</Link>
@@ -142,15 +150,12 @@ export function PublicLayout() {
           <div className="ca-public__footer-col">
             <h2 className="ca-public__footer-title">Connect</h2>
             <div className="ca-public__footer-social">
-              <a href="https://github.com" target="_blank" rel="noreferrer" aria-label="GitHub">
+              <a href={SOURCE_URL} target="_blank" rel="noreferrer" aria-label="Source code on GitHub">
                 <Github size={18} />
               </a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" aria-label="LinkedIn">
-                <Linkedin size={18} />
-              </a>
-              <a href="mailto:hello@cyberarena.local" aria-label="Email">
+              <Link to="/contact" aria-label="Send us a message">
                 <Mail size={18} />
-              </a>
+              </Link>
             </div>
           </div>
         </div>

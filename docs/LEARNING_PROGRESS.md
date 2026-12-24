@@ -1,5 +1,8 @@
 # Learning progress
 
+Start with [LEARNING_ROADMAP](LEARNING_ROADMAP.md); record here what you have done.
+Change NOT STARTED to DONE yourself.
+
 ## Concepts introduced
 
 | Session | Level | Concepts |
@@ -16,12 +19,21 @@
 | 2026-12-22 (Phase 5) | Beginner | What a CTF is, Base64 vs encryption, ROT13, reading SSH logs, subnet sizes, octal permissions, file signatures (the sample challenges) |
 | | Intermediate | Hashing secrets you must check but never show (flags like passwords), append-only ledgers, rate limiting per user vs per IP, leaderboard ranking and tie-breaks |
 | | Advanced | Database constraints as the last line of defence against races (unique ledger rows), preventing point farming, write-only fields in an API, review workflows shared across content types, off-canvas navigation on small screens |
+| 2026-12-23 (Phase 6) | Beginner | What a container and an image are, private IP addresses, basic Linux commands |
+| | Intermediate | WebSocket vs HTTP, session states, background cleanup, fake objects in tests |
+| | Advanced | Linux capabilities, read-only file systems, internal networks, single-use tickets, why the kernel is a shared risk |
 | 2026-12-24 (Phase 7) | Beginner | Rates and averages, why "no data" is not 0 %, CSV files |
 | | Intermediate | `GROUP BY` and outer joins for reports, period filters, one component used by two roles, unsaved-changes handling, keyboard-friendly reordering and charts |
 | | Advanced | Row locks against edit-while-submitting, stale-client detection (409), detecting file types by content, CSV injection, limiting personal data in analytics |
+| 2026-12-24 (Phase 8) | Beginner | Badges and levels as rules about counted events, certificate codes |
+| | Intermediate | Rewards after the commit, catching up missed awards, choosing the recipients of an announcement |
+| | Advanced | Awarding exactly once under parallel requests, retention groups, privacy of public profiles |
 | 2026-12-24 (Phase 9) | Beginner | What a security advisory is, response time and median vs 95th percentile, keyboard navigation |
 | | Intermediate | N+1 queries, eager and lazy loading, code splitting, error boundaries, focus management, colour contrast |
 | | Advanced | Content Security Policy, testing a rule over every route, load testing and its limits, connection pools, advisory locks for "count, then take" |
+| 2026-12-24 (Phase 10) | Beginner | Backup and restore, reading an ER diagram, what a header comment is for |
+| | Intermediate | Following one form through every layer (contact form), environment files and which values reach the browser |
+| | Advanced | Testing documentation automatically, planning a deployment, honest reporting of limits |
 
 ## Files to study, in order
 
@@ -88,6 +100,12 @@ Phase 9:
 38. `backend/app/services/lab_service.py`, `start_session` — why the lock comes before the count.
 39. `frontend/src/components/ui/Modal.jsx` and `components/layout/RouteEffects.jsx` — where the keyboard focus goes.
 
+Phase 10:
+
+40. `docs/LEARNING_ROADMAP.md` — the plan for studying everything above.
+41. `backend/app/services/contact_service.py` and its neighbours — the smallest complete feature.
+42. `backend/tests/test_documentation.py` — documents that cannot become outdated unnoticed.
+
 ## Exercises
 
 | Exercise | Status |
@@ -100,6 +118,9 @@ Phase 9:
 | Exercises 1–5 in `VIRTUAL_LAB_ARCHITECTURE.md` §8 | NOT STARTED |
 | Exercises 1–5 in `INSTRUCTOR_AND_ADMIN_GUIDE.md` §6 | NOT STARTED |
 | Exercises 1–5 in `GAMIFICATION_GUIDE.md` §9 | NOT STARTED |
+| Exercises in the frontend, backend, database, security and testing guides | NOT STARTED |
+| Back up the database and restore it under another name (`DATABASE_GUIDE.md` §6) | NOT STARTED |
+| Give the five-minute demonstration twice without an error | NOT STARTED |
 | Remove `@auth_required` from one route and see which test fails; put it back | NOT STARTED |
 | Use the site for five minutes without a mouse | NOT STARTED |
 | Complete the three sample labs without hints | NOT STARTED |

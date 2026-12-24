@@ -13,7 +13,6 @@ import { CourseCard } from "../../components/learning/CourseCard";
 import { CourseCatalog } from "../../components/learning/CourseCatalog";
 import { learning } from "../../services/learningService";
 import { useAsync } from "../../hooks/useAsync";
-import "../public/Catalog.css";
 import "../../components/learning/Learning.css";
 
 export function StudentCourses() {

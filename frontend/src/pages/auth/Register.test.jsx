@@ -1,3 +1,7 @@
+/**
+ * FILE: src/pages/auth/Register.test.jsx
+ * PURPOSE: Tests for registration: password rules, server errors, success message.
+ */
 import { describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

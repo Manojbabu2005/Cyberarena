@@ -1,3 +1,8 @@
+/**
+ * FILE: src/pages/student/Notifications.css
+ * PURPOSE: Styles of Notifications. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: pages/student/Notifications.jsx.
+ */
 .ca-notif-tabs { display: flex; gap: var(--ca-space-2); }
 .ca-notif-tab { padding: 6px 14px; border: 1px solid var(--ca-border); border-radius: 999px; background: var(--ca-bg-surface); color: var(--ca-text-secondary); font: inherit; font-size: 0.875rem; cursor: pointer; }
 .ca-notif-tab--active { background: var(--ca-primary-600); border-color: var(--ca-primary-600); color: #fff; }

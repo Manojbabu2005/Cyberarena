@@ -1,3 +1,8 @@
+/**
+ * FILE: src/components/Logo.jsx
+ * PURPOSE: The CyberArena mark and name. size="sm" is for the footer.
+ * USED BY: components/layout/PublicLayout.jsx, components/layout/Sidebar.jsx, pages/auth/AuthShell.jsx, pages/public/CertificatePage.jsx.
+ */
 import { ShieldCheck } from "lucide-react";
 import "./Logo.css";
 

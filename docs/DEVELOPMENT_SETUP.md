@@ -162,6 +162,17 @@ Open http://localhost:4173 while the backend runs. This build has the Content
 Security Policy; the development server does not. Check here when you add an
 external font, picture host or script.
 
+### Other ports
+
+Another program uses port 5000 or 5432? Change `BACKEND_PORT` **and**
+`VITE_BACKEND_PROXY_TARGET`, or `POSTGRES_PORT` **and** the port in `DATABASE_URL`, in
+the same `.env`, then restart. Since Phase 10 the frontend reads this file too;
+before, it ignored it.
+
+### After pulling Phase 10
+
+Run `flask --app run db upgrade` once: there is a new table for contact messages.
+
 ### After pulling Phase 9
 
 Several packages were upgraded. Run `pip install -r requirements.txt` in
@@ -176,5 +187,6 @@ flask --app run db migrate -m "describe the change"
 flask --app run db upgrade
 ```
 
+More, including backup and restore: `docs/DATABASE_GUIDE.md`.
 Always open and review the generated file in `backend/migrations/versions/`
 before upgrading. Never drop and recreate the database to "fix" a migration.

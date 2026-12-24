@@ -1,3 +1,8 @@
+/**
+ * FILE: src/components/ui/StatCard.css
+ * PURPOSE: Styles of StatCard. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: components/ui/StatCard.jsx.
+ */
 .ca-stat-card {
   background-color: var(--ca-bg-surface);
   border: 1px solid var(--ca-border);

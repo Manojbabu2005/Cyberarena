@@ -1,3 +1,8 @@
+/**
+ * FILE: src/pages/student/MyProfile.css
+ * PURPOSE: Styles of MyProfile. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: pages/student/LearnerProfile.jsx, pages/student/MyProfile.jsx.
+ */
 .ca-profile-head { display: flex; gap: var(--ca-space-6, 24px); align-items: flex-start; }
 .ca-profile-head__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .ca-profile-name { margin: 0; font-size: 1.4rem; color: var(--ca-text-primary); }

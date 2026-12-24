@@ -1,3 +1,7 @@
+/**
+ * FILE: src/pages/student/CourseDetails.test.jsx
+ * PURPOSE: Tests for the course page: syllabus, enrolment, progress.
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

@@ -1,3 +1,8 @@
+/**
+ * FILE: src/components/ui/Table.css
+ * PURPOSE: Styles of Table. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: components/analytics/Retention.jsx, components/ui/Table.jsx.
+ */
 .ca-table-wrap {
   width: 100%;
   overflow-x: auto;

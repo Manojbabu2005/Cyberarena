@@ -11,7 +11,6 @@ import { Alert, EmptyState, Input, Select, Spinner } from "../../components/ui";
 import { PathCard } from "../../components/learning/PathCard";
 import { DIFFICULTIES, catalog } from "../../services/learningService";
 import { useAsync } from "../../hooks/useAsync";
-import "./Catalog.css";
 import "../../components/learning/Learning.css";
 
 export function LearningPaths({ area = "public" }) {

@@ -1,3 +1,8 @@
+/**
+ * FILE: src/components/layout/AppLayout.css
+ * PURPOSE: Styles of AppLayout. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: components/layout/AppLayout.jsx.
+ */
 .ca-app {
   display: flex;
   min-height: 100vh;

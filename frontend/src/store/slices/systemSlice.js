@@ -1,3 +1,9 @@
+/**
+ * FILE: src/store/slices/systemSlice.js
+ * PURPOSE: Redux state about the server itself: is the API reachable, is its database up.
+ * FLOW: checkBackendConnectivity() -> healthService -> pending/fulfilled/rejected.
+ * USED BY: components/BackendStatus.jsx, store/index.js.
+ */
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { fetchApiHealth } from "../../services/healthService";
 

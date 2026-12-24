@@ -12,6 +12,8 @@
  *   still be blocked. The dev server needs inline scripts, so it has none.
  *   Try it with `npm run build` and `npm run preview`.
  */
+import { fileURLToPath } from "node:url";
+
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 
@@ -36,11 +38,15 @@ function contentSecurityPolicy(apiBase = "") {
   };
 }
 
+// The one .env file is in the repository root. Only VITE_* values reach the browser.
+const ENV_DIR = fileURLToPath(new URL("..", import.meta.url));
+
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), "");
+  const env = loadEnv(mode, ENV_DIR, "");
   const proxyTarget = env.VITE_BACKEND_PROXY_TARGET || "http://localhost:5000";
 
   return {
+    envDir: ENV_DIR,
     plugins: [react(), contentSecurityPolicy(env.VITE_API_BASE_URL)],
     test: {
       environment: "jsdom",

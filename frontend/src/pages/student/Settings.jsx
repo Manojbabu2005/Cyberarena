@@ -8,7 +8,8 @@
  *   Preferences (Phase 4):
  *     * notifications    -> GET/PUT /me/notification-preferences
  *     * privacy          -> PATCH /me/profile {is_public, show_on_leaderboard}
- *   Data export and account deletion are not implemented yet (Phase 9).
+ *   Data export and account deletion are not implemented; an admin can
+ *   deactivate an account (docs/PROJECT_STATUS.md, known limitations).
  */
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";

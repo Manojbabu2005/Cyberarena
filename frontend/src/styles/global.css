@@ -1,3 +1,9 @@
+/**
+ * FILE: src/styles/global.css
+ * PURPOSE: Base styles for the whole app: reset, text, links, containers, grids.
+ * Colours and sizes come from tokens.css; change them there.
+ * USED BY: main.jsx.
+ */
 *,
 *::before,
 *::after {

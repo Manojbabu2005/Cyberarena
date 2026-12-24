@@ -4,7 +4,6 @@
  */
 import { PageHeader } from "../../components/PageHeader";
 import { CourseCatalog } from "../../components/learning/CourseCatalog";
-import "./Catalog.css";
 
 export function Courses() {
   return (

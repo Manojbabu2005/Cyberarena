@@ -24,6 +24,7 @@ import { Syllabus } from "../../components/learning/Syllabus";
 import { learning } from "../../services/learningService";
 import { useAsync } from "../../hooks/useAsync";
 import "../../components/learning/Learning.css";
+import "../../components/learning/Catalog.css";
 
 export function WorkspaceHome() {
   const { data: resume, error, loading } = useAsync(() => learning.resume(), []);

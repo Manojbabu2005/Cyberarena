@@ -11,6 +11,7 @@ import { BookOpen, Clock, HelpCircle } from "lucide-react";
 
 import { Badge, Card, CardDescription, CardFooter, CardHeader, CardTitle, ProgressBar } from "../ui";
 import { formatMinutes } from "../../services/learningService";
+import "./Catalog.css";
 
 export const difficultyVariant = { beginner: "success", intermediate: "warning", advanced: "danger" };
 

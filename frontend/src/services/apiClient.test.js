@@ -1,3 +1,8 @@
+/**
+ * FILE: src/services/apiClient.test.js
+ * PURPOSE: Tests the API client: the token header, one shared refresh for several
+ * expired requests, and readable error objects.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import apiClient, { getAccessToken, registerSessionHandlers, setAccessToken } from "./apiClient";
 

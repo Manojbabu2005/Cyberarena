@@ -1,3 +1,7 @@
+/**
+ * FILE: src/pages/shared/ChallengeManagement.test.jsx
+ * PURPOSE: Tests for the challenge editor used by instructors and admins.
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

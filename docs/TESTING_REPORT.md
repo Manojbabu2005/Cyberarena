@@ -1,23 +1,44 @@
-# Testing report (Phase 9, 2026-12-24)
+# Testing report (Phases 9 and 10, 2026-12-24)
 
 Computer: Intel Core i3-1305U (5 cores, 6 threads), 8 GB RAM,
 Windows 11, with Docker Desktop running on the same machine. PostgreSQL 16 in Docker.
 
-## 1. Results
+## 1. Results (final run, Phase 10)
 
 | Suite | Result |
 | ----- | ------ |
-| Backend on SQLite | **253 passed**, 10 skipped (they need PostgreSQL) |
-| Backend on PostgreSQL 16, the whole suite | **263 passed**. After the last lab fix the lab and concurrency tests (45) were repeated, the rest was not |
+| Backend on SQLite | **262 passed**, 10 skipped (they need PostgreSQL) |
+| Backend on PostgreSQL 16, everything except the container tests | **272 passed**, none skipped |
 | Lab isolation with real containers (`test_lab_docker.py`) | **12 passed** |
-| Frontend (Vitest) | **119 passed** (26 files), no stray errors; production build successful |
+| Frontend (Vitest) | **127 passed** (27 files); production build successful |
 | Dependency audits (`pip-audit`, `npm audit`) | 0 known vulnerabilities |
+
+### Fresh installation (Phase 10)
+
+The files of the project were copied to an empty folder and set up with the commands of
+[DEVELOPMENT_SETUP](DEVELOPMENT_SETUP.md), with a new PostgreSQL container on another port.
+
+| Step | Result |
+| ---- | ------ |
+| `pip install`, `npm ci` | success |
+| Migrations: up, one back, up; down to empty, up again; `db check` | success, no difference to the models |
+| First admin, sample content, badges, lab image | success (Docker reused stored image layers) |
+| Browser: contact form → admin inbox → handled; start a lab, use the terminal, let the time run out | success; container removed, learner notified |
+| Production build with its Content Security Policy | 7 pages without a violation, no page wider than a 375 px screen |
+| axe-core on the 4 changed public pages, the catalogue and the admin inbox | 0 problems |
+| Backup and restore ([DATABASE_GUIDE](DATABASE_GUIDE.md) section 6) | 42 tables, 142 rows, identical |
+
+Not the same as a new computer: Python, Node.js and Docker were already installed,
+and `docker compose up` itself was not run, to leave the existing database container alone.
+
+Found and fixed by this: the frontend ignored `.env`, so another backend port did not
+work; course cards on the home page had no styling until the catalogue had been opened.
 
 Release acceptance (spec: "no known critical security issues remain, and all
 release acceptance tests pass"): fulfilled for local use. The limits are listed
 in [SECURITY_REVIEW.md](SECURITY_REVIEW.md) section 4.
 
-## 2. Load test
+## 2. Load test (Phase 9)
 
 `tools/load_test.py`, PostgreSQL with 2,000 learners and more than 40 courses,
 100 learners logged in at the same time. Server, database and the simulated
@@ -54,7 +75,7 @@ needs several server processes (a WSGI server) and Redis, not planned locally.
 * Some lists sent one extra query per row (the "N+1 problem"). `tests/test_query_count.py` now fails if a page's number of queries grows with its data.
 * 15 database connections were too few for 100 learners (the two errors). Now 30, adjustable with `DB_POOL_SIZE` and `DB_MAX_OVERFLOW`.
 
-## 3. Labs
+## 3. Labs (Phase 9)
 
 Six learners started the two-machine network lab at the same moment, limit 4:
 
@@ -71,7 +92,7 @@ The first run found a bug: all six were refused (fixed, see the security
 review). Only idle labs were measured. The limit of 4 stays, because four
 labs of two machines may use up to 1 GB of memory and 4 CPU cores.
 
-## 4. Accessibility
+## 4. Accessibility (Phase 9)
 
 axe-core in a real browser, including colour contrast: 49 pages (public, login,
 learner, instructor, admin and lab workspace), most of them also at 375 px width.

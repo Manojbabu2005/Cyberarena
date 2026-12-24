@@ -1,2 +1,7 @@
+/**
+ * FILE: src/components/ui/Avatar.css
+ * PURPOSE: Styles of Avatar. Class names start with "ca-"; colours and spacing are tokens.
+ * USED BY: components/ui/Avatar.jsx.
+ */
 .ca-avatar { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: var(--ca-radius-full); object-fit: cover; background: var(--ca-bg-muted); }
 .ca-avatar--initials { background: linear-gradient(135deg, var(--ca-primary-500), var(--ca-primary-700)); color: #fff; font-weight: 700; }

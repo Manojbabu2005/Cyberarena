@@ -1,3 +1,10 @@
+/**
+ * FILE: src/components/BackendStatus.jsx
+ * PURPOSE: Small pill that shows whether the API and its database answer. It asks once and
+ * again when clicked; systemSlice keeps the answer.
+ * UNDERSTAND FIRST: it reports the health endpoint only, not every feature.
+ * USED BY: components/layout/AppHeader.jsx, components/layout/PublicLayout.jsx.
+ */
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AlertTriangle, CheckCircle2, Loader2, RefreshCw, XCircle } from "lucide-react";

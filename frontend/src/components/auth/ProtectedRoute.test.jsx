@@ -1,3 +1,7 @@
+/**
+ * FILE: src/components/auth/ProtectedRoute.test.jsx
+ * PURPOSE: Tests who may open a protected route: signed out, wrong role, right role.
+ */
 import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 import { Route } from "react-router-dom";

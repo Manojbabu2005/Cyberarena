@@ -1,3 +1,7 @@
+/**
+ * FILE: src/services/accountService.test.js
+ * PURPOSE: Tests for the /me API calls.
+ */
 import { describe, expect, it } from "vitest";
 import { timeAgo } from "./accountService";
 
