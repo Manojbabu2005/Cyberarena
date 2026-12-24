@@ -1,19 +1,10 @@
-import { Placeholder } from "../Placeholder";
+/**
+ * FILE: src/pages/instructor/CourseManagement.jsx
+ * PURPOSE: Instructor view of course management (own courses, submit for review).
+ * CONNECTIONS: pages/shared/CourseManagement.jsx; route /app/instructor/courses.
+ */
+import { CourseManagement as SharedCourseManagement } from "../shared/CourseManagement";
 
 export function CourseManagement() {
-  return (
-    <Placeholder
-      title="Course Management"
-      roleLabel="Instructor"
-      modulePhase="Content authoring module"
-      description="Create and manage your own courses and their structure."
-      plannedCapabilities={[
-        "Create and edit courses",
-        "Organise modules and lessons",
-        "Add text, image and video content",
-        "Draft / submit for approval workflow",
-        "Course analytics",
-      ]}
-    />
-  );
+  return <SharedCourseManagement role="instructor" />;
 }

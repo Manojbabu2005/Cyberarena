@@ -5,7 +5,7 @@ TryHackMe — with its own design, features and architecture. Learners practise
 real security and networking skills inside controlled, isolated virtual labs
 from their browser.
 
-> **Status: Phase 6 (virtual labs) implemented and tested; Phases 2–5 before it.**
+> **Status: Phase 7 (instructor and admin) implemented and tested; Phases 2–6 before it.**
 > Real registration, e-mail verification, login, refresh-token rotation,
 > password reset, backend RBAC and admin user management are in place, plus
 > the course catalogue, learning paths, enrolment, lessons, quizzes,
@@ -13,8 +13,8 @@ from their browser.
 > pictures, in-app notifications and preferences, and a CTF system (challenges,
 > hints, server-side flag validation, points ledger, leaderboards, challenge
 > management), and virtual labs in isolated Docker containers with a browser
-> terminal. Course authoring screens (API done) and analytics screens are still
-> UI placeholders.
+> terminal, course authoring with review workflow, and dashboards, analytics
+> and CSV reports for instructors and admins. Achievements are still a placeholder.
 > Nothing is deployed — all development is local.
 > See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for exact status and test results,
 > and [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.md) to run it.
@@ -79,7 +79,7 @@ CyberArena/
         │   └── admin/          # Governance + analytics
         ├── store/              # Redux Toolkit slices (system, ui, auth)
         ├── services/           # Axios client + API services
-        ├── data/               # UI preview mock data (clearly separated)
+        ├── data/               # Example price plans for the Pricing page
         └── styles/             # tokens.css, global.css
 ```
 

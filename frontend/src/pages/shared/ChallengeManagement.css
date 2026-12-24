@@ -2,7 +2,7 @@
 .ca-cm-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--ca-space-5); align-items: start; }
 .ca-cm-form { display: flex; flex-direction: column; gap: var(--ca-space-4); }
 .ca-cm-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--ca-space-4); }
-.ca-cm-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ca-space-3); }
+.ca-cm-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: var(--ca-space-3); }
 .ca-cm-check { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; }
 .ca-cm-mono { font-family: var(--ca-font-mono, monospace); font-size: 0.85rem; word-break: break-all; }
 .ca-cm-muted { color: var(--ca-text-muted); font-size: 0.875rem; margin: 0 0 var(--ca-space-3); }

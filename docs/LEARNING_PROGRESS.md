@@ -16,6 +16,9 @@
 | 2026-12-22 (Phase 5) | Beginner | What a CTF is, Base64 vs encryption, ROT13, reading SSH logs, subnet sizes, octal permissions, file signatures (the sample challenges) |
 | | Intermediate | Hashing secrets you must check but never show (flags like passwords), append-only ledgers, rate limiting per user vs per IP, leaderboard ranking and tie-breaks |
 | | Advanced | Database constraints as the last line of defence against races (unique ledger rows), preventing point farming, write-only fields in an API, review workflows shared across content types, off-canvas navigation on small screens |
+| 2026-12-24 (Phase 7) | Beginner | Rates and averages, why "no data" is not 0 %, CSV files |
+| | Intermediate | `GROUP BY` and outer joins for reports, period filters, one component used by two roles, unsaved-changes handling, keyboard-friendly reordering and charts |
+| | Advanced | Row locks against edit-while-submitting, stale-client detection (409), detecting file types by content, CSV injection, limiting personal data in analytics |
 
 ## Files to study, in order
 
@@ -60,6 +63,13 @@ Phase 6:
 25. `backend/app/services/lab_service.py` — `start_session`, `_transition`, `end_session`.
 26. `backend/app/services/lab_terminal.py` and `frontend/src/components/labs/LabTerminal.jsx` — both ends of one WebSocket.
 
+Phase 7:
+
+27. `docs/INSTRUCTOR_AND_ADMIN_GUIDE.md` §1 and §3 — roles and what each number means.
+28. `backend/app/services/analytics_service.py` — `_course_numbers`, then `tests/test_analytics.py`.
+29. `backend/app/services/file_service.py` — how an upload is checked.
+30. `frontend/src/pages/shared/course/structure.js` — ordering logic without any React.
+
 ## Exercises
 
 | Exercise | Status |
@@ -70,6 +80,7 @@ Phase 6:
 | Exercises 1–4 in `STUDENT_DASHBOARD.md` §6 | NOT STARTED |
 | Exercises 1–5 in `CTF_SYSTEM_GUIDE.md` §8 | NOT STARTED |
 | Exercises 1–5 in `VIRTUAL_LAB_ARCHITECTURE.md` §8 | NOT STARTED |
+| Exercises 1–5 in `INSTRUCTOR_AND_ADMIN_GUIDE.md` §6 | NOT STARTED |
 | Complete the three sample labs without hints | NOT STARTED |
 | Solve the six sample challenges without hints | NOT STARTED |
 

@@ -15,6 +15,7 @@ from flask import Blueprint
 
 from app.api.account.routes import account_bp, media_bp
 from app.api.admin.routes import admin_bp
+from app.api.analytics.routes import analytics_bp
 from app.api.auth.routes import auth_bp
 from app.api.catalog.routes import catalog_bp
 from app.api.ctf.routes import ctf_bp
@@ -39,6 +40,7 @@ api_v1_bp.register_blueprint(ctf_bp)
 api_v1_bp.register_blueprint(manage_ctf_bp)
 api_v1_bp.register_blueprint(labs_bp)
 api_v1_bp.register_blueprint(manage_labs_bp)
+api_v1_bp.register_blueprint(analytics_bp)
 
 
 @api_v1_bp.get("")
@@ -48,7 +50,7 @@ def get_api_index():
         {
             "name": "CyberArena API",
             "version": "v1",
-            "phase": "labs",
+            "phase": "instructor-admin",
             "modules": {
                 "health": "/api/v1/health",
                 "auth": "/api/v1/auth",
@@ -59,8 +61,9 @@ def get_api_index():
                 "me": "/api/v1/me",
                 "ctf": "/api/v1/ctf",
                 "labs": "/api/v1/labs",
+                "analytics": "/api/v1/analytics",
             },
-            "planned_modules": ["analytics"],
+            "planned_modules": ["achievements"],
         },
         "CyberArena API v1",
     )

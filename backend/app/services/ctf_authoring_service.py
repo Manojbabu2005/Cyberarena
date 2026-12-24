@@ -149,15 +149,19 @@ def _approvals(challenge_id: int) -> list[dict]:
 
 
 # --------------------------------------------------------------------------- challenges
-def list_managed(user, status=None) -> list[dict]:
+def all_cards(author_id=None, status=None) -> list[dict]:
     query = db.select(Challenge).where(Challenge.deleted_at.is_(None))
-    if not _is_admin(user):
-        query = query.where(Challenge.author_id == user.id)
+    if author_id is not None:
+        query = query.where(Challenge.author_id == author_id)
     if status:
         query = query.where(Challenge.status == status)
     challenges = list(db.session.execute(query.order_by(Challenge.updated_at.desc())).unique().scalars())
     stats = _stats([c.id for c in challenges])
     return [manage_card(c, stats.get(c.id)) for c in challenges]
+
+
+def list_managed(user, status=None) -> list[dict]:
+    return all_cards(None if _is_admin(user) else user.id, status)
 
 
 def _apply_flag(challenge: Challenge, data: dict) -> None:

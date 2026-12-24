@@ -19,6 +19,7 @@ PURPOSE:
 
     GET    /media/avatars/<name>                   public: <img> tags cannot send a token.
                                                    Names are random, 128-bit, unguessable.
+    GET    /media/content/<name>                   lesson images and downloads, same rule (Phase 7)
 
 SECURITY:
     Every /me route acts on current_user only; ids in the URL are checked to
@@ -37,7 +38,7 @@ from app.schemas.account import (
     ProfileUpdateSchema,
 )
 from app.security.decorators import auth_required
-from app.services import dashboard_service, notification_service, profile_service
+from app.services import dashboard_service, file_service, notification_service, profile_service
 from app.utils.responses import success
 
 account_bp = Blueprint("account", __name__, url_prefix="/me")
@@ -137,4 +138,16 @@ def avatar(name):
     response = send_from_directory(directory, filename, mimetype=_MIME[filename.rsplit(".", 1)[1]], max_age=86400)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Content-Security-Policy"] = "default-src 'none'"
+    return response
+
+
+@media_bp.get("/content/<string:name>")
+def content_file(name):
+    found = file_service.locate(name)
+    if found is None:
+        raise ApiError(404, "not_found", "Not found.")
+    directory, filename, mimetype, inline = found
+    response = send_from_directory(directory, filename, mimetype=mimetype, as_attachment=not inline, max_age=86400)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Content-Security-Policy"] = "default-src 'none'; sandbox"
     return response

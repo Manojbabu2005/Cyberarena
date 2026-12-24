@@ -131,14 +131,32 @@ Each course/path includes `enrollment` / `progress` (`null` when anonymous or no
 | POST | `/manage/modules/<id>/lessons` · PATCH/DELETE `/manage/lessons/<id>` | owner or admin |
 | POST | `/manage/lessons/<id>/resources` · DELETE `/manage/resources/<id>` | owner or admin |
 | PUT / DELETE | `/manage/lessons/<id>/quiz` | owner or admin — PUT replaces the whole quiz; blocked once attempts exist |
-| POST | `/manage/categories` | admin |
+| POST | `/manage/categories` · PATCH/DELETE `/manage/categories/<id>` | admin — DELETE answers `409 category_in_use` while it is used |
+| GET | `/manage/courses/options` | staff — `{categories, instructors}` for the form (instructors: admin only) |
+| PUT | `/manage/courses/<id>/structure` | owner or admin — `{"modules": [{"id", "lesson_ids": [...]}]}`, all modules and lessons exactly once, else `409 structure_changed` |
+| POST | `/manage/lessons/<id>/files` | owner or admin — multipart `file`, optional `title`; 5 MB; `422` for other file types, `413` if too large |
 | GET / POST | `/manage/learning-paths` | admin |
 | PATCH / DELETE | `/manage/learning-paths/<id>` | admin |
 | PUT | `/manage/learning-paths/<id>/courses` | admin — `{"course_ids": [...]}` in order |
 | POST | `/manage/learning-paths/<id>/status` | admin — `{"publish": true|false}` |
 
 Instructors editing a course that is `pending_review` or `published` get `409 content_locked`;
-another instructor's content returns `404`.
+another instructor's content returns `404`. Uploaded files are served at
+`GET /media/content/<name>` (no login, random names).
+
+## Analytics — `/analytics` (Phase 7, see `docs/INSTRUCTOR_AND_ADMIN_GUIDE.md` §3)
+
+`days` is 7, 30 (default), 90 or 365; `utc_offset_minutes` is the viewer's offset (330 for India).
+
+| Method | Path | Role |
+| ------ | ---- | ---- |
+| GET | `/analytics/instructor/overview?days=` | staff — own content only |
+| GET | `/analytics/courses/<id>?days=` | owner or admin — totals, enrolments per day, lessons, quizzes |
+| GET | `/analytics/courses/<id>/learners?search=&status=&page=&per_page=` | owner or admin — `status`: `needs_attention`, `not_started`, `in_progress`, `completed` |
+| GET | `/analytics/courses/<id>/learners/<user_id>` | owner or admin — lesson by lesson |
+| GET | `/analytics/admin/overview?days=` | admin |
+| GET | `/analytics/admin/reports/<name>` | admin — `courses`, `challenges`, `labs`, `students`, `instructors`, `growth`, `activity`; first 200 rows |
+| GET | `/analytics/admin/reports/<name>/csv` | admin — all rows; recorded in the audit log |
 
 ## Me — `/me` (any signed-in user; Phase 4, see `docs/STUDENT_DASHBOARD.md`)
 

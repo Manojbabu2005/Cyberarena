@@ -85,6 +85,7 @@ class BaseConfig:
     # Never inside the source tree served by Vite, never committed (.gitignore).
     UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", "")
     AVATAR_MAX_BYTES = 512 * 1024
+    CONTENT_FILE_MAX_BYTES = 5 * 1024 * 1024  # lesson images and documents (staff only)
 
     # --- Virtual labs (Phase 6). docker | disabled ("fake" exists for tests only)
     LAB_RUNTIME = os.getenv("LAB_RUNTIME", "docker")

@@ -83,6 +83,15 @@ class ModuleSchema(_Strict):
     position = fields.Integer(load_default=None, allow_none=True, validate=validate.Range(min=0))
 
 
+class ModuleOrderSchema(_Strict):
+    id = fields.Integer(required=True)
+    lesson_ids = fields.List(fields.Integer(), required=True, validate=validate.Length(max=500))
+
+
+class StructureSchema(_Strict):
+    modules = fields.List(fields.Nested(ModuleOrderSchema), required=True, validate=validate.Length(max=200))
+
+
 class LessonSchema(_Strict):
     title = fields.String(required=True, validate=validate.Length(min=1, max=160))
     content = fields.String(load_default="", validate=validate.Length(max=100000))

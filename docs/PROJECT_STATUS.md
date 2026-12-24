@@ -2,7 +2,7 @@
 
 > Statuses: NOT STARTED · IN PROGRESS · IMPLEMENTED · TESTING · VERIFIED · BLOCKED
 > A feature is only marked **VERIFIED** after its tests were actually run and passed.
-> Last updated: 2026-12-23 (branch `phase-6-labs`).
+> Last updated: 2026-12-24 (branch `phase-7-instructor-admin`).
 
 ---
 
@@ -61,11 +61,11 @@
 | ----- | ------ | ----- |
 | 1 Foundation | IMPLEMENTED | Builds and runs. Gaps 1–3 fixed; gap 4 (extra UI components) carried into later phases as needed. PostgreSQL connection verified 2026-12-23. |
 | 2 Auth & RBAC | VERIFIED | See section 3. Tests, migration and API flows pass on PostgreSQL 16. Real e-mail (SMTP) still blocked. |
-| 3 Learning management | VERIFIED | See section 3b. PostgreSQL run done. Authoring UI deferred to Phase 7 (API done). |
+| 3 Learning management | VERIFIED | See section 3b. PostgreSQL run done. Authoring screens added in Phase 7. |
 | 4 Student dashboard | VERIFIED | See section 3c. PostgreSQL run done. |
 | 5 CTF system | VERIFIED | See section 3d. PostgreSQL run done, including admin review through the API; the admin review screen has automated tests but was not clicked through. |
 | 6 Virtual labs | VERIFIED | See section 3e. Acceptance tests (ownership, isolation) pass against real Docker containers, in the browser and on PostgreSQL. No load test. |
-| 7 Instructor & admin | NOT STARTED | Admin user management API started in Phase 2. |
+| 7 Instructor & admin | VERIFIED | See section 3f. Role permissions and the content workflow tested by automated tests and in the browser. |
 | 8 Gamification | NOT STARTED | |
 | 9 Testing & hardening | NOT STARTED | |
 | 10 Final delivery | NOT STARTED | |
@@ -93,7 +93,7 @@
 | Production rejects insecure secrets | VERIFIED | test_config.py |
 | Frontend: in-memory token, silent single-flight refresh, session restore | VERIFIED | apiClient.test.js; E2E reload keeps session |
 | Frontend: ProtectedRoute + role guards, workspace switcher limited to real roles | VERIFIED | ProtectedRoute.test.jsx, navConfig.test.js |
-| Admin User Management page (real API) | IMPLEMENTED | Checked manually in browser; no automated UI test yet |
+| Admin User Management page (real API) | VERIFIED | `Admin.test.jsx` (Phase 7), browser |
 | Settings: change password + sessions UI | IMPLEMENTED | Backend verified; UI not covered by automated tests |
 | PostgreSQL verification of migrations and flows | VERIFIED | Section 4, PostgreSQL report |
 | Real e-mail delivery (SMTP) | BLOCKED | Needs SMTP credentials and your approval |
@@ -252,6 +252,38 @@ Runtime decision (approved 2026-12-23): local Docker, no cloud.
 * Last terminal column was cut off.
 * `run.py` listened on all network interfaces with the debugger on (since Phase 1). It now listens on `127.0.0.1`; `BACKEND_HOST` changes that.
 
+## 3f. Phase 7 — Instructor and admin
+
+Guide: `docs/INSTRUCTOR_AND_ADMIN_GUIDE.md`. API: `docs/API_DOCUMENTATION.md` ("Authoring", "Analytics").
+No new dependencies and no database migration.
+
+| Feature | Status | Evidence |
+| ------- | ------ | -------- |
+| Course, module, lesson and quiz editor; order; preview | VERIFIED | `CourseManagement.test.jsx`, `structure.test.js`, `test_authoring_phase7.py`, browser |
+| Lesson files: type by content, 5 MB, removed with the lesson | VERIFIED | `test_authoring_phase7.py`, browser (image) |
+| Review workflow: submit, request changes, approve, unpublish, history, notifications with links | VERIFIED | `test_authoring.py`, `CourseManagement.test.jsx`; browser: submit, request changes |
+| Learning paths, categories, assigning an instructor (admin) | VERIFIED | `Admin.test.jsx`, `test_authoring_phase7.py`; browser: list only |
+| Instructor dashboard, course analytics, student progress | VERIFIED | `test_analytics.py`, `Admin.test.jsx`, browser |
+| Admin dashboard with review queue | VERIFIED | `test_analytics.py`, `Admin.test.jsx`, browser |
+| Seven reports, CSV download, audit log | VERIFIED | `test_analytics.py`, `Admin.test.jsx`, browser (the download itself was not clicked) |
+| Two admins cannot remove each other; simultaneous approvals and quiz saves count once | VERIFIED (PostgreSQL) | `test_concurrency.py` (the same lock also covers edit-while-submitting, which has no test of its own) |
+| Platform settings, announcements, PDF reports | NOT STARTED | not part of this phase |
+
+Lab and challenge authoring were finished in Phases 5 and 6. All preview data
+except the example price plans was removed.
+
+### Phase 7 report (2026-12-24)
+
+| Suite | Result |
+| ----- | ------ |
+| Backend, all tests on SQLite | **203 passed**, 20 skipped (need Docker or PostgreSQL) |
+| The skipped tests | run separately: 30 lab tests with real containers and 9 race tests on PostgreSQL 16, **all passed** |
+| Analytics, authoring and role tests on PostgreSQL 16 | **37 passed**; the rest of the suite was not repeated there |
+| Frontend | **87 passed** (22 files), build successful |
+| Browser | instructor: course → module → lessons → reorder → text, image, quiz → preview → submit → locked. Admin: notification, queue, refusal without a note, request changes. Then dashboards, reports, audit log, student progress; 375 px without overflow; no console errors |
+
+In the browser run the approval and the learners' activity were sent through the API.
+
 ## 4. Test report: PostgreSQL 16 (2026-12-23, Phases 1–6)
 
 The feature tables above show the status at the end of each phase; this run
@@ -331,6 +363,6 @@ settings UI automated tests.
 
 ## 5. Next recommended task
 
-1. Phase 7 — Instructor and admin: dashboards, course authoring screens, analytics, reports.
+1. Phase 8 — Gamification: achievements, badges, levels, certificates, announcements.
 2. Review the React Router advisory reported by `npm audit` (the fix is a major version).
 3. Click through the admin review of a challenge in the browser.

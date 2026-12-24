@@ -47,8 +47,8 @@ archived = soft-deleted (deleted_at set), hidden everywhere
 * Lessons/modules with learner progress, and quizzes with attempts, cannot be
   deleted or replaced (`409`), so learners' history is never silently lost.
 
-The instructor/admin **authoring UI is Phase 7**. Phase 3 delivers the API
-(`/api/v1/manage/*`, fully tested) and the `seed-sample-content` command.
+The authoring screens, file uploads and course statistics were added in Phase 7:
+see `INSTRUCTOR_AND_ADMIN_GUIDE.md`.
 
 ## 3. Access rules for learners
 

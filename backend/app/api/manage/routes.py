@@ -15,16 +15,20 @@ ENDPOINTS:
     DELETE /courses/<id>                                  archive (soft delete)
     POST   /courses/<id>/submit         {note}            draft/rejected -> pending_review
     GET    /courses/<id>/approvals                        review history
+    GET    /courses/options                               categories (admin: also instructors)
+    PUT    /courses/<id>/structure      {modules: [{id, lesson_ids}]}   order of everything
     POST   /courses/<id>/modules                          add module
     PATCH  /modules/<id>   DELETE /modules/<id>
     POST   /modules/<id>/lessons                          add lesson
     PATCH  /lessons/<id>   DELETE /lessons/<id>
     POST   /lessons/<id>/resources      DELETE /resources/<id>
+    POST   /lessons/<id>/files          multipart: file, title
     PUT    /lessons/<id>/quiz           DELETE /lessons/<id>/quiz
   Admin only
     POST   /courses/<id>/review         {decision: approve|reject, note}
     POST   /courses/<id>/unpublish      {note}
     POST   /categories                  {name}
+    PATCH  /categories/<id>   DELETE /categories/<id>
     GET    /learning-paths    POST /learning-paths
     PATCH  /learning-paths/<id>   DELETE /learning-paths/<id>
     PUT    /learning-paths/<id>/courses {course_ids: [...]}   ordered
@@ -46,9 +50,12 @@ from app.schemas.learning import (
     QuizSchema,
     ResourceSchema,
     ReviewSchema,
+    StructureSchema,
 )
+from app.extensions import limiter
 from app.security.decorators import roles_required
 from app.services import authoring_service as A
+from app.services import file_service
 from app.services import lms_serializers as S
 from app.utils.responses import success
 
@@ -62,7 +69,9 @@ def _body(schema, partial=False):
 
 def _tree(course_or_id):
     course_id = course_or_id if isinstance(course_or_id, int) else course_or_id.id
-    return S.author_course_tree(A.get_managed_course(current_user, course_id))
+    tree = S.author_course_tree(A.get_managed_course(current_user, course_id))
+    tree["approvals"] = A.approval_history(current_user, course_id)
+    return tree
 
 
 # --------------------------------------------------------------------------- courses
@@ -78,6 +87,12 @@ def list_courses():
 def create_course():
     course = A.create_course(current_user, _body(CourseSchema()))
     return success({"course": _tree(course)}, "Course created.", 201)
+
+
+@manage_bp.get("/courses/options")
+@roles_required(*STAFF)
+def course_options():
+    return success(A.course_options(current_user))
 
 
 @manage_bp.get("/courses/<int:course_id>")
@@ -136,6 +151,13 @@ def add_module(course_id):
     return success({"course": _tree(course_id)}, "Module added.", 201)
 
 
+@manage_bp.put("/courses/<int:course_id>/structure")
+@roles_required(*STAFF)
+def set_structure(course_id):
+    A.set_structure(current_user, course_id, _body(StructureSchema())["modules"])
+    return success({"course": _tree(course_id)}, "Order saved.")
+
+
 @manage_bp.patch("/modules/<int:module_id>")
 @roles_required(*STAFF)
 def update_module(module_id):
@@ -180,6 +202,15 @@ def add_resource(lesson_id):
     return success({"resource": S.resource_dict(resource)}, "Resource added.", 201)
 
 
+@manage_bp.post("/lessons/<int:lesson_id>/files")
+@roles_required(*STAFF)
+@limiter.limit("30 per minute")
+def upload_file(lesson_id):
+    request.max_content_length = file_service.request_limit()  # raised for this route only
+    resource = A.upload_resource(current_user, lesson_id, request.form.get("title", ""), request.files.get("file"))
+    return success({"resource": S.resource_dict(resource)}, "File uploaded.", 201)
+
+
 @manage_bp.delete("/resources/<int:resource_id>")
 @roles_required(*STAFF)
 def delete_resource(resource_id):
@@ -206,6 +237,19 @@ def delete_quiz(lesson_id):
 @roles_required("admin")
 def create_category():
     return success({"category": A.create_category(current_user, _body(CategorySchema())["name"])}, "Category created.", 201)
+
+
+@manage_bp.patch("/categories/<int:category_id>")
+@roles_required("admin")
+def rename_category(category_id):
+    return success({"category": A.rename_category(current_user, category_id, _body(CategorySchema())["name"])}, "Category renamed.")
+
+
+@manage_bp.delete("/categories/<int:category_id>")
+@roles_required("admin")
+def delete_category(category_id):
+    A.delete_category(current_user, category_id)
+    return success(None, "Category deleted.")
 
 
 @manage_bp.get("/learning-paths")

@@ -10,7 +10,9 @@ ADMINISTRATIVE POLICY (enforced here, tested in tests/test_admin_users.py):
     * Every user keeps at least one role.
     * An admin cannot remove their own admin role or deactivate themselves
       (prevents accidental lock-out).
-    * The last active admin can never be demoted or deactivated.
+    * The last active admin can never be demoted or deactivated. Such changes
+      lock the admin role row, so two admins removing each other at the same
+      moment cannot leave the platform without one.
     * Role changes and deactivation bump ``token_version`` and revoke refresh
       tokens, so the change takes effect immediately, not after 15 minutes.
     * Every change is written to audit_logs.
@@ -20,7 +22,7 @@ from sqlalchemy import func, or_
 from app.errors import ApiError
 from app.extensions import db
 from app.models import AuditLog, Role, RoleName, User, user_roles
-from app.services import audit_service, token_service
+from app.services import analytics_service, audit_service, token_service
 
 VALID_ROLES = {r.value for r in RoleName}
 
@@ -39,6 +41,10 @@ def _active_admin_count() -> int:
         .join(Role, Role.id == user_roles.c.role_id)
         .where(Role.name == RoleName.ADMIN.value, User.is_active.is_(True), User.deleted_at.is_(None))
     ).scalar_one()
+
+
+def _lock_admin_changes() -> None:
+    db.session.execute(db.select(Role.id).where(Role.name == RoleName.ADMIN.value).with_for_update())
 
 
 def list_users(*, search=None, role=None, status=None, page=1, per_page=20) -> dict:
@@ -79,7 +85,11 @@ def set_roles(admin: User, user_id: int, role_names: list[str]) -> User:
     invalid = [n for n in names if n not in VALID_ROLES]
     if invalid or not names:
         raise ApiError(422, "validation_error", "Validation failed.", {"roles": ["Provide one or more valid roles."]})
-    user = _get_user_or_404(user_id)
+    _lock_admin_changes()
+    db.session.refresh(admin)
+    if not admin.is_active or not admin.has_any_role(RoleName.ADMIN.value):
+        raise ApiError(403, "forbidden", "You are no longer an administrator.")
+    user = db.session.get(User, _get_user_or_404(user_id).id, populate_existing=True)
     before = user.role_names
 
     removing_admin = RoleName.ADMIN.value in before and RoleName.ADMIN.value not in names
@@ -103,7 +113,11 @@ def set_roles(admin: User, user_id: int, role_names: list[str]) -> User:
 
 
 def set_active(admin: User, user_id: int, is_active: bool) -> User:
-    user = _get_user_or_404(user_id)
+    _lock_admin_changes()
+    db.session.refresh(admin)
+    if not admin.is_active or not admin.has_any_role(RoleName.ADMIN.value):
+        raise ApiError(403, "forbidden", "You are no longer an administrator.")
+    user = db.session.get(User, _get_user_or_404(user_id).id, populate_existing=True)
     if not is_active:
         if user.id == admin.id:
             raise ApiError(400, "cannot_deactivate_self", "You cannot deactivate your own account.")
@@ -134,6 +148,6 @@ def list_audit_logs(*, action=None, page=1, per_page=50) -> dict:
         query.order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).offset((page - 1) * per_page).limit(per_page)
     ).scalars().all()
     return {
-        "items": [r.to_dict() for r in rows],
+        "items": analytics_service.audit_rows(rows),
         "pagination": {"page": page, "per_page": per_page, "total": total, "pages": (total + per_page - 1) // per_page},
     }

@@ -28,8 +28,8 @@ postgres_only = pytest.mark.skipif(
     not os.getenv("TEST_DATABASE_URL", "").startswith("postgresql"), reason="needs TEST_DATABASE_URL (PostgreSQL)")
 
 
-def together(app, url, headers, json=None, cookies=()):
-    """Send the same POST N times at the same moment; return the status codes."""
+def together(app, url, headers, json=None, cookies=(), method="post"):
+    """Send the same request N times at the same moment; return the status codes."""
     db.session.commit()  # end the test's own transaction
     barrier = threading.Barrier(N)
 
@@ -38,7 +38,7 @@ def together(app, url, headers, json=None, cookies=()):
         for name, value, path in cookies:
             client.set_cookie(name, value, path=path)
         barrier.wait(timeout=10)
-        return client.post(url, headers=headers, json=json or {}).status_code
+        return client.open(url, method=method, headers=headers, json=json or {}).status_code
 
     with ThreadPoolExecutor(N) as pool:
         codes = Counter(pool.map(send, range(N)))
@@ -124,3 +124,32 @@ def test_passing_a_quiz_twice_at_once(app, client, seeded):
     codes = together(app, f"/api/v1/learning/quizzes/{quiz.id}/attempts", headers, {"answers": _correct_answers(quiz)})
     assert codes == {201: N}
     assert count(LessonProgress, user_id=user_id) == 1
+
+
+@postgres_only
+def test_quiz_save_and_review_happen_once(app, client):
+    from tests.test_authoring import QUIZ, _build_course
+
+    make_user(email="admin@example.com", roles=("admin",))
+    headers = bearer(login(client, email="admin@example.com"))
+    course_id, lesson_id = _build_course(client, headers)
+    assert together(app, f"/api/v1/manage/lessons/{lesson_id}/quiz", headers, QUIZ, method="put") == {200: N}
+    assert together(app, f"/api/v1/manage/courses/{course_id}/review", headers, {"decision": "approve"}) == {200: 1, 409: N - 1}
+
+
+@postgres_only
+def test_two_admins_cannot_remove_each_other(app):
+    pair = [make_user(email=f"{n}@example.com", roles=("admin",)).id for n in ("a", "b")]
+    tokens = [bearer(login(app.test_client(), email=f"{n}@example.com")) for n in ("a", "b")]
+    db.session.commit()
+    barrier = threading.Barrier(2)
+
+    def deactivate(i):
+        barrier.wait(timeout=10)
+        return app.test_client().patch(f"/api/v1/admin/users/{pair[1 - i]}/status", headers=tokens[i], json={"is_active": False}).status_code
+
+    with ThreadPoolExecutor(2) as pool:
+        codes = sorted(pool.map(deactivate, range(2)))
+    db.session.expire_all()
+    assert codes[0] == 200 and codes[1] in (401, 403)
+    assert count(User, is_active=True) == 1

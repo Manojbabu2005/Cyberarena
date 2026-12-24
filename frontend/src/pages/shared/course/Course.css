@@ -1,0 +1,28 @@
+/* FILE: src/pages/shared/course/Course.css — course authoring (Phase 7). Shared pieces: ../ChallengeManagement.css. */
+.ca-co-add { display: flex; gap: var(--ca-space-2); align-items: center; }
+.ca-co-add .ca-input { flex: 1; min-width: 0; }
+.ca-co-module { display: flex; gap: var(--ca-space-3); align-items: center; justify-content: space-between; }
+.ca-co-module__name { flex: 1; min-width: 0; }
+.ca-co-module__name .ca-input { font-weight: 700; }
+.ca-co-module__title { margin: 0; font-size: 1rem; }
+.ca-co-tools { display: inline-flex; flex: none; align-items: center; gap: 2px; margin-left: auto; }
+.ca-co-lessons { list-style: none; margin: var(--ca-space-3) 0; padding: 0; }
+.ca-co-lessons li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-2) var(--ca-space-3); padding: var(--ca-space-2) 0; border-top: 1px solid var(--ca-border); }
+.ca-co-lessons__meta { display: inline-flex; align-items: center; gap: var(--ca-space-2); font-size: 0.8rem; color: var(--ca-text-muted); }
+.ca-co-lesson-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ca-space-2); }
+.ca-co-lesson-bar [role="status"] { margin: 0 auto 0 0; }
+.ca-co-preview-link { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+.ca-co-preview { border: 1px solid var(--ca-border); border-radius: var(--ca-radius-md, 8px); padding: var(--ca-space-4); min-height: 200px; }
+.ca-co-two { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: var(--ca-space-3); }
+.ca-co-resources { list-style: none; padding: 0; margin: 0 0 var(--ca-space-3); }
+.ca-co-resources li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-2); padding: 6px 0; overflow-wrap: anywhere; }
+.ca-co-hint { margin-top: var(--ca-space-2); }
+.ca-co-link { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto; gap: var(--ca-space-2); align-items: center; }
+.ca-co-options { display: flex; flex-direction: column; gap: var(--ca-space-2); }
+.ca-co-option { display: flex; align-items: center; gap: var(--ca-space-2); }
+.ca-co-option .ca-input { flex: 1; min-width: 0; }
+@media (max-width: 560px) {
+  .ca-co-two, .ca-co-link { grid-template-columns: minmax(0, 1fr); }
+  .ca-co-module { flex-wrap: wrap; }
+  .ca-co-module__name { flex-basis: 100%; }
+}

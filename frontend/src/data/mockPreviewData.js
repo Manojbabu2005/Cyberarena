@@ -1,82 +1,11 @@
 /**
- * UI PREVIEW DATA ONLY (Foundation Phase)
- * ---------------------------------------------------------------------------
- * Strictly separated from live backend API data.
- * Used exclusively to render static UI previews on public catalog and
- * placeholder workspace screens until corresponding backend modules are built.
+ * FILE: src/data/mockPreviewData.js
+ *
+ * PURPOSE:
+ *   Example price plans for the public Pricing page. This is page text, not
+ *   platform data: there is no payment system. All other preview data was
+ *   removed when the real APIs replaced it (last in Phase 7).
  */
-
-export const PREVIEW_LEARNING_PATHS = [
-  {
-    id: "soc-analyst-l1",
-    title: "SOC Analyst Level 1",
-    level: "Beginner",
-    modulesCount: 8,
-    hours: 24,
-    summary:
-      "Build core defensive triage skills: log analysis, SIEM alerting, network traffic inspection, and incident escalation.",
-    tags: ["Blue Team", "SIEM", "Wireshark"],
-  },
-  {
-    id: "network-defence-foundations",
-    title: "Network Security & Defence",
-    level: "Intermediate",
-    modulesCount: 10,
-    hours: 32,
-    summary:
-      "Master TCP/IP, firewall policy design, IDS/IPS signatures, and segmented defensive network architectures.",
-    tags: ["Networking", "Firewalls", "IDS/IPS"],
-  },
-  {
-    id: "web-app-security",
-    title: "Web Application Security",
-    level: "Intermediate",
-    modulesCount: 9,
-    hours: 28,
-    summary:
-      "Understand OWASP Top 10 vulnerabilities, secure coding remediation, authentication hardening, and HTTP analysis.",
-    tags: ["OWASP", "AppSec", "Remediation"],
-  },
-];
-
-export const PREVIEW_COURSES = [
-  {
-    id: "net-101",
-    title: "TCP/IP & Packet Analysis Fundamentals",
-    path: "Network Security & Defence",
-    level: "Beginner",
-    lessons: 12,
-    labs: 4,
-    instructor: "Curriculum Preview",
-  },
-  {
-    id: "linux-sec-101",
-    title: "Linux Hardening & Shell Operations",
-    path: "SOC Analyst Level 1",
-    level: "Beginner",
-    lessons: 14,
-    labs: 6,
-    instructor: "Curriculum Preview",
-  },
-  {
-    id: "iam-201",
-    title: "Authentication, JWT & Access Control Design",
-    path: "Web Application Security",
-    level: "Intermediate",
-    lessons: 10,
-    labs: 3,
-    instructor: "Curriculum Preview",
-  },
-  {
-    id: "dfir-202",
-    title: "Incident Triage & Log Forensics",
-    path: "SOC Analyst Level 1",
-    level: "Intermediate",
-    lessons: 11,
-    labs: 5,
-    instructor: "Curriculum Preview",
-  },
-];
 
 export const PREVIEW_PRICING_TIERS = [
   {
@@ -118,25 +47,4 @@ export const PREVIEW_PRICING_TIERS = [
     ],
     highlighted: false,
   },
-];
-
-export const PREVIEW_STUDENT_ACTIVITY = [
-  { title: "Completed lab: Port scanning fundamentals", course: "TCP/IP & Packet Analysis", time: "2h ago" },
-  { title: "Passed quiz: TCP handshake", course: "TCP/IP & Packet Analysis", time: "1d ago" },
-  { title: "Earned badge: First blood", course: "CTF Challenges", time: "2d ago" },
-  { title: "Started course: Linux Hardening", course: "SOC Analyst Level 1", time: "3d ago" },
-];
-
-export const PREVIEW_ADMIN_RECENT_USERS = [
-  { id: 1, name: "Alice Chen", role: "student", status: "Active", joined: "2d ago" },
-  { id: 2, name: "Marcus Reid", role: "instructor", status: "Pending", joined: "4d ago" },
-  { id: 3, name: "Sara Khan", role: "student", status: "Active", joined: "1w ago" },
-  { id: 4, name: "Diego Ortiz", role: "suspended", status: "Suspended", joined: "2w ago" },
-];
-
-export const PREVIEW_INSTRUCTOR_PROGRESS = [
-  { id: 1, student: "Alice Chen", course: "TCP/IP Analysis", progress: 82, status: "On track" },
-  { id: 2, student: "Marcus Reid", course: "Linux Hardening", progress: 45, status: "At risk" },
-  { id: 3, student: "Sara Khan", course: "Incident Triage", progress: 60, status: "Stable" },
-  { id: 4, student: "Diego Ortiz", course: "Web App Security", progress: 90, status: "On track" },
 ];

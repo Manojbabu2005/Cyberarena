@@ -141,15 +141,19 @@ def manage_detail(lab: Lab) -> dict:
 
 
 # --------------------------------------------------------------------------- definitions
-def list_managed(user, status=None) -> list[dict]:
+def all_cards(author_id=None, status=None) -> list[dict]:
     query = db.select(Lab).where(Lab.deleted_at.is_(None))
-    if not _is_admin(user):
-        query = query.where(Lab.author_id == user.id)
+    if author_id is not None:
+        query = query.where(Lab.author_id == author_id)
     if status:
         query = query.where(Lab.status == status)
     labs = list(db.session.execute(query.order_by(Lab.updated_at.desc())).scalars())
     usage = _usage([lab.id for lab in labs])
     return [manage_card(lab, usage.get(lab.id)) for lab in labs]
+
+
+def list_managed(user, status=None) -> list[dict]:
+    return all_cards(None if _is_admin(user) else user.id, status)
 
 
 def _check_course(user, course_id) -> None:

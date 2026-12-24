@@ -1,0 +1,6 @@
+/* FILE: src/components/ui/Tabs.css — views inside one page (Phase 7). */
+.ca-tabs { display: flex; gap: var(--ca-space-1); flex-wrap: wrap; border-bottom: 1px solid var(--ca-border); }
+.ca-tabs__item { flex: none; background: none; border: 0; border-bottom: 2px solid transparent; padding: var(--ca-space-2) var(--ca-space-3); font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--ca-text-secondary); cursor: pointer; }
+.ca-tabs__item:hover { color: var(--ca-text-primary); }
+.ca-tabs__item.is-active { color: var(--ca-primary-700); border-bottom-color: var(--ca-primary-600); }
+.ca-tabs__item:focus-visible { outline: 2px solid var(--ca-primary-500); outline-offset: -2px; border-radius: 4px; }

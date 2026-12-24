@@ -1,72 +1,85 @@
+/**
+ * FILE: src/pages/admin/Dashboard.jsx
+ *
+ * PURPOSE:
+ *   Page 25 — admin overview: users, activity, content waiting for review,
+ *   newest accounts and the latest audit entries (Phase 7).
+ *
+ * DATA:
+ *   GET /analytics/admin/overview; every number is counted from the database.
+ *   How each one is defined: docs/INSTRUCTOR_AND_ADMIN_GUIDE.md.
+ */
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, Boxes, Flag, Users } from "lucide-react";
 
+import { PeriodSelect, TrendChart } from "../../components/analytics/Charts";
+import { ReviewList } from "../../components/analytics/ReviewList";
 import { PageHeader } from "../../components/PageHeader";
-import { Alert, Badge } from "../../components/ui";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, StatCard, Table } from "../../components/ui";
-import { PREVIEW_ADMIN_RECENT_USERS } from "../../data/mockPreviewData";
-
-const STATS = [
-  { label: "Total users", value: "1,248", caption: "+36 this week", icon: Users, bars: [30, 42, 55, 62] },
-  { label: "Active courses", value: "34", caption: "6 draft", icon: BookOpen, bars: [50, 60, 55, 70] },
-  { label: "Labs deployed", value: "118", caption: "12 running now", icon: Boxes, bars: [30, 45, 60, 75] },
-  { label: "CTF challenges", value: "27", caption: "4 unsolved", icon: Flag, bars: [20, 40, 50, 45] },
-];
-
-const RECENT_USERS_COLUMNS = [
-  { key: "name", header: "User" },
-  { key: "role", header: "Role" },
-  { key: "status", header: "Status" },
-  { key: "joined", header: "Joined" },
-];
-
-const STATUS_BADGE = {
-  Active: "success",
-  Pending: "warning",
-  Suspended: "danger",
-};
-
-const RECENT_USERS_ROWS = PREVIEW_ADMIN_RECENT_USERS.map((u) => ({
-  id: u.id,
-  name: u.name,
-  role: <Badge variant={u.role === "suspended" ? "danger" : u.role === "student" ? "blue" : "neutral"}>{u.role}</Badge>,
-  status: <Badge variant={STATUS_BADGE[u.status] || "neutral"} dot>{u.status}</Badge>,
-  joined: u.joined,
-}));
+import { Alert, Badge, Card, CardContent, CardHeader, CardTitle, Spinner, StatCard, Table } from "../../components/ui";
+import { useAsync } from "../../hooks/useAsync";
+import { timeAgo } from "../../services/accountService";
+import { analytics, plural } from "../../services/manageService";
+import "../../components/analytics/CourseInsights.css";
 
 export function AdminDashboard() {
+  const [days, setDays] = useState(30);
+  const { data, error, loading } = useAsync(() => analytics.admin(days), [days]);
+  const t = data?.totals;
+  const kinds = data?.activity_by_type;
   return (
     <div className="ca-page-stack">
-      <PageHeader
-        eyebrow="Admin console"
-        title="Platform overview"
-        description="High-level health, growth and governance metrics. Live analytics arrive in the Reports module."
-      />
-
-      <Alert variant="info" title="Admin Console UI Preview">
-        Summary counts and user rows below are isolated preview fixtures pending Auth & Governance APIs.
-      </Alert>
-
-      <div className="ca-grid ca-grid-4">
-        {STATS.map((s) => (
-          <StatCard key={s.label} {...s} />
-        ))}
-      </div>
-
-      <Card>
-        <CardHeader>
-          <div>
-            <CardTitle>Recent signups</CardTitle>
-            <CardDescription>Latest user activity requiring attention.</CardDescription>
+      <PageHeader eyebrow="Admin console" title="Platform overview" description="Accounts, learning activity and content that needs a decision."
+        actions={<PeriodSelect value={days} onChange={setDays} />} />
+      {error && <Alert variant="error" title="Could not load the overview">{error.message}</Alert>}
+      {!data && loading && <Spinner label="Loading overview…" />}
+      {data && (
+        <div className={`ca-page-stack ${loading ? "ca-refreshing" : ""}`}>
+          <div className="ca-grid ca-grid-4">
+            <StatCard label="Users" value={t.users} caption={`${t.new_users} new in this period`} />
+            <StatCard label="Active learners" value={t.active_learners} caption="In this period" />
+            <StatCard label="Published courses" value={t.published_courses} caption={plural(t.enrollments, "enrolment")} />
+            <StatCard label="Labs running now" value={t.active_labs} caption={`${plural(t.challenges_solved, "challenge solve")} · ${plural(t.instructors, "instructor")}`} />
           </div>
-          <Link to="/app/admin/users" style={{ fontSize: "var(--ca-text-sm)" }}>
-            Manage users →
-          </Link>
-        </CardHeader>
-        <CardContent>
-          <Table columns={RECENT_USERS_COLUMNS} rows={RECENT_USERS_ROWS} />
-        </CardContent>
-      </Card>
+          <Card>
+            <CardHeader><CardTitle>Waiting for review ({data.review_queue.length})</CardTitle></CardHeader>
+            <CardContent><ReviewList items={data.review_queue} showAuthor emptyText="Nothing is waiting for a review." /></CardContent>
+          </Card>
+          <div className="ca-dash-two">
+            <Card>
+              <CardHeader><CardTitle>New accounts</CardTitle></CardHeader>
+              <CardContent><TrendChart series={data.registrations} label="New accounts" unit="new accounts" /></CardContent>
+            </Card>
+            <Card>
+              <CardHeader><CardTitle>Learning activity</CardTitle></CardHeader>
+              <CardContent>
+                <TrendChart series={data.activity} label="Learning activity" unit="actions" />
+                <p className="ca-insight-note">{plural(kinds.lessons, "lesson")} completed · {plural(kinds.quizzes, "quiz attempt")} · {plural(kinds.flags, "flag attempt")} · {plural(kinds.labs, "lab")} started</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader><CardTitle>Newest accounts</CardTitle><Link to="/app/admin/users">Manage users</Link></CardHeader>
+              <CardContent>
+                <Table rows={data.recent_users} columns={[
+                  { key: "full_name", header: "Name" },
+                  { key: "roles", header: "Role", render: (u) => u.roles.join(", ") },
+                  { key: "active", header: "Status", render: (u) => <Badge variant={u.is_active ? "success" : "warning"}>{u.is_active ? "Active" : "Inactive"}</Badge> },
+                  { key: "created_at", header: "Joined", render: (u) => timeAgo(u.created_at) },
+                ]} />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader><CardTitle>Recent platform events</CardTitle><Link to="/app/admin/reports?report=audit">Audit log</Link></CardHeader>
+              <CardContent>
+                <Table rows={data.recent_activity} emptyMessage="No events recorded yet." columns={[
+                  { key: "action", header: "Event", render: (a) => <code>{a.action}</code> },
+                  { key: "actor", header: "By", render: (a) => a.actor || "—" },
+                  { key: "created_at", header: "When", render: (a) => timeAgo(a.created_at) },
+                ]} />
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -163,6 +163,8 @@ def author_course_tree(course):
             "prerequisites": course.prerequisites,
             "category_id": course.category_id,
             "instructor_id": course.instructor_id,
+            "fixed_minutes": course.estimated_minutes,  # 0 = sum of the lessons
+            "updated_at": iso(course.updated_at),
             "modules": [
                 {
                     "id": m.id,

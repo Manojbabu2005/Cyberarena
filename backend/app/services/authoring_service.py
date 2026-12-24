@@ -22,6 +22,11 @@ QUIZZES:
     single / true_false need exactly one correct option, multiple needs at
     least one, every question needs 2+ options. Replacing a quiz on a course
     that already has attempts is blocked to protect learners' results.
+
+SIMULTANEOUS REQUESTS:
+    Every change locks the course row first, so an edit cannot slip in while
+    the course is being submitted or approved, and a double click cannot
+    create two quizzes for one lesson.
 """
 from app.errors import ApiError
 from app.extensions import db
@@ -39,11 +44,12 @@ from app.models import (
     Quiz,
     QuizAttempt,
     QuizOption,
+    Role,
     RoleName,
     User,
     path_courses,
 )
-from app.services import audit_service, notification_service
+from app.services import audit_service, file_service, notification_service
 from app.services import lms_serializers as S
 from app.services.catalog_service import path_courses_of
 from app.utils.content import slugify
@@ -69,15 +75,19 @@ def _unique_slug(model, title: str, exclude_id=None) -> str:
 
 
 # --------------------------------------------------------------------------- course access helpers
-def _get_course(course_id: int) -> Course:
-    course = db.session.get(Course, course_id)
+def _get_course(course_id: int, lock: bool = False) -> Course:
+    if lock:
+        db.session.execute(db.select(Course.id).where(Course.id == course_id).with_for_update(key_share=True))
+        course = db.session.get(Course, course_id, populate_existing=True)
+    else:
+        course = db.session.get(Course, course_id)
     if course is None or course.deleted_at is not None:
         raise ApiError(404, "not_found", "Course not found.")
     return course
 
 
-def get_managed_course(user, course_id: int) -> Course:
-    course = _get_course(course_id)
+def get_managed_course(user, course_id: int, lock: bool = False) -> Course:
+    course = _get_course(course_id, lock)
     if not _is_admin(user) and course.instructor_id != user.id:
         # 404, not 403: instructors cannot probe other instructors' drafts.
         raise ApiError(404, "not_found", "Course not found.")
@@ -85,7 +95,7 @@ def get_managed_course(user, course_id: int) -> Course:
 
 
 def get_editable_course(user, course_id: int) -> Course:
-    course = get_managed_course(user, course_id)
+    course = get_managed_course(user, course_id, lock=True)
     if not _is_admin(user) and course.status not in EDITABLE_BY_INSTRUCTOR:
         raise ApiError(409, "content_locked", "This course is submitted or published and can no longer be edited by instructors.")
     return course
@@ -165,7 +175,7 @@ def update_course(user, course_id: int, data: dict) -> Course:
 
 
 def archive_course(user, course_id: int) -> None:
-    course = get_managed_course(user, course_id)
+    course = get_managed_course(user, course_id, lock=True)
     if not _is_admin(user) and course.status not in EDITABLE_BY_INSTRUCTOR:
         raise ApiError(409, "content_locked", "Ask an administrator to archive a submitted or published course.")
     course.status = ContentStatus.ARCHIVED.value
@@ -180,7 +190,7 @@ def _approval(course_type, content_id, action, actor, note=""):
 
 
 def submit_course(user, course_id: int, note: str = "") -> Course:
-    course = get_managed_course(user, course_id)
+    course = get_managed_course(user, course_id, lock=True)
     if course.status not in EDITABLE_BY_INSTRUCTOR:
         raise ApiError(409, "invalid_status", f"A {course.status} course cannot be submitted.")
     if not S.course_lessons(course):
@@ -189,14 +199,15 @@ def submit_course(user, course_id: int, note: str = "") -> Course:
     _approval("course", course.id, "submitted", user, note)
     notification_service.notify_admins(
         NotificationType.CONTENT_REVIEW, f"Course submitted for review: {course.title}",
-        f"Submitted by {user.full_name}." + (f" Note: {note}" if note else ""), exclude_id=user.id,
+        f"Submitted by {user.full_name}." + (f" Note: {note}" if note else ""),
+        f"/app/admin/courses?edit={course.id}", exclude_id=user.id,
     )
     db.session.commit()
     return course
 
 
 def review_course(admin, course_id: int, decision: str, note: str = "") -> Course:
-    course = _get_course(course_id)
+    course = _get_course(course_id, lock=True)
     if course.status not in {ContentStatus.PENDING_REVIEW.value, ContentStatus.DRAFT.value, ContentStatus.REJECTED.value}:
         raise ApiError(409, "invalid_status", f"A {course.status} course cannot be reviewed.")
     if decision == "approve":
@@ -215,14 +226,14 @@ def review_course(admin, course_id: int, decision: str, note: str = "") -> Cours
         notification_service.notify(
             course.instructor_id, NotificationType.CONTENT_REVIEW,
             f"Course {'approved and published' if approved else 'needs changes'}: {course.title}",
-            note or None,
+            note or None, f"/app/instructor/courses?edit={course.id}",
         )
     db.session.commit()
     return course
 
 
 def unpublish_course(admin, course_id: int, note: str = "") -> Course:
-    course = _get_course(course_id)
+    course = _get_course(course_id, lock=True)
     if course.status != ContentStatus.PUBLISHED.value:
         raise ApiError(409, "invalid_status", "Only published courses can be unpublished.")
     course.status = ContentStatus.DRAFT.value
@@ -230,6 +241,7 @@ def unpublish_course(admin, course_id: int, note: str = "") -> Course:
     if course.instructor_id and course.instructor_id != admin.id:
         notification_service.notify(
             course.instructor_id, NotificationType.CONTENT_REVIEW, f"Course unpublished: {course.title}", note or None,
+            f"/app/instructor/courses?edit={course.id}",
         )
     db.session.commit()
     return course
@@ -238,9 +250,20 @@ def unpublish_course(admin, course_id: int, note: str = "") -> Course:
 def approval_history(user, course_id: int) -> list[dict]:
     get_managed_course(user, course_id)
     rows = db.session.execute(
-        db.select(ContentApproval).filter_by(content_type="course", content_id=course_id).order_by(ContentApproval.created_at.desc(), ContentApproval.id.desc())
-    ).scalars()
-    return [{"action": r.action, "actor_id": r.actor_id, "note": r.note, "created_at": iso(r.created_at)} for r in rows]
+        db.select(ContentApproval, User.full_name).outerjoin(User, User.id == ContentApproval.actor_id)
+        .where(ContentApproval.content_type == "course", ContentApproval.content_id == course_id)
+        .order_by(ContentApproval.created_at.desc(), ContentApproval.id.desc())
+    ).all()
+    return [{"action": r.action, "actor_id": r.actor_id, "actor": name, "note": r.note, "created_at": iso(r.created_at)} for r, name in rows]
+
+
+def course_options(user) -> dict:
+    """Choices for the course form. Only admins may assign another instructor."""
+    categories = db.session.execute(db.select(Category).order_by(Category.name)).scalars()
+    staff = db.select(User).where(User.is_active.is_(True), User.deleted_at.is_(None),
+                                  User.roles.any(Role.name.in_([RoleName.INSTRUCTOR.value, RoleName.ADMIN.value]))).order_by(User.full_name)
+    return {"categories": [S.category_dict(c) for c in categories],
+            "instructors": [S.instructor_dict(u) for u in db.session.execute(staff).scalars()] if _is_admin(user) else []}
 
 
 # --------------------------------------------------------------------------- modules / lessons / resources
@@ -280,8 +303,10 @@ def delete_module(user, module_id: int) -> None:
     get_editable_course(user, module.course_id)
     if _has_attempts_or_progress([l.id for l in module.lessons]):
         raise ApiError(409, "has_learner_progress", "Learners have progress in this module; it cannot be deleted.")
+    files = [r.url for l in module.lessons for r in l.resources]
     db.session.delete(module)
     db.session.commit()
+    file_service.delete_files(files)
 
 
 def add_lesson(user, module_id: int, data: dict) -> Lesson:
@@ -312,8 +337,34 @@ def delete_lesson(user, lesson_id: int) -> None:
     get_editable_course(user, lesson.module.course_id)
     if _has_attempts_or_progress([lesson.id]):
         raise ApiError(409, "has_learner_progress", "Learners have progress in this lesson; it cannot be deleted.")
+    files = [r.url for r in lesson.resources]
     db.session.delete(lesson)
     db.session.commit()
+    file_service.delete_files(files)
+
+
+def set_structure(user, course_id: int, modules: list[dict]) -> Course:
+    """New order of all modules and lessons in one step; lessons may change module.
+
+    The request must name every existing module and lesson exactly once, so an
+    outdated page cannot silently drop something another tab just added.
+    """
+    course = get_editable_course(user, course_id)
+    existing = {m.id: m for m in course.modules}
+    lessons = {l.id: l for l in S.course_lessons(course)}
+    module_ids = [m["id"] for m in modules]
+    lesson_ids = [lid for m in modules for lid in m["lesson_ids"]]
+    if sorted(module_ids) != sorted(existing) or sorted(lesson_ids) != sorted(lessons):
+        raise ApiError(409, "structure_changed", "This course was changed in the meantime. Reload the page and try again.")
+    for m_index, entry in enumerate(modules):
+        existing[entry["id"]].position = m_index
+        for l_index, lid in enumerate(entry["lesson_ids"]):
+            lessons[lid].position = l_index
+            lessons[lid].module = existing[entry["id"]]
+    _touch(course)
+    db.session.commit()
+    db.session.expire_all()
+    return course
 
 
 def add_resource(user, lesson_id: int, data: dict) -> LessonResource:
@@ -325,13 +376,34 @@ def add_resource(user, lesson_id: int, data: dict) -> LessonResource:
     return resource
 
 
+def upload_resource(user, lesson_id: int, title: str, upload) -> LessonResource:
+    """Store an uploaded image or document and attach it to the lesson."""
+    lesson = _lesson(lesson_id)
+    get_editable_course(user, lesson.module.course_id)
+    url, kind = file_service.save(upload)
+    title = (title or "").strip()[:160] or file_service.display_name(upload)
+    try:
+        resource = LessonResource(lesson_id=lesson.id, position=_next_position(lesson.resources), title=title, url=url,
+                                  resource_type="image" if kind == "image" else "download")
+        db.session.add(resource)
+        db.session.flush()
+        audit_service.record("content.file_uploaded", actor_id=user.id, target_type="lesson", target_id=lesson.id, details={"title": title})
+        db.session.commit()
+    except Exception:
+        file_service.delete_files([url])
+        raise
+    return resource
+
+
 def delete_resource(user, resource_id: int) -> None:
     resource = db.session.get(LessonResource, resource_id)
     if resource is None:
         raise ApiError(404, "not_found", "Resource not found.")
     get_editable_course(user, resource.lesson.module.course_id)
+    url = resource.url
     db.session.delete(resource)
     db.session.commit()
+    file_service.delete_files([url])
 
 
 # --------------------------------------------------------------------------- quizzes
@@ -360,6 +432,7 @@ def set_quiz(user, lesson_id: int, payload: dict) -> Quiz:
     lesson = _lesson(lesson_id)
     get_editable_course(user, lesson.module.course_id)
     _validate_quiz(payload)
+    db.session.refresh(lesson, ["quiz"])  # it may have been read before the lock
     if lesson.quiz is not None:
         has_attempts = db.session.execute(db.select(QuizAttempt.id).filter_by(quiz_id=lesson.quiz.id).limit(1)).first()
         if has_attempts:
@@ -400,6 +473,34 @@ def create_category(admin, name: str) -> dict:
     db.session.add(category)
     db.session.commit()
     return S.category_dict(category)
+
+
+def _get_category(category_id: int) -> Category:
+    category = db.session.get(Category, category_id)
+    if category is None:
+        raise ApiError(404, "not_found", "Category not found.")
+    return category
+
+
+def rename_category(admin, category_id: int, name: str) -> dict:
+    """The slug stays, so existing catalogue links keep working."""
+    category = _get_category(category_id)
+    duplicate = db.select(Category.id).where(db.func.lower(Category.name) == name.strip().lower(), Category.id != category.id)
+    if db.session.execute(duplicate).first():
+        raise ApiError(409, "duplicate", "A category with this name already exists.")
+    category.name = name.strip()
+    db.session.commit()
+    return S.category_dict(category)
+
+
+def delete_category(admin, category_id: int) -> None:
+    category = _get_category(category_id)
+    for model in (Course, LearningPath):
+        if db.session.execute(db.select(model.id).where(model.category_id == category.id, model.deleted_at.is_(None)).limit(1)).first():
+            raise ApiError(409, "category_in_use", "Courses or learning paths still use this category.")
+    db.session.delete(category)
+    audit_service.record("content.category_deleted", actor_id=admin.id, target_type="category", target_id=category_id)
+    db.session.commit()
 
 
 def _get_path(path_id: int) -> LearningPath:

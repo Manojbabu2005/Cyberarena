@@ -12,7 +12,8 @@ vi.mock("../../services/labService", async (importOriginal) => ({
 }));
 
 import { manageLabs } from "../../services/labService";
-import { firstMessage, LabManagement } from "./LabManagement";
+import { firstMessage } from "../../utils/formErrors";
+import { LabManagement } from "./LabManagement";
 import { adminUser, renderWithProviders } from "../../test/utils";
 
 const state = { auth: { user: adminUser, status: "authenticated", error: null } };

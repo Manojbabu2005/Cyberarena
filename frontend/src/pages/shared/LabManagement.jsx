@@ -28,7 +28,7 @@ import { timeAgo } from "../../services/accountService";
 import { DIFFICULTIES } from "../../services/learningService";
 import { ACTIVE_STATUSES, manageLabs, SESSION_LABEL, SESSION_VARIANT } from "../../services/labService";
 import { pushToast } from "../../store/slices/uiSlice";
-import { fieldErrorsFromApi } from "../../utils/formErrors";
+import { fieldErrorsFromApi, firstMessage } from "../../utils/formErrors";
 import { useAsync } from "../../hooks/useAsync";
 import { StatusBadge } from "./ChallengeManagement";
 import "./ChallengeManagement.css";
@@ -44,12 +44,6 @@ const taskRow = (t = {}) => ({
   key: `t${nextKey++}`, id: t.id ?? null, title: t.title || "", instructions: t.instructions || "", hint: t.hint || "",
   points: t.points ?? 10, answer: "", has_answer: !!t.has_answer, token_key: t.token_key || "",
 });
-
-/** The first readable message, however deeply marshmallow nested it. */
-export function firstMessage(value) {
-  if (value == null || typeof value === "string") return value || "";
-  return firstMessage(Object.values(value)[0]);
-}
 
 function TaskEditor({ task, index, tokens, onChange, onRemove }) {
   const id = (name) => `lm-${task.key}-${name}`;
