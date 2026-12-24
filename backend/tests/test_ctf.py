@@ -201,6 +201,7 @@ def test_flag_submissions_are_rate_limited_per_user(tmp_path):
         finally:
             db.session.remove()
             db.drop_all()
+            db.engine.dispose()  # close the connections: PostgreSQL allows 100
 
 
 def test_dashboard_shows_ctf_progress(client, seeded):

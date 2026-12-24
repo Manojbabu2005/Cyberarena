@@ -18,6 +18,7 @@ ADMINISTRATIVE POLICY (enforced here, tested in tests/test_admin_users.py):
     * Every change is written to audit_logs.
 """
 from sqlalchemy import func, or_
+from sqlalchemy.orm import selectinload
 
 from app.errors import ApiError
 from app.extensions import db
@@ -61,7 +62,7 @@ def list_users(*, search=None, role=None, status=None, page=1, per_page=20) -> d
 
     total = db.session.execute(db.select(func.count()).select_from(query.subquery())).scalar_one()
     users = db.session.execute(
-        query.order_by(User.created_at.desc(), User.id.desc()).offset((page - 1) * per_page).limit(per_page)
+        query.options(selectinload(User.roles), selectinload(User.profile)).order_by(User.created_at.desc(), User.id.desc()).offset((page - 1) * per_page).limit(per_page)
     ).scalars().all()
     return {
         "items": [u.to_public_dict() for u in users],

@@ -16,3 +16,4 @@ def test_login_rate_limited():
         assert codes[10] == 429
         assert client.post("/api/v1/auth/login", json={}).get_json()["success"] is False
         db.drop_all()
+        db.engine.dispose()  # close the connections: PostgreSQL allows 100

@@ -21,7 +21,7 @@ export function Retention() {
     <Card>
       <CardHeader><CardTitle>Student retention, last {data.weeks} weeks</CardTitle></CardHeader>
       <CardContent>
-        <div className="ca-table-wrap">
+        <div className="ca-table-wrap" role="group" aria-label="Table" tabIndex={0}>
           <table className="ca-table ca-retention">
             <thead><tr><th>Registered in the week of</th><th>Students</th>{columns.map((i) => <th key={i}>Week {i + 1}</th>)}</tr></thead>
             <tbody>

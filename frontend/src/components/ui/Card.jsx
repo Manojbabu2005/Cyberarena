@@ -41,7 +41,7 @@ export function CardHeader({
 }
 
 export function CardTitle({ children, className = "" }) {
-  return <h3 className={`ca-card__title ${className}`}>{children}</h3>;
+  return <h2 className={`ca-card__title ${className}`}>{children}</h2>;
 }
 
 export function CardDescription({ children, className = "" }) {

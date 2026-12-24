@@ -47,6 +47,7 @@ def live(tmp_path):
         server.shutdown()
         db.session.remove()
         db.drop_all()
+        db.engine.dispose()  # close the connections: PostgreSQL allows 100
         db.engine.dispose()
 
 

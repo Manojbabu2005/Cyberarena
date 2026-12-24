@@ -13,7 +13,7 @@ export function renderWithProviders(ui, { preloadedState, route = "/", path = "*
   const store = makeStore(preloadedState);
   const result = render(
     <Provider store={store}>
-      <MemoryRouter initialEntries={[route]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter initialEntries={[route]}>
         <Routes>
           <Route path={path} element={ui} />
           {extraRoutes}

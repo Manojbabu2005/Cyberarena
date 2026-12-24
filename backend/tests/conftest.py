@@ -21,10 +21,17 @@ from sqlalchemy.engine import make_url
 from app import create_app
 from app.extensions import db
 from app.models import Profile, Role, User
-from app.security.passwords import hash_password
+from werkzeug.security import generate_password_hash
 from app.utils.time import utcnow
 
 PASSWORD = "Str0ngPassw0rd"
+
+
+def quick_hash(password):
+    """Real hashing (scrypt) is slow on purpose. Users made by make_user() do not
+    need it; registration and password tests go through the API and still use it."""
+    return generate_password_hash(password, method="pbkdf2:sha256:1")
+
 
 # Every test drops all tables at the end. Never let that happen to real data.
 _url = make_url(os.getenv("TEST_DATABASE_URL") or "sqlite:///:memory:")
@@ -40,6 +47,7 @@ def app(tmp_path):
         yield application
         db.session.remove()
         db.drop_all()
+        db.engine.dispose()  # close the connections: PostgreSQL allows 100
 
 
 @pytest.fixture()
@@ -51,7 +59,7 @@ def make_user(email="student@example.com", roles=("student",), password=PASSWORD
     user = User(
         email=email,
         full_name=name,
-        password_hash=hash_password(password),
+        password_hash=quick_hash(password),
         is_active=active,
         email_verified_at=utcnow() if verified else None,
         profile=Profile(skills=[]),

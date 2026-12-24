@@ -19,7 +19,7 @@
 .ca-course__facts { display: flex; flex-wrap: wrap; gap: var(--ca-space-4); color: var(--ca-text-muted); font-size: 0.875rem; }
 .ca-course__facts span { display: inline-flex; align-items: center; gap: 6px; }
 .ca-course__section { margin-top: var(--ca-space-6, 24px); }
-.ca-course__section h2 { font-size: 1.15rem; margin: 0 0 var(--ca-space-3); }
+.ca-course__section h2:not(.ca-card__title) { font-size: 1.15rem; margin: 0 0 var(--ca-space-3); }
 .ca-course__aside { position: sticky; top: 88px; display: flex; flex-direction: column; gap: var(--ca-space-3); }
 .ca-syllabus { display: flex; flex-direction: column; gap: var(--ca-space-3); }
 .ca-syllabus__module { border: 1px solid var(--ca-border); border-radius: 12px; background: var(--ca-bg-surface); overflow: hidden; }

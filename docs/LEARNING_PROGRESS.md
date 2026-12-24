@@ -19,6 +19,9 @@
 | 2026-12-24 (Phase 7) | Beginner | Rates and averages, why "no data" is not 0 %, CSV files |
 | | Intermediate | `GROUP BY` and outer joins for reports, period filters, one component used by two roles, unsaved-changes handling, keyboard-friendly reordering and charts |
 | | Advanced | Row locks against edit-while-submitting, stale-client detection (409), detecting file types by content, CSV injection, limiting personal data in analytics |
+| 2026-12-24 (Phase 9) | Beginner | What a security advisory is, response time and median vs 95th percentile, keyboard navigation |
+| | Intermediate | N+1 queries, eager and lazy loading, code splitting, error boundaries, focus management, colour contrast |
+| | Advanced | Content Security Policy, testing a rule over every route, load testing and its limits, connection pools, advisory locks for "count, then take" |
 
 ## Files to study, in order
 
@@ -77,6 +80,14 @@ Phase 8:
 33. `backend/app/services/certificate_service.py` — why the name is copied and the code is random.
 34. `backend/tests/test_gamification.py` — the rules as executable examples.
 
+Phase 9:
+
+35. `docs/SECURITY_REVIEW.md` — then `backend/tests/test_security.py`: how one test covers every route.
+36. `backend/app/services/leaderboard_service.py` — a ranking made by the database.
+37. `backend/tests/test_query_count.py` — finding an N+1 problem without a stopwatch.
+38. `backend/app/services/lab_service.py`, `start_session` — why the lock comes before the count.
+39. `frontend/src/components/ui/Modal.jsx` and `components/layout/RouteEffects.jsx` — where the keyboard focus goes.
+
 ## Exercises
 
 | Exercise | Status |
@@ -89,6 +100,8 @@ Phase 8:
 | Exercises 1–5 in `VIRTUAL_LAB_ARCHITECTURE.md` §8 | NOT STARTED |
 | Exercises 1–5 in `INSTRUCTOR_AND_ADMIN_GUIDE.md` §6 | NOT STARTED |
 | Exercises 1–5 in `GAMIFICATION_GUIDE.md` §9 | NOT STARTED |
+| Remove `@auth_required` from one route and see which test fails; put it back | NOT STARTED |
+| Use the site for five minutes without a mouse | NOT STARTED |
 | Complete the three sample labs without hints | NOT STARTED |
 | Solve the six sample challenges without hints | NOT STARTED |
 

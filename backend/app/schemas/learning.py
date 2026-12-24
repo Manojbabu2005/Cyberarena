@@ -39,7 +39,7 @@ class CourseQuerySchema(Schema):
     category = fields.String(load_default=None, validate=validate.Length(max=64))
     difficulty = fields.String(load_default=None, validate=validate.OneOf(DIFFICULTIES))
     sort = fields.String(load_default="newest", validate=validate.OneOf(["newest", "title", "difficulty"]))
-    page = fields.Integer(load_default=1, validate=validate.Range(min=1))
+    page = fields.Integer(load_default=1, validate=validate.Range(min=1, max=100_000))
     per_page = fields.Integer(load_default=12, validate=validate.Range(min=1, max=50))
 
 

@@ -36,7 +36,7 @@ class NotificationQuerySchema(Schema):
         unknown = EXCLUDE
 
     unread_only = fields.Boolean(load_default=False)
-    page = fields.Integer(load_default=1, validate=validate.Range(min=1))
+    page = fields.Integer(load_default=1, validate=validate.Range(min=1, max=100_000))
     per_page = fields.Integer(load_default=20, validate=validate.Range(min=1, max=50))
 
 

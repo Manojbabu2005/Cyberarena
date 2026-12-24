@@ -20,7 +20,7 @@
   /* Text Hierarchy */
   --ca-text-primary: #0f172a;
   --ca-text-secondary: #334155;
-  --ca-text-muted: #64748b;
+  --ca-text-muted: #5a6a80; /* 4.5:1 or better on white and on tinted backgrounds */
   --ca-text-subtle: #94a3b8;
   --ca-text-inverse: #ffffff;
 

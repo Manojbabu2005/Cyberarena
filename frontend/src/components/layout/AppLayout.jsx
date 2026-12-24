@@ -2,16 +2,16 @@
  * FILE: src/components/layout/AppLayout.jsx
  *
  * PURPOSE:
- *   Shell for every /app/* page: sidebar + header + routed page (<Outlet/>).
+ *   Shell for every /app/* page: sidebar + header + the page (RoutedPage.jsx).
  *   Shows a toast for each new badge ("ca:achievements", services/events.js).
  *   Authentication is checked by ProtectedRoute before this renders.
  */
 import { useEffect } from "react";
-import { Outlet } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
 import { Sidebar } from "./Sidebar";
 import { AppHeader } from "./AppHeader";
+import { RoutedPage, SkipLink } from "./RoutedPage";
 import { pushToast, setMobileSidebarOpen } from "../../store/slices/uiSlice";
 import "./AppLayout.css";
 
@@ -33,6 +33,7 @@ export function AppLayout() {
 
   return (
     <div className="ca-app">
+      <SkipLink />
       {mobileOpen && (
         <div
           className="ca-app__backdrop"
@@ -43,9 +44,7 @@ export function AppLayout() {
       <Sidebar />
       <div className={`ca-app__body${collapsed ? " ca-app__body--collapsed" : ""}`}>
         <AppHeader />
-        <main className="ca-app__main">
-          <Outlet />
-        </main>
+        <RoutedPage className="ca-app__main" />
       </div>
     </div>
   );

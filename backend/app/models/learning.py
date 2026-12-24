@@ -151,7 +151,9 @@ class Lesson(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
     module_id: Mapped[int] = mapped_column(ForeignKey("modules.id", ondelete="CASCADE"), nullable=False, index=True)
     title: Mapped[str] = mapped_column(String(160), nullable=False)
-    content: Mapped[str] = mapped_column(Text, nullable=False, default="")  # Markdown
+    # Markdown, up to a whole page. deferred = read from the database only when
+    # used, because course lists touch every lesson but never show the text.
+    content: Mapped[str] = mapped_column(Text, nullable=False, default="", deferred=True)
     video_url: Mapped[str | None] = mapped_column(String(500))
     estimated_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=5)
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
@@ -159,7 +161,7 @@ class Lesson(db.Model):
 
     module: Mapped[Module] = relationship(back_populates="lessons")
     resources: Mapped[list["LessonResource"]] = relationship(
-        back_populates="lesson", order_by="LessonResource.position", cascade="all, delete-orphan", lazy="selectin"
+        back_populates="lesson", order_by="LessonResource.position", cascade="all, delete-orphan"
     )
     quiz: Mapped["Quiz | None"] = relationship(
         back_populates="lesson", uselist=False, cascade="all, delete-orphan", lazy="selectin"
@@ -192,7 +194,7 @@ class Quiz(db.Model):
 
     lesson: Mapped[Lesson] = relationship(back_populates="quiz")
     questions: Mapped[list["Question"]] = relationship(
-        back_populates="quiz", order_by="Question.position", cascade="all, delete-orphan", lazy="selectin"
+        back_populates="quiz", order_by="Question.position", cascade="all, delete-orphan"
     )
 
 

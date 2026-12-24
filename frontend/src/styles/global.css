@@ -141,7 +141,7 @@ textarea {
 
 /* EmptyState */
 .ca-empty { display: flex; flex-direction: column; align-items: center; gap: var(--ca-space-2); padding: 48px 16px; text-align: center; color: var(--ca-text-muted); border: 1px dashed var(--ca-border-strong); border-radius: 12px; background: var(--ca-bg-surface); }
-.ca-empty h3 { margin: 0; color: var(--ca-text-primary); font-size: 1rem; }
+.ca-empty .ca-empty__title { font-weight: 700; margin: 0; color: var(--ca-text-primary); font-size: 1rem; }
 .ca-empty p { margin: 0; max-width: 420px; }
 
 /* Settings toggles (Phase 4) */
@@ -152,3 +152,13 @@ textarea {
 .ca-toggle input:disabled { cursor: not-allowed; }
 .ca-toggle__label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--ca-text-primary); }
 .ca-toggle__hint { display: block; font-size: 0.8rem; color: var(--ca-text-muted); }
+
+/* First Tab stop on every page: jumps over the menu */
+.ca-skip-link { position: fixed; top: 8px; left: 8px; z-index: 1000; padding: 10px 16px; border-radius: 8px; background: var(--ca-primary-600); color: #fff; font-weight: 600; transform: translateY(-200%); }
+.ca-skip-link:focus { transform: none; }
+/* <main> receives focus from code only, so a ring around the whole page would just confuse */
+main:focus, main:focus-visible, .ca-modal:focus-visible { outline: none; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

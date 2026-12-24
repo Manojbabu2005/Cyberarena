@@ -5,7 +5,7 @@ TryHackMe — with its own design, features and architecture. Learners practise
 real security and networking skills inside controlled, isolated virtual labs
 from their browser.
 
-> **Status: Phase 8 (gamification) implemented and tested; Phases 2–7 before it.**
+> **Status: Phases 1–9 implemented and tested. Next: Phase 10, final delivery.**
 > Real registration, e-mail verification, login, refresh-token rotation,
 > password reset, backend RBAC and admin user management are in place, plus
 > the course catalogue, learning paths, enrolment, lessons, quizzes,
@@ -16,7 +16,9 @@ from their browser.
 > terminal, course authoring with review workflow, and dashboards, analytics
 > and CSV reports for instructors and admins, and badges, levels, verifiable
 > certificates, announcements and public learner profiles.
-> Nothing is deployed — all development is local.
+> Nothing is deployed — all development is local. Test results and speed are in
+> [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md), the security review in
+> [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md).
 > See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for exact status and test results,
 > and [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.md) to run it.
 
@@ -32,11 +34,13 @@ from their browser.
 
 ## Tech Stack
 
-**Frontend:** React 18 · Vite · JavaScript · React Router · Axios · Redux Toolkit · lucide-react icons · HTML5 · CSS3
+**Frontend:** React 18 · Vite · JavaScript · React Router 7 · Axios · Redux Toolkit · lucide-react icons · HTML5 · CSS3
 
 **Backend:** Python · Flask · Flask REST API · SQLAlchemy · PostgreSQL · JWT
 
-**Infra / later:** Docker & Docker Compose · Redis · WebSockets · xterm.js · Docker SDK for Python · Pytest · Vitest
+**Labs and tools:** Docker & Docker Compose · WebSockets · xterm.js · Docker SDK for Python · Pytest · Vitest · axe-core
+
+**Not used yet:** Redis (needed for more than one backend process)
 
 > New technologies are introduced only when the relevant feature is implemented.
 
@@ -58,9 +62,15 @@ CyberArena/
 │   │   ├── config.py           # dev / test / prod config
 │   │   ├── extensions.py       # db, migrate, jwt, cors
 │   │   ├── errors.py           # JSON error handlers
-│   │   ├── api/                # Blueprints (health, then auth, ...)
+│   │   ├── api/                # Blueprints, one folder per module
 │   │   ├── models/             # SQLAlchemy models (User, ...)
-│   │   └── services/           # Business logic / integrations
+│   │   ├── services/           # Business logic
+│   │   ├── labs/               # Lab templates and the Docker runtime
+│   │   ├── schemas/            # Request validation
+│   │   ├── security/           # Tokens, passwords, role decorators
+│   │   └── seed/               # Sample courses, challenges and labs
+│   ├── migrations/             # Database versions (Alembic)
+│   ├── tools/                  # Load test
 │   └── tests/                  # pytest suite
 └── frontend/
     ├── index.html
@@ -89,7 +99,7 @@ CyberArena/
 - **Backend** uses a Flask application factory (`create_app`) with blueprints per
   module. `config.py` switches between development, testing and production.
   `extensions.py` holds unbound SQLAlchemy / JWT / Migrate / CORS instances.
-  Models map to PostgreSQL; tests use an isolated SQLite in-memory database.
+  Models map to PostgreSQL. Tests use SQLite in memory by default and also run on PostgreSQL.
 - **Frontend** is a Vite + React SPA. A reusable light-theme design system lives
   in `src/components/ui` driven by CSS custom-property tokens
   (`styles/tokens.css`). Public pages use a `PublicLayout` (header + footer);
@@ -97,10 +107,9 @@ CyberArena/
 - **Connectivity:** `vite.config.js` proxies `/api` to the Flask backend. The
   `BackendStatus` indicator calls the health endpoint via Axios and the Redux
   `systemSlice` to show live backend/database connectivity.
-- **Mock vs. real:** remaining UI preview data lives only in
-  `src/data/mockPreviewData.js` (pricing and staff previews).
-  It never pretends to be a live API. Courses and learning paths already use
-  real endpoints; the rest will follow as their modules are implemented.
+- **Real data only:** every page uses the API. The one exception is the Pricing
+  page: its plans are examples and marked as such.
+
 ## Design System
 
 Professional light theme: white/light-grey surfaces, professional blue primary,
@@ -149,23 +158,31 @@ npm run dev                       # http://localhost:5173
 
 ```bash
 cd backend
-pytest                            # backend unit/integration tests
+pytest
 ```
 
-## Implementation Plan
+```bash
+cd frontend
+npm test
+```
 
-1. **Foundation (current)** — project scaffold, design system, public site,
-   app shell with role-based navigation, placeholder pages, backend health
-   foundation, PostgreSQL via Docker, frontend↔backend connectivity.
-2. **Auth & RBAC** — register/login, JWT access+refresh, password hashing,
-   forgot/reset, role-based access control, protected routes.
-3. **Courses & Learning Paths** — content models, lessons (text/image/video),
-   quizzes, progress tracking, enrolment.
-4. **Virtual Labs** — Docker-based isolated labs, browser terminal (xterm.js),
-   start/stop/reset, timeouts and cleanup, strong isolation controls.
-5. **CTF & Gamification** — flags, points, leaderboard, achievements.
-6. **Instructor Authoring & Admin Governance** — content builders, approval
-   workflows, analytics and reports.
+PostgreSQL, container and speed tests: [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.md)
+section 6 and [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).
+
+## Documentation
+
+| Read this | To learn about |
+| --------- | -------------- |
+| [DEVELOPMENT_SETUP](docs/DEVELOPMENT_SETUP.md) | Installing and running everything |
+| [PROJECT_STATUS](docs/PROJECT_STATUS.md) | What is done, tested and open |
+| [API_DOCUMENTATION](docs/API_DOCUMENTATION.md) | Every endpoint |
+| [AUTHENTICATION_AND_RBAC](docs/AUTHENTICATION_AND_RBAC.md) | Login, tokens and roles |
+| [LEARNING_MANAGEMENT](docs/LEARNING_MANAGEMENT.md), [STUDENT_DASHBOARD](docs/STUDENT_DASHBOARD.md) | Courses, quizzes, progress |
+| [CTF_SYSTEM_GUIDE](docs/CTF_SYSTEM_GUIDE.md), [GAMIFICATION_GUIDE](docs/GAMIFICATION_GUIDE.md) | Challenges, points, badges, certificates |
+| [VIRTUAL_LAB_ARCHITECTURE](docs/VIRTUAL_LAB_ARCHITECTURE.md) | Lab containers and isolation |
+| [INSTRUCTOR_AND_ADMIN_GUIDE](docs/INSTRUCTOR_AND_ADMIN_GUIDE.md) | Authoring, review, reports |
+| [SECURITY_REVIEW](docs/SECURITY_REVIEW.md), [TESTING_REPORT](docs/TESTING_REPORT.md) | Security, tests and speed |
+| [LEARNING_PROGRESS](docs/LEARNING_PROGRESS.md) | Your study path |
 
 ## Security
 

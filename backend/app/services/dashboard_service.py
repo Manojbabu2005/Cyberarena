@@ -30,6 +30,7 @@ from collections import Counter
 from datetime import date, timedelta
 
 from sqlalchemy import func
+from sqlalchemy.orm import joinedload
 
 from app.extensions import db
 from app.models import (
@@ -38,6 +39,7 @@ from app.models import (
     ContentStatus,
     Course,
     Enrollment,
+    Lab,
     LabSession,
     LabSessionStatus,
     Lesson,
@@ -155,7 +157,8 @@ def _recent_activity(user_id: int, completions, attempts, limit: int = 8) -> lis
                        "course": f"CTF · +{sub.points_awarded} points" if sub.points_awarded else "CTF",
                        "link": f"/app/student/ctf/{challenge.slug}", "at": sub.created_at})
     for s in db.session.execute(
-        db.select(LabSession).where(LabSession.user_id == user_id, LabSession.status == LabSessionStatus.COMPLETED)
+        db.select(LabSession).options(joinedload(LabSession.lab).lazyload(Lab.tasks))
+        .where(LabSession.user_id == user_id, LabSession.status == LabSessionStatus.COMPLETED)
         .order_by(LabSession.ended_at.desc()).limit(limit)
     ).scalars():
         events.append({"type": "lab_completed", "title": f"Completed the lab “{s.lab.title}”", "course": "Virtual lab",
@@ -208,13 +211,13 @@ def recommendations(user, enrolled_ids: set[int], limit: int = 3) -> list[dict]:
         path_ids = db.select(path_courses.c.path_id).where(path_courses.c.course_id.in_(enrolled_ids))
         same_path = db.session.execute(
             published.join(path_courses, path_courses.c.course_id == Course.id)
-            .where(path_courses.c.path_id.in_(path_ids)).order_by(path_courses.c.position)
+            .where(path_courses.c.path_id.in_(path_ids)).order_by(path_courses.c.position).limit(limit * 3)
         ).unique().scalars().all()
         add(same_path, "Next in a learning path you follow")
         # 2. Same categories as your courses.
         category_ids = db.select(Course.category_id).where(Course.id.in_(enrolled_ids), Course.category_id.is_not(None))
         same_category = db.session.execute(
-            published.where(Course.category_id.in_(category_ids)).order_by(Course.published_at.desc())
+            published.where(Course.category_id.in_(category_ids)).order_by(Course.published_at.desc()).limit(limit * 3)
         ).unique().scalars().all()
         for course in same_category:
             add([course], f"More {course.category.name}" if course.category else "Related to your courses")
@@ -252,7 +255,7 @@ def dashboard(user, utc_offset_minutes: int | None = None) -> dict:
         "activity": activity,
         "recent_activity": _recent_activity(user.id, completions, attempts),
         "courses": (in_progress or courses)[:4],
-        "resume": resume(user),
+        "resume": resume(user, courses),
         "recommendations": recommendations(user, {c["id"] for c in courses}),
         "notifications": {"recent": notification_service.recent(user), "unread_count": notification_service.unread_count(user)},
         "ctf": ctf_card(user),

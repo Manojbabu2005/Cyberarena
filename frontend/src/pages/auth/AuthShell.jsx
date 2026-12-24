@@ -1,14 +1,15 @@
 import { Link } from "react-router-dom";
 
 import { Logo } from "../../components/Logo";
+import { MAIN_ID } from "../../components/layout/RoutedPage";
 import { Card, CardContent } from "../../components/ui";
 import "./AuthShell.css";
 
 export function AuthShell({ title, subtitle, children, footer }) {
   return (
-    <div className="ca-auth">
+    <main id={MAIN_ID} tabIndex={-1} className="ca-auth">
       <div className="ca-auth__inner">
-        <Link to="/" className="ca-auth__logo" aria-label="Back to home">
+        <Link to="/" className="ca-auth__logo" aria-label="CyberArena, back to home">
           <Logo />
         </Link>
         <Card className="ca-auth__card">
@@ -20,6 +21,6 @@ export function AuthShell({ title, subtitle, children, footer }) {
           {footer && <div className="ca-auth__footer">{footer}</div>}
         </Card>
       </div>
-    </div>
+    </main>
   );
 }

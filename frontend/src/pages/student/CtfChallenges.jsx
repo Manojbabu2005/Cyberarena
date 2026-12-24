@@ -27,9 +27,9 @@ export function ChallengeCard({ challenge }) {
   return (
     <article className={`ca-ctf-card${challenge.solved ? " ca-ctf-card--solved" : ""}`}>
       <div className="ca-ctf-card__top">
-        <h3 className="ca-ctf-card__title">
+        <h2 className="ca-ctf-card__title">
           <Link to={`/app/student/ctf/${challenge.slug}`}>{challenge.title}</Link>
-        </h3>
+        </h2>
         <span className="ca-ctf-card__points">{challenge.points} pts</span>
       </div>
       {challenge.summary && <p className="ca-ctf-card__summary">{challenge.summary}</p>}

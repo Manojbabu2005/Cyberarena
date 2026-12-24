@@ -94,6 +94,10 @@ one computer need different `LAB_INSTANCE_ID`s, or each removes the other's labs
 
 To see lab containers: `docker ps --filter label=cyberarena.session`
 
+Places are given out one at a time (`start_session` takes a PostgreSQL advisory
+lock), so a class that starts together fills every place and never exceeds the
+limit. Measurements: [TESTING_REPORT.md](TESTING_REPORT.md) section 3.
+
 ## 6. Adding an environment
 
 1. Add a scenario to `labs/images/lab-base/bin/lab-setup`.

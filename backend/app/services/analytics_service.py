@@ -29,6 +29,7 @@ from collections import Counter, defaultdict
 from datetime import timedelta
 
 from sqlalchemy import func
+from sqlalchemy.orm import selectinload
 
 from app.errors import ApiError
 from app.extensions import db
@@ -211,7 +212,7 @@ def admin_overview(days: int, offset_minutes: int = 0) -> dict:
     alive = User.deleted_at.is_(None)
     joined = db.session.execute(db.select(User.created_at).where(alive, User.created_at >= since)).scalars().all()
     events = _activity_events(since)
-    recent = db.session.execute(db.select(User).where(alive).order_by(User.created_at.desc(), User.id.desc()).limit(5)).scalars().all()
+    recent = db.session.execute(db.select(User).options(selectinload(User.roles)).where(alive).order_by(User.created_at.desc(), User.id.desc()).limit(5)).scalars().all()
     logs = db.session.execute(db.select(AuditLog).order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).limit(8)).scalars().all()
     return {
         "days": days,

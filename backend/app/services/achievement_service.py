@@ -136,8 +136,9 @@ def _award(user_id: int) -> list[dict]:
     lock_learner(user_id)
     if not is_eligible(db.session.get(User, user_id)):
         return []
+    earned_ids = _earned_ids(user_id)
     open_ = [a for a in db.session.execute(db.select(Achievement).where(Achievement.is_active.is_(True)).order_by(Achievement.id)).scalars()
-             if a.id not in _earned_ids(user_id)]
+             if a.id not in earned_ids]
     values = measure(user_id, [a.metric for a in open_])
     new = [a for a in open_ if values[a.metric] >= a.threshold]
     for a in new:

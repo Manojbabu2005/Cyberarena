@@ -2,12 +2,12 @@ import "./Table.css";
 
 export function Table({ columns, rows, emptyMessage = "No records available yet." }) {
   return (
-    <div className="ca-table-wrap">
+    <div className="ca-table-wrap" role="group" aria-label="Table" tabIndex={0}>
       <table className="ca-table">
         <thead>
           <tr>
             {columns.map((col) => (
-              <th key={col.key}>{col.header}</th>
+              <th key={col.key}>{col.header || <span className="ca-sr-only">Actions</span>}</th>
             ))}
           </tr>
         </thead>

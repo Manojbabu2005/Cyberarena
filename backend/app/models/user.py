@@ -91,9 +91,10 @@ class User(db.Model):
     created_at = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
 
-    roles: Mapped[list[Role]] = relationship(secondary=user_roles, lazy="selectin")
+    # Loaded when used. Lists of users add selectinload(), see user_admin_service.
+    roles: Mapped[list[Role]] = relationship(secondary=user_roles)
     profile: Mapped["Profile"] = relationship(
-        back_populates="user", uselist=False, cascade="all, delete-orphan", lazy="selectin"
+        back_populates="user", uselist=False, cascade="all, delete-orphan"
     )
 
     # --- helpers -----------------------------------------------------------

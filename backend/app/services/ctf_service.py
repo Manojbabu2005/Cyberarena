@@ -180,7 +180,7 @@ def list_challenges(user, category=None, difficulty=None, status=None, search=No
         challenges = [c for c in challenges if c.id not in solved]
     challenges.sort(key=lambda c: (c.category, DIFFICULTY_ORDER.get(c.difficulty, 9), c.points, c.title))
 
-    all_published = list(db.session.execute(_published()).unique().scalars())
+    all_published = db.session.execute(_published().with_only_columns(Challenge.id, Challenge.category)).all()
     by_category = {}
     for c in all_published:
         entry = by_category.setdefault(c.category, {"slug": c.category, "label": category_label(c.category), "total": 0, "solved": 0})
@@ -198,7 +198,7 @@ def summary(user, solved_ids=None, published=None) -> dict:
     from app.services import leaderboard_service  # local import: leaderboard imports this module
 
     solved_ids = _solved_ids(user.id) if solved_ids is None else solved_ids
-    published = list(db.session.execute(_published()).unique().scalars()) if published is None else published
+    published = db.session.execute(_published().with_only_columns(Challenge.id)).all() if published is None else published
     published_ids = {c.id for c in published}
     return {
         "points": total_points(user.id),

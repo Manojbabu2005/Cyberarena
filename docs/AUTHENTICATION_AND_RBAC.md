@@ -123,8 +123,9 @@ user_roles(user_id, role_id, assigned_at)
 * E-mail is not actually sent: the `console` mail backend prints links to the backend terminal. SMTP needs your credentials.
 * Rate limiting uses in-process memory: limits reset on restart and are per-process. Use Redis (`RATELIMIT_STORAGE_URI`) before running several workers.
 * Client IP comes from `request.remote_addr`. Behind a reverse proxy you must enable Werkzeug `ProxyFix`, or every user shares the proxy's IP for rate limiting and audit.
-* No account lockout beyond rate limiting; no MFA yet.
-* Verified against SQLite (tests + local end-to-end). Verification against PostgreSQL is pending until Docker Desktop is running.
+* After 10 wrong passwords for one e-mail address in 15 minutes, logins for it are refused until the time is over, from every IP address. Successful logins do not count. No MFA yet.
+* 10 logins per minute per IP address can be too few for a classroom behind one address.
+* The complete review with all open points is in [SECURITY_REVIEW.md](SECURITY_REVIEW.md).
 
 ## 4. Interview questions you should now be able to answer
 

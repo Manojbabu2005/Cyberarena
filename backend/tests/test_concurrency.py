@@ -175,3 +175,28 @@ def test_badges_certificates_and_announcements_happen_once(app, client, seeded):
     announcement_id = db.session.execute(db.select(Announcement.id)).scalar_one()
     assert together(app, f"/api/v1/manage/announcements/{announcement_id}/publish", admin) == {200: 1, 409: N - 1}
     assert count(Notification, user_id=user_id, type="announcement") == 1
+
+
+@postgres_only
+def test_a_class_starting_labs_together_fills_every_place(app):
+    """Found by measuring real labs: everybody saw everybody else's reservation and nobody got in."""
+    from app.models import LabSession
+    from tests.lab_helpers import make_lab
+
+    app.config["LAB_MAX_CONCURRENT_SESSIONS"] = 2
+    make_lab()
+    for i in range(N):
+        make_user(email=f"s{i}@example.com")
+    tokens = [bearer(login(app.test_client(), email=f"s{i}@example.com")) for i in range(N)]
+    db.session.commit()
+    barrier = threading.Barrier(N)
+
+    def start(headers):
+        barrier.wait(timeout=10)
+        return app.test_client().post("/api/v1/labs/catalog/demo-lab/start", headers=headers, json={}).status_code
+
+    with ThreadPoolExecutor(N) as pool:
+        codes = Counter(pool.map(start, tokens))
+    db.session.expire_all()
+    assert codes == {201: 2, 503: N - 2}
+    assert count(LabSession) == 2

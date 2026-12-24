@@ -32,7 +32,7 @@ class UserListQuerySchema(Schema):
     search = fields.String(load_default=None, validate=validate.Length(max=100))
     role = fields.String(load_default=None, validate=validate.OneOf(ROLE_CHOICES))
     status = fields.String(load_default=None, validate=validate.OneOf(["active", "inactive"]))
-    page = fields.Integer(load_default=1, validate=validate.Range(min=1))
+    page = fields.Integer(load_default=1, validate=validate.Range(min=1, max=100_000))
     per_page = fields.Integer(load_default=20, validate=validate.Range(min=1, max=100))
 
 
@@ -41,5 +41,5 @@ class AuditQuerySchema(Schema):
         unknown = EXCLUDE
 
     action = fields.String(load_default=None, validate=validate.Length(max=64))
-    page = fields.Integer(load_default=1, validate=validate.Range(min=1))
+    page = fields.Integer(load_default=1, validate=validate.Range(min=1, max=100_000))
     per_page = fields.Integer(load_default=50, validate=validate.Range(min=1, max=200))

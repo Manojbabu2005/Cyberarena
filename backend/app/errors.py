@@ -24,8 +24,10 @@ EXECUTION FLOW:
 """
 from flask import Flask
 from marshmallow import ValidationError
+from sqlalchemy.exc import DataError
 from werkzeug.exceptions import HTTPException
 
+from app.extensions import db
 from app.utils.responses import failure
 
 
@@ -48,6 +50,12 @@ def register_error_handlers(app: Flask) -> None:
     @app.errorhandler(ValidationError)
     def handle_validation_error(exc: ValidationError):
         return failure("Validation failed.", "validation_error", 422, exc.messages)
+
+    @app.errorhandler(DataError)
+    def handle_data_error(exc: DataError):
+        # PostgreSQL refuses the value itself, e.g. a NUL character in a text. The client's mistake, not a crash.
+        db.session.rollback()
+        return failure("The request contains a value that cannot be stored.", "invalid_value", 400)
 
     @app.errorhandler(HTTPException)
     def handle_http_exception(exc: HTTPException):

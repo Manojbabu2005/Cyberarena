@@ -53,7 +53,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  color: var(--ca-text-subtle);
+  color: var(--ca-text-muted);
 }
 
 .ca-sidebar__list {

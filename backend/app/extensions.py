@@ -14,6 +14,7 @@ USED BY:
     app/__init__.py, every model (db), route modules (limiter decorators),
     security/jwt_callbacks.py (jwt).
 """
+from flask import current_app
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 from flask_limiter import Limiter
@@ -29,4 +30,5 @@ jwt = JWTManager()
 sock = Sock()  # WebSocket routes (lab terminal)
 # Keyed by client IP. Behind a reverse proxy, configure werkzeug ProxyFix first,
 # otherwise every request appears to come from the proxy.
-limiter = Limiter(key_func=get_remote_address)
+# The default is a function because this one object outlives each app the tests create.
+limiter = Limiter(key_func=get_remote_address, default_limits=[lambda: current_app.config["RATELIMIT_DEFAULT"]])

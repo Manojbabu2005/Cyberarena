@@ -21,6 +21,9 @@ ENDPOINTS (all under /api/v1/auth — full reference in docs/API_DOCUMENTATION.m
 
 RATE LIMITS:
     Applied per client IP with Flask-Limiter; exceeding them returns 429.
+    Login also counts failures per e-mail address, so guessing one account's
+    password from many addresses is slowed down too. The cost: somebody can
+    block an account's login for up to 15 minutes, but never its open sessions.
 """
 from flask import Blueprint, current_app, request
 from flask_jwt_extended import current_user
@@ -92,8 +95,15 @@ def resend_verification():
     return success(None, auth_service.GENERIC_EMAIL_MESSAGE)
 
 
+def _login_email() -> str:
+    body = request.get_json(silent=True)
+    email = body.get("email") if isinstance(body, dict) else None
+    return "login:" + (auth_service.normalise_email(email)[:255] if isinstance(email, str) else "")
+
+
 @auth_bp.post("/login")
 @limiter.limit("10 per minute; 100 per hour")
+@limiter.limit("10 per 15 minutes", key_func=_login_email, deduct_when=lambda response: response.status_code == 401)
 def login():
     data = LoginSchema().load(_json())
     user, access, raw_refresh, record = auth_service.login(data["email"], data["password"], data["remember"])

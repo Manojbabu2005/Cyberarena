@@ -215,9 +215,9 @@ def complete_lesson(user, lesson_id: int) -> dict:
     return {**progress_dict(course, enrollment, completed), "new_achievements": new}
 
 
-def resume(user) -> dict | None:
+def resume(user, enrollments: list[dict] | None = None) -> dict | None:
     """Most recently active published course and the lesson to continue with."""
-    enrollments = my_enrollments(user)
+    enrollments = my_enrollments(user) if enrollments is None else enrollments
     for item in enrollments:
         if not item["enrollment"]["completed"]:
             return {"course_slug": item["slug"], "course_title": item["title"], "lesson_id": item["enrollment"]["resume_lesson_id"]}

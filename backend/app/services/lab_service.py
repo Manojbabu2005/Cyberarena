@@ -34,6 +34,7 @@ from datetime import timedelta
 
 from flask import current_app
 from sqlalchemy import func
+from sqlalchemy.orm import joinedload
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -256,6 +257,9 @@ def active_session(user) -> LabSession | None:
     return session
 
 
+LAB_CAPACITY_LOCK = 730_001  # any fixed number that no other advisory lock uses
+
+
 def start_session(user, slug: str) -> LabSession:
     lab = get_lab(user, slug)
     gate = access(user, lab)
@@ -268,6 +272,18 @@ def start_session(user, slug: str) -> LabSession:
         raise ApiError(409, "session_active", f"You already have a lab open: {existing.lab.title}. Stop it first.",
                        {"lab_slug": existing.lab.slug})
 
+    # Counting the free places and taking one must happen one student at a time.
+    # Without the lock, a class that presses Start together could exceed the
+    # limit, or everybody could see everybody else and be sent away.
+    if db.session.get_bind().dialect.name == "postgresql":  # released by the commit or rollback below
+        db.session.execute(db.select(func.pg_advisory_xact_lock(LAB_CAPACITY_LOCK)))
+    active = db.session.execute(
+        db.select(func.count()).select_from(LabSession).where(LabSession.status.in_(S.ACTIVE))
+    ).scalar_one()
+    if active >= current_app.config["LAB_MAX_CONCURRENT_SESSIONS"]:
+        db.session.rollback()
+        raise ApiError(503, "labs_busy", "All lab machines are in use. Please try again in a few minutes.")
+
     session = LabSession(
         user_id=user.id, lab_id=lab.id, active_key=f"user:{user.id}",
         expires_at=utcnow() + timedelta(minutes=clamp(lab)["duration_minutes"]),
@@ -278,15 +294,6 @@ def start_session(user, slug: str) -> LabSession:
     except IntegrityError:  # two start requests at once: the database lets one through
         db.session.rollback()
         raise ApiError(409, "session_active", "You already have a lab open. Stop it first.")
-
-    # Counted after our own row is committed, so racing starts can never exceed the cap.
-    active = db.session.execute(
-        db.select(func.count()).select_from(LabSession).where(LabSession.status.in_(S.ACTIVE))
-    ).scalar_one()
-    if active > current_app.config["LAB_MAX_CONCURRENT_SESSIONS"]:
-        db.session.delete(session)
-        db.session.commit()
-        raise ApiError(503, "labs_busy", "All lab machines are in use. Please try again in a few minutes.")
 
     log_event(session, "requested")
     audit_service.record("lab.session_started", actor_id=user.id, target_type="lab_session", target_id=session.id,
@@ -599,6 +606,7 @@ def my_sessions(user, lab: str | None = None, limit: int = 50) -> list[dict]:
     query = db.select(LabSession).join(Lab, Lab.id == LabSession.lab_id).where(LabSession.user_id == user.id)
     if lab:
         query = query.where(Lab.slug == lab)
+    query = query.options(joinedload(LabSession.lab).lazyload(Lab.tasks))  # the title is needed, the tasks are not
     rows = db.session.execute(query.order_by(LabSession.started_at.desc(), LabSession.id.desc()).limit(limit)).scalars()
     return [session_summary(s) for s in rows]
 

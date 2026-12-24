@@ -17,6 +17,7 @@ CONNECTIONS:
     models/lab.py, api/manage/lab_routes.py, lab_service.py.
 """
 from sqlalchemy import func
+from sqlalchemy.orm import joinedload
 
 from app.errors import ApiError
 from app.extensions import db
@@ -142,7 +143,7 @@ def manage_detail(lab: Lab) -> dict:
 
 # --------------------------------------------------------------------------- definitions
 def all_cards(author_id=None, status=None) -> list[dict]:
-    query = db.select(Lab).where(Lab.deleted_at.is_(None))
+    query = db.select(Lab).options(joinedload(Lab.author)).where(Lab.deleted_at.is_(None))
     if author_id is not None:
         query = query.where(Lab.author_id == author_id)
     if status:
@@ -319,14 +320,15 @@ def _with_user(session: LabSession) -> dict:
 def lab_sessions(user, lab_id: int, limit: int = 50) -> list[dict]:
     lab = get_managed(user, lab_id)
     rows = db.session.execute(
-        db.select(LabSession).where(LabSession.lab_id == lab.id).order_by(LabSession.started_at.desc(), LabSession.id.desc()).limit(limit)
+        db.select(LabSession).options(joinedload(LabSession.user)).where(LabSession.lab_id == lab.id).order_by(LabSession.started_at.desc(), LabSession.id.desc()).limit(limit)
     ).scalars()
     return [_with_user(s) for s in rows]
 
 
 def active_sessions() -> list[dict]:
     rows = db.session.execute(
-        db.select(LabSession).where(LabSession.status.in_(LabSessionStatus.ACTIVE)).order_by(LabSession.started_at)
+        db.select(LabSession).options(joinedload(LabSession.user), joinedload(LabSession.lab).lazyload(Lab.tasks))
+        .where(LabSession.status.in_(LabSessionStatus.ACTIVE)).order_by(LabSession.started_at)
     ).scalars()
     return [_with_user(s) for s in rows]
 

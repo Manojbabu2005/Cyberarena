@@ -18,7 +18,8 @@ app = create_app()
 if __name__ == "__main__":
     host = os.getenv("BACKEND_HOST", "127.0.0.1")
     port = int(os.getenv("BACKEND_PORT", "5000"))
-    debug = os.getenv("FLASK_DEBUG", "1") == "1"
+    # The debugger lets a visitor run code, so production never gets it.
+    debug = app.config["ENV_NAME"] != "production" and os.getenv("FLASK_DEBUG", "1") == "1"
     # With the reloader Flask starts two processes; only the serving one sweeps.
     if not debug or os.getenv("WERKZEUG_RUN_MAIN") == "true":
         from app.services.lab_maintenance import start_background_sweeper

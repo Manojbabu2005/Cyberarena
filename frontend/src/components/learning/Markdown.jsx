@@ -22,6 +22,8 @@ const components = {
       {children}
     </a>
   ),
+  // Long code lines scroll sideways; tabIndex lets keyboard users scroll them too.
+  pre: ({ children }) => <pre tabIndex={0}>{children}</pre>,
   img: ({ src, alt }) => <img src={src} alt={alt || ""} loading="lazy" />,
 };
 

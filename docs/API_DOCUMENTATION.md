@@ -22,6 +22,11 @@ Direct Flask: `http://localhost:5000/api/v1`
 Common auth errors: `401 authentication_required`, `401 token_expired`,
 `401 token_revoked`, `401 invalid_token`, `403 forbidden`, `429 too_many_requests`.
 
+Routes without a limit in the tables below share the default limit per IP address
+(`RATELIMIT_DEFAULT`, 1200 per minute). A value the database cannot store, such
+as a NUL character, gives `400 invalid_value`. `page` may be at most 100,000.
+Answers to logged-in requests carry `Cache-Control: no-store`.
+
 ---
 
 ## Health
@@ -39,7 +44,7 @@ Common auth errors: `401 authentication_required`, `401 token_expired`,
 | POST | `/register` | – | 5/min, 30/h | `full_name, email, password, confirm_password` | 201 `{user}` |
 | POST | `/verify-email` | – | 10/min | `token` | 200 `{user}` |
 | POST | `/resend-verification` | – | 3/min, 10/h | `email` | 200 generic message |
-| POST | `/login` | – | 10/min, 100/h | `email, password, remember?` | 200 `{access_token, token_type, expires_in, user}` + cookies |
+| POST | `/login` | – | 10/min, 100/h per IP; 10 failures per 15 min per e-mail | `email, password, remember?` | 200 `{access_token, token_type, expires_in, user}` + cookies |
 | POST | `/refresh` | cookie + CSRF | 30/min | – | 200 same as login, rotated cookies |
 | POST | `/logout` | cookie + CSRF | – | – | 200, cookies cleared |
 | GET | `/me` | Bearer | – | – | 200 `{user}` |

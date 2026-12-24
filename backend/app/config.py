@@ -79,6 +79,9 @@ class BaseConfig:
     RATELIMIT_ENABLED = _bool("RATELIMIT_ENABLED", True)
     RATELIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE_URI", "memory://")
     RATELIMIT_HEADERS_ENABLED = True
+    # Applies per IP to every route without its own limit. Generous on purpose:
+    # a whole classroom may share one address.
+    RATELIMIT_DEFAULT = os.getenv("RATELIMIT_DEFAULT", "1200 per minute")
 
     MAX_CONTENT_LENGTH = 1 * 1024 * 1024  # 1 MB per request (JSON bodies and avatar uploads)
     # Where user uploads (avatars) are stored. Empty -> <instance folder>/uploads.
@@ -101,6 +104,11 @@ class BaseConfig:
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
+    # PostgreSQL only: connections kept open, and extra ones under load. The
+    # server allows 100 in total by default, so lower these when several
+    # backend processes share one database.
+    DB_POOL_SIZE = int(os.getenv("DB_POOL_SIZE", "10"))
+    DB_MAX_OVERFLOW = int(os.getenv("DB_MAX_OVERFLOW", "20"))
 
     CORS_ORIGINS = _parse_origins(
         os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")

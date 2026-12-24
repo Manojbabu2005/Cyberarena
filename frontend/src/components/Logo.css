@@ -39,3 +39,8 @@
 .ca-logo__accent {
   color: var(--ca-primary-600);
 }
+
+/* The footer is dark: the normal blue is too dark to read there. */
+.ca-public__footer .ca-logo__accent {
+  color: #60a5fa;
+}

@@ -17,9 +17,9 @@ RULES:
     * Only the display name and avatar are exposed, never e-mail addresses.
 
 SCALE NOTE:
-    Ranks are computed in Python over all scorers. That is simple and fine for
-    a college deployment (thousands of users); a large platform would use a
-    SQL window function (RANK() OVER ...) or a cached materialised view.
+    The database does the sorting and counting; only the rows shown are sent
+    to Python. With 2,000 learners this made the page about 10 times faster
+    than ranking everyone in Python (docs/TESTING_REPORT.md).
 
 CONNECTIONS:
     api/ctf/routes.py (GET /ctf/leaderboard), ctf_service.summary,
@@ -40,76 +40,86 @@ def _since(period: str):
     return utcnow() - timedelta(days=7) if period == "weekly" else None
 
 
-def _standings(period: str = "all", viewer_id=None) -> list[dict]:
-    """Every scorer, ordered by rank. Hidden users are only kept for the viewer."""
+def _scores(period: str):
+    """One row per scorer: points, time of the last award, name and privacy settings."""
     since = _since(period)
-    points = (
-        db.select(
-            PointsTransaction.user_id.label("user_id"),
-            func.sum(PointsTransaction.amount).label("points"),
-            func.max(PointsTransaction.created_at).label("last_award"),
-        )
-        .group_by(PointsTransaction.user_id)
-    )
+    points = db.select(
+        PointsTransaction.user_id.label("user_id"),
+        func.sum(PointsTransaction.amount).label("points"),
+        func.max(PointsTransaction.created_at).label("last_award"),
+    ).group_by(PointsTransaction.user_id)
     if since is not None:
         points = points.where(PointsTransaction.created_at >= since)
     points = points.subquery()
-
-    solves = db.select(
-        ChallengeSubmission.user_id.label("user_id"),
-        func.count(func.distinct(ChallengeSubmission.challenge_id)).label("solved"),
-    ).where(ChallengeSubmission.is_correct.is_(True), ChallengeSubmission.points_awarded > 0)
-    if since is not None:
-        solves = solves.where(ChallengeSubmission.created_at >= since)
-    solves = solves.group_by(ChallengeSubmission.user_id).subquery()
-
-    rows = db.session.execute(
-        db.select(User, points.c.points, points.c.last_award, solves.c.solved, Profile.show_on_leaderboard, Profile.is_public)
+    return (
+        db.select(
+            User.id.label("user_id"), User.full_name.label("name"), points.c.points, points.c.last_award, Profile.avatar_url,
+            func.coalesce(Profile.show_on_leaderboard, db.true()).label("visible"),
+            func.coalesce(Profile.is_public, db.false()).label("public"),
+        )
         .join(points, points.c.user_id == User.id)
-        .outerjoin(solves, solves.c.user_id == User.id)
         .outerjoin(Profile, Profile.user_id == User.id)
         .where(User.is_active.is_(True), User.deleted_at.is_(None), points.c.points > 0)
-    ).all()
+    )
 
-    ordered = sorted(rows, key=lambda r: (-int(r.points), r.last_award, r[0].id))
-    result, rank = [], 0
-    for user, pts, _last, solved, visible, public in ordered:
-        visible = True if visible is None else bool(visible)
-        if not visible and user.id != viewer_id:
-            continue
-        # Ranks count visible users only, so everyone sees the same numbers.
-        # A hidden viewer gets the rank they *would* have, without taking a
-        # place from anyone else.
-        if visible:
-            rank += 1
-        result.append(
-            {
-                "rank": rank if visible else rank + 1,
-                "user_id": user.id,
-                "name": user.full_name,
-                "avatar_url": user.profile.avatar_url if user.profile else None,
-                "points": int(pts),
-                "solved": int(solved or 0),
-                "is_me": user.id == viewer_id,
-                "hidden": not visible,
-                "has_profile": bool(public),
-            }
-        )
-    return result
+
+def _own_row(user_id: int, period: str):
+    """The user's score and rank, or None without points.
+
+    The rank is 1 + the number of *visible* learners ahead. So a hidden user
+    gets the rank they would have, without taking a place from anyone else.
+    """
+    me = _scores(period).where(User.id == user_id).subquery()
+    other = _scores(period).subquery()
+    ahead = db.or_(
+        other.c.points > me.c.points,
+        db.and_(other.c.points == me.c.points, other.c.last_award < me.c.last_award),
+        db.and_(other.c.points == me.c.points, other.c.last_award == me.c.last_award, other.c.user_id < me.c.user_id),
+    )
+    rank = db.select(func.count() + 1).select_from(other).where(other.c.visible, ahead).correlate(me).scalar_subquery()
+    return db.session.execute(db.select(me, rank.label("rank"))).first()
+
+
+def _solved(user_ids: list[int], period: str) -> dict[int, int]:
+    query = db.select(ChallengeSubmission.user_id, func.count(func.distinct(ChallengeSubmission.challenge_id))).where(
+        ChallengeSubmission.user_id.in_(user_ids), ChallengeSubmission.is_correct.is_(True), ChallengeSubmission.points_awarded > 0)
+    since = _since(period)
+    if since is not None:
+        query = query.where(ChallengeSubmission.created_at >= since)
+    return dict(db.session.execute(query.group_by(ChallengeSubmission.user_id)).all())
 
 
 def leaderboard(viewer, period: str = "all", limit: int = 50) -> dict:
-    standings = _standings(period, viewer.id)
-    me = next((row for row in standings if row["is_me"]), None)
-    public = [row for row in standings if not row["hidden"]]
+    scores = _scores(period).subquery()
+    top = db.session.execute(
+        db.select(scores).where(scores.c.visible)
+        .order_by(scores.c.points.desc(), scores.c.last_award, scores.c.user_id).limit(limit)
+    ).all()
+    total = db.session.execute(db.select(func.count()).select_from(scores).where(scores.c.visible)).scalar_one()
+    me = _own_row(viewer.id, period)
+    solved = _solved([row.user_id for row in top] + [viewer.id], period)
+
+    def entry(row, rank):
+        return {
+            "rank": rank,
+            "user_id": row.user_id,
+            "name": row.name,
+            "avatar_url": row.avatar_url,
+            "points": int(row.points),
+            "solved": solved.get(row.user_id, 0),
+            "is_me": row.user_id == viewer.id,
+            "hidden": not row.visible,
+            "has_profile": bool(row.public),
+        }
+
     return {
         "period": period,
-        "entries": public[:limit],
-        "me": me,
-        "total_ranked": len(public),
+        "entries": [entry(row, rank) for rank, row in enumerate(top, start=1)],
+        "me": entry(me, me.rank) if me else None,
+        "total_ranked": total,
     }
 
 
 def rank_of(user_id: int, period: str = "all"):
-    row = next((r for r in _standings(period, user_id) if r["is_me"]), None)
-    return row["rank"] if row else None
+    row = _own_row(user_id, period)
+    return row.rank if row else None

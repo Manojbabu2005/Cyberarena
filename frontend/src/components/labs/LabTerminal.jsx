@@ -49,9 +49,10 @@ export default function LabTerminal({ sessionId, onClosed }) {
     let reason = null;
     setState({ status: "connecting", message: "" });
 
+    const fontFamily = token("--ca-font-mono") || "monospace";
     const term = new Terminal({
       cursorBlink: true,
-      fontFamily: token("--ca-font-mono") || "monospace",
+      fontFamily,
       fontSize: 14,
       scrollback: 2000,
       theme: { background: token("--ca-terminal-bg"), foreground: token("--ca-terminal-text"), cursor: token("--ca-terminal-prompt") },
@@ -70,6 +71,15 @@ export default function LabTerminal({ sessionId, onClosed }) {
       }
     };
     resize();
+    // The columns were measured with the fallback font if our web font is still
+    // loading; its letters are wider, so the last column would be cut off.
+    // xterm measures again only when the option changes, hence the two steps.
+    document.fonts?.load(`14px ${fontFamily}`).then((faces) => {
+      if (disposed || !faces.length) return;
+      term.options.fontFamily = "monospace";
+      term.options.fontFamily = fontFamily;
+      resize();
+    }).catch(() => {}); // offline: the fallback font stays
     term.onResize(({ cols, rows }) => send({ type: "resize", cols, rows }));
     term.onData((text) => {
       for (let i = 0; i < text.length; i += INPUT_CHUNK) send({ type: "input", data: text.slice(i, i + INPUT_CHUNK) });

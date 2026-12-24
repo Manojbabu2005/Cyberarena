@@ -34,7 +34,7 @@ function LabCard({ lab }) {
   return (
     <article className="ca-ctf-card">
       <div className="ca-ctf-card__top">
-        <h3 className="ca-ctf-card__title"><Link to={`/app/labs/${lab.slug}`}>{lab.title}</Link></h3>
+        <h2 className="ca-ctf-card__title"><Link to={`/app/labs/${lab.slug}`}>{lab.title}</Link></h2>
         <span className="ca-ctf-card__points">{lab.points} pts</span>
       </div>
       <p className="ca-ctf-card__summary">{lab.summary}</p>

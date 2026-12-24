@@ -2,7 +2,7 @@
 
 > Statuses: NOT STARTED · IN PROGRESS · IMPLEMENTED · TESTING · VERIFIED · BLOCKED
 > A feature is only marked **VERIFIED** after its tests were actually run and passed.
-> Last updated: 2026-12-24 (branch `phase-8-gamification`).
+> Last updated: 2026-12-24 (branch `phase-9-hardening`).
 
 ---
 
@@ -67,7 +67,7 @@
 | 6 Virtual labs | VERIFIED | See section 3e. Acceptance tests (ownership, isolation) pass against real Docker containers, in the browser and on PostgreSQL. No load test. |
 | 7 Instructor & admin | VERIFIED | See section 3f. Role permissions and the content workflow tested by automated tests and in the browser. |
 | 8 Gamification | VERIFIED | See section 3g. Awards and statistics come from saved events only; tested on SQLite, PostgreSQL and in the browser. |
-| 9 Testing & hardening | NOT STARTED | |
+| 9 Testing & hardening | VERIFIED | See section 3h, `SECURITY_REVIEW.md` and `TESTING_REPORT.md`. For local use; not ready for the public internet. |
 | 10 Final delivery | NOT STARTED | |
 
 ---
@@ -319,6 +319,40 @@ Not clicked in the browser: creating a badge, revoking a certificate, publishing
 
 Removed: `Placeholder.jsx` and `PlaceholderSection`, because no page is a placeholder any more.
 
+## 3h. Phase 9 — Testing and hardening
+
+| Feature | Status | Verified by |
+| ------- | ------ | ----------- |
+| Every API route checked for login, role and malformed input | VERIFIED | `test_security.py` |
+| Login limit per account, default limit per IP, security headers | VERIFIED | `test_security.py` |
+| Wrong `FLASK_ENV` refused, no debugger in production | VERIFIED | `test_config.py` (environment); the debugger rule was only read in the code |
+| Dependencies without known vulnerabilities | VERIFIED | `pip-audit`, `npm audit` |
+| Content Security Policy in the production build | VERIFIED | browser: 14 pages and the lab terminal |
+| Speed with 100 learners | VERIFIED | `tools/load_test.py`, `test_query_count.py` |
+| Simultaneous lab starts fill all places | VERIFIED (PostgreSQL, real containers) | `test_concurrency.py`, measurement |
+| Page not found, crash screen, page titles, focus | VERIFIED | `App.test.jsx`, browser |
+| Accessibility | VERIFIED (automatic checks) | axe-core, `accessibility.test.jsx`; no screen reader used |
+| Whole backend suite on PostgreSQL | VERIFIED | see `TESTING_REPORT.md` |
+
+### Dependencies changed
+
+| Package | Why |
+| ------- | --- |
+| Flask 3.1.3, Flask-CORS 6.0.2, python-dotenv 1.2.2, pytest 9.0.3 | Security fixes |
+| react-router-dom 7, vite 8, vitest 5, @vitejs/plugin-react 6, jsdom 31 | Security fixes exist only in these major versions. Needs Node.js 22.22+ or 24.15+ |
+| axe-core 4 (new, development only) | Finds accessibility problems in tests; not part of the website |
+
+### Phase 9 report (2026-12-24)
+
+| Suite | Result |
+| ----- | ------ |
+| Backend on SQLite | **253 passed**, 10 skipped (they need PostgreSQL) |
+| Backend on PostgreSQL 16, the whole suite | **263 passed**. After the last lab fix the lab and concurrency tests (45) were repeated, the rest was not |
+| Lab isolation with real containers (`test_lab_docker.py`) | **12 passed** |
+| Frontend | **119 passed** (26 files), build successful |
+
+Speed, labs, accessibility and everything that was *not* tested: [TESTING_REPORT.md](TESTING_REPORT.md).
+
 ## 4. Test report: PostgreSQL 16 (2026-12-23, Phases 1–6)
 
 The feature tables above show the status at the end of each phase; this run
@@ -398,6 +432,5 @@ settings UI automated tests.
 
 ## 5. Next recommended task
 
-1. Phase 9 — Testing and hardening.
-2. Review the React Router advisory reported by `npm audit` (the fix is a major version).
-3. Click through the admin review of a challenge in the browser.
+1. Phase 10 — Final delivery.
+2. Before any public launch: the open points in `SECURITY_REVIEW.md` section 4.

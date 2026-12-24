@@ -74,6 +74,7 @@ export function Sidebar() {
                           `ca-sidebar__link${isActive ? " ca-sidebar__link--active" : ""}`
                         }
                         title={collapsed ? item.label : undefined}
+                        aria-label={collapsed ? item.label : undefined}
                       >
                         <Icon size={18} className="ca-sidebar__link-icon" />
                         {!collapsed && <span>{item.label}</span>}
@@ -88,8 +89,8 @@ export function Sidebar() {
       </nav>
 
       <div className="ca-sidebar__footer">
-        <button type="button" className="ca-sidebar__logout" onClick={handleLogout}>
-          <LogOut size={18} />
+        <button type="button" className="ca-sidebar__logout" onClick={handleLogout} aria-label="Sign out">
+          <LogOut size={18} aria-hidden="true" />
           {!collapsed && <span>Sign out</span>}
         </button>
       </div>

@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { Github, Linkedin, Mail, Menu, X } from "lucide-react";
 
 import { BackendStatus } from "../BackendStatus";
 import { Button } from "../ui";
 import { Logo } from "../Logo";
+import { RoutedPage, SkipLink } from "./RoutedPage";
 import "./PublicLayout.css";
 
 const PUBLIC_NAV = [
@@ -21,6 +22,7 @@ export function PublicLayout() {
 
   return (
     <div className="ca-public">
+      <SkipLink />
       <header className="ca-public__header">
         <div className="ca-container ca-public__header-inner">
           <Link to="/" aria-label="CyberArena home" onClick={() => setMobileMenuOpen(false)}>
@@ -107,9 +109,7 @@ export function PublicLayout() {
         )}
       </header>
 
-      <main className="ca-public__main">
-        <Outlet />
-      </main>
+      <RoutedPage className="ca-public__main" />
 
       <footer className="ca-public__footer">
         <div className="ca-container ca-public__footer-inner">
@@ -124,7 +124,7 @@ export function PublicLayout() {
           </div>
 
           <div className="ca-public__footer-col">
-            <h4 className="ca-public__footer-title">Platform</h4>
+            <h2 className="ca-public__footer-title">Platform</h2>
             <Link to="/learning-paths">Learning Paths</Link>
             <Link to="/courses">Courses</Link>
             <Link to="/pricing">Pricing</Link>
@@ -133,14 +133,14 @@ export function PublicLayout() {
           </div>
 
           <div className="ca-public__footer-col">
-            <h4 className="ca-public__footer-title">Company</h4>
+            <h2 className="ca-public__footer-title">Company</h2>
             <Link to="/about">About</Link>
             <Link to="/contact">Contact Us</Link>
             <Link to="/login">Log in</Link>
           </div>
 
           <div className="ca-public__footer-col">
-            <h4 className="ca-public__footer-title">Connect</h4>
+            <h2 className="ca-public__footer-title">Connect</h2>
             <div className="ca-public__footer-social">
               <a href="https://github.com" target="_blank" rel="noreferrer" aria-label="GitHub">
                 <Github size={18} />

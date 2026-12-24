@@ -1,6 +1,6 @@
 # Development setup (Windows / PowerShell)
 
-Requirements: Python 3.12+ (tested on 3.14), Node.js 20+ (tested on 24),
+Requirements: Python 3.12+ (tested on 3.14), Node.js 22.22+ or 24.15+ (tested on 24.21),
 Docker Desktop (for PostgreSQL and the virtual labs).
 
 ## 1. Environment file
@@ -141,6 +141,31 @@ Remove-Item Env:TEST_DATABASE_URL
 
 The tests delete every table in that database, so they refuse to start unless its
 name contains `test`.
+
+### Security and speed checks
+
+`docs/TESTING_REPORT.md` section 6 has the commands for the dependency audits
+and the load test.
+
+### Try the production build
+
+```powershell
+cd frontend
+npm run build
+```
+
+```powershell
+npm run preview
+```
+
+Open http://localhost:4173 while the backend runs. This build has the Content
+Security Policy; the development server does not. Check here when you add an
+external font, picture host or script.
+
+### After pulling Phase 9
+
+Several packages were upgraded. Run `pip install -r requirements.txt` in
+`backend` and `npm install` in `frontend` once.
 
 ## 7. Database migrations
 
